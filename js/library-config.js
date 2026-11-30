@@ -5,8 +5,8 @@
    이 키는 공개용이라 사이트에 넣어도 괜찮아요. 실제 권한은 Supabase의 보안 규칙(RLS)이 막아 줍니다.
    ※ service_role 키나 Secret 키는 절대 넣지 마세요. */
 window.LIBRARY_CONFIG = {
-    SUPABASE_URL: '',
-    SUPABASE_KEY: '',
+    SUPABASE_URL: 'https://ijjmaufgebtiejhpcnvc.supabase.co/rest/v1/',
+    SUPABASE_KEY: 'https://ijjmaufgebtiejhpcnvc.supabase.co/rest/v1/',
 
     // 관리자 계정 이메일 — 로그인 창에는 비밀번호만 입력하고, 이 주소로 로그인해요.
     // 사이트 코드에 그대로 보이니 실제 메일 말고 아래 같은 가짜 주소를 쓰는 걸 권해요.
