@@ -1,6 +1,19 @@
 [
   {
     "date": "2026-12-01",
+    "time": "02:56",
+    "project": "PORTFOLIO",
+    "version": "v1.11",
+    "type": "기능",
+    "title": "라이브러리 일괄 업로드, Supabase 연결",
+    "items": [
+      "여러 파일을 한 번에 골라 올리기 (파일마다 따로 등록, 분류는 확장자로 자동)",
+      "Supabase 주소·Publishable 키 연결",
+      "연결이 안 될 때 원인을 관리자 입력창에 표시"
+    ]
+  },
+  {
+    "date": "2026-12-01",
     "time": "01:37",
     "project": "PORTFOLIO",
     "version": "v1.10",

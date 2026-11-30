@@ -1,4 +1,4 @@
-/* Portfolio library-config.js v1.10 (2026-12-01) : Supabase 프로젝트 주소 입력 — 키(SUPABASE_KEY)만 넣으면 연결돼요
+/* Portfolio library-config.js v1.11 (2026-12-01) : Supabase 주소·Publishable 키 입력 완료
    라이브러리(Supabase) 연결 설정 — Supabase 프로젝트를 만든 뒤 아래 두 값을 채워 주세요.
    - SUPABASE_URL : Project Settings → API (또는 Data API)의 Project URL
    - SUPABASE_KEY : 같은 화면의 anon public 키 또는 Publishable 키 (sb_publishable_…)
@@ -6,7 +6,7 @@
    ※ service_role 키나 Secret 키는 절대 넣지 마세요. */
 window.LIBRARY_CONFIG = {
     SUPABASE_URL: 'https://ijjmaufgebtiejhpcnvc.supabase.co',
-    SUPABASE_KEY: 'sb_publishable_kjB969Os_3FywSXs_nBDbQ_H7XNXJFQ',   // ← Publishable 키(sb_publishable_…) 또는 anon public 키를 여기에
+    SUPABASE_KEY: 'sb_publishable_kjB969Os_3FywSXs_nBDbQ_H7XNXJFQ',   // Publishable 키 (공개용)
 
     // 관리자 계정 이메일 — 로그인 창에는 비밀번호만 입력하고, 이 주소로 로그인해요.
     // 사이트 코드에 그대로 보이니 실제 메일 말고 아래 같은 가짜 주소를 쓰는 걸 권해요.

@@ -1,4 +1,6 @@
-/* Portfolio library.js v1.10 (2026-12-01) : 관리자 모드를 단축키(` 또는 F2)로 진입, 휴대폰은 LIBRARY 제목 5번 탭
+/* Portfolio library.js v1.11 (2026-12-01) : 여러 파일 한 번에 올리기 (일괄 업로드)
+   v1.10.1 (2026-12-01) : 연결 실패 원인을 구체적으로 표시
+   v1.10 (2026-12-01) : 관리자 모드를 단축키(` 또는 F2)로 진입, 휴대폰은 LIBRARY 제목 5번 탭
    v1.9 (2026-12-01) : 올린 파일 수정 기능 (제목·분류·프로젝트·설명, 원본·미리보기 교체), 관리자 모드는 비밀번호만 입력
    v1.8 : 라이브러리 첫 버전
    라이브러리 : 모델링·이펙트 영상·블렌더 파일 보관함 (Supabase 사용)
@@ -34,6 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const MAX_BYTES = (cfg.MAX_FILE_MB || 50) * 1024 * 1024;
 
     let client = null;
+    let setupProblem = '';   // 연결이 안 될 때 이유 (관리자 입력창에 표시)
     let session = null;
     let items = [];
     let filter = 'all';
@@ -88,8 +91,19 @@ document.addEventListener('DOMContentLoaded', () => {
         renderFilter();
         loadProjectNames();
 
-        if (!cfg.SUPABASE_URL || !cfg.SUPABASE_KEY || !window.supabase?.createClient) {
-            console.warn('[라이브러리] library-config.js에 Supabase 주소와 키를 넣어 주세요.');
+        setupProblem = !window.LIBRARY_CONFIG
+            ? 'js/library-config.js를 불러오지 못했어요. 파일 위치(js 폴더)와, 고친 부분의 따옴표·쉼표가 빠지지 않았는지 확인해 주세요.'
+            : !cfg.SUPABASE_URL
+                ? 'library-config.js의 SUPABASE_URL이 비어 있어요.'
+                : !cfg.SUPABASE_KEY
+                    ? 'library-config.js의 SUPABASE_KEY가 비어 있어요. 키를 넣었다면 예전 파일이 남아 있는 거예요. 1~10분 뒤 Ctrl+Shift+R로 새로고침해 주세요.'
+                    : /^sb_secret_/.test(cfg.SUPABASE_KEY)
+                        ? 'Secret 키가 들어가 있어요! 바로 지우고 Publishable 키를 넣어 주세요. (Supabase에서 Secret 키도 새로 발급받는 게 안전해요)'
+                        : !window.supabase?.createClient
+                            ? 'Supabase 프로그램(cdn.jsdelivr.net)을 불러오지 못했어요. 광고 차단 확장 프로그램을 끄거나 인터넷 연결을 확인해 주세요.'
+                            : '';
+        if (setupProblem) {
+            console.warn('[라이브러리]', setupProblem);
             listEl.innerHTML = `<p class="library-empty">라이브러리를 준비하고 있어요.</p>`;
             return;
         }
@@ -103,7 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function loadProjectNames() {
         try {
-            const res = await fetch('data/links.json?v=1.10');
+            const res = await fetch('data/links.json?v=1.11');
             const links = await res.json();
             const seen = new Set();
             const options = '<option value="">프로젝트 없음</option>' + links
@@ -140,7 +154,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         loginForm.reset();
-        loginMsg.textContent = client ? '' : '라이브러리 연결 설정(library-config.js)이 아직 끝나지 않았어요.';
+        loginMsg.textContent = client ? '' : (setupProblem || '라이브러리 연결 설정(library-config.js)이 아직 끝나지 않았어요.');
         loginDialog.showModal();
         loginForm.querySelector('input[type="password"]').focus();
     }
@@ -335,45 +349,62 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ---------------------------------------------------------
     // 업로드 (관리자)
+    // - 파일 하나 : 제목·분류·미리보기를 직접 정할 수 있음
+    // - 여러 개   : 파일마다 하나씩 등록, 제목은 파일 이름, 분류는 확장자로 자동
+    //               (프로젝트·설명은 모든 파일에 똑같이 적용)
     // ---------------------------------------------------------
     const fileInput = $('library-file');
     const previewInput = $('library-preview');
+    const previewWrap = $('library-preview-wrap');
     const sameAsPreview = $('library-same-preview');
     const sameAsPreviewWrap = $('library-same-preview-wrap');
+    const sameAsPreviewText = $('library-same-preview-text');
     const categorySelect = $('library-category');
     const titleInput = $('library-title');
+    const titleWrap = $('library-title-wrap');
+    const multiNote = $('library-multi-note');
+    const autoOption = categorySelect.querySelector('option[value="auto"]');
 
-    fileInput.addEventListener('change', () => {
-        const file = fileInput.files[0];
-        if (!file) return;
-        categorySelect.value = guessCategory(file.name);
-        if (!titleInput.value.trim()) titleInput.value = file.name.replace(/\.[^.]+$/, '');
-        // 원본이 영상·이미지면 그대로 미리보기로도 쓸 수 있게
-        const kind = previewKind(file);
-        sameAsPreviewWrap.hidden = !kind;
-        sameAsPreview.checked = !!kind;
-        uploadMsg.textContent = file.size > MAX_BYTES
-            ? `이 파일은 ${formatSize(file.size)}라서 올릴 수 없어요. (최대 ${cfg.MAX_FILE_MB || 50}MB)`
-            : '';
-    });
+    function syncUploadForm() {
+        const files = [...fileInput.files];
+        const multi = files.length > 1;
+        titleWrap.hidden = multi;
+        titleInput.required = !multi;
+        previewWrap.hidden = multi;
+        if (multi) previewInput.value = '';
+        autoOption.hidden = !multi;
+        multiNote.hidden = !multi;
 
-    uploadForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (!client || !session) return;
-        const file = fileInput.files[0];
-        const previewFile = previewInput.files[0];
-        if (!file) { uploadMsg.textContent = '올릴 파일을 골라 주세요.'; return; }
-        if (file.size > MAX_BYTES) { uploadMsg.textContent = `파일이 너무 커요. (최대 ${cfg.MAX_FILE_MB || 50}MB)`; return; }
-        if (previewFile && previewFile.size > MAX_BYTES) { uploadMsg.textContent = `미리보기 파일이 너무 커요. (최대 ${cfg.MAX_FILE_MB || 50}MB)`; return; }
-        if (previewFile && !previewKind(previewFile)) { uploadMsg.textContent = '미리보기는 이미지나 영상 파일만 쓸 수 있어요.'; return; }
+        const media = files.filter(f => previewKind(f));
+        sameAsPreviewWrap.hidden = media.length === 0;
+        sameAsPreview.checked = media.length > 0;
+        sameAsPreviewText.textContent = multi
+            ? `이미지·영상 파일(${media.length}개)은 미리보기로도 공개 (방문자가 재생·감상 가능)`
+            : '이 파일을 미리보기로도 공개 (방문자가 재생·감상 가능)';
 
-        const submitBtn = uploadForm.querySelector('button[type="submit"]');
-        submitBtn.disabled = true;
+        if (multi) {
+            categorySelect.value = 'auto';
+            const total = files.reduce((n, f) => n + f.size, 0);
+            const tooBig = files.filter(f => f.size > MAX_BYTES);
+            multiNote.textContent = `${files.length}개 선택 · 합계 ${formatSize(total)} — 파일마다 따로 등록되고, 제목은 파일 이름, 분류는 확장자로 정해져요.`
+                + (tooBig.length ? ` (${cfg.MAX_FILE_MB || 50}MB가 넘는 ${tooBig.length}개는 건너뛰어요)` : '');
+            uploadMsg.textContent = '';
+        } else if (files.length === 1) {
+            const file = files[0];
+            if (categorySelect.value === 'auto' || !categorySelect.value) categorySelect.value = guessCategory(file.name);
+            else categorySelect.value = guessCategory(file.name);
+            if (!titleInput.value.trim()) titleInput.value = file.name.replace(/\.[^.]+$/, '');
+            uploadMsg.textContent = file.size > MAX_BYTES
+                ? `이 파일은 ${formatSize(file.size)}라서 올릴 수 없어요. (최대 ${cfg.MAX_FILE_MB || 50}MB)`
+                : '';
+        }
+    }
+    fileInput.addEventListener('change', syncUploadForm);
+
+    // 파일 하나를 올리고 목록에 등록 (실패하면 올라간 파일 정리)
+    async function uploadOne(file, { title, category, project, description, previewFile, usePreviewFromFile }) {
         const uploaded = { file: null, preview: null };
-
         try {
-            uploadMsg.textContent = `원본 올리는 중… (${formatSize(file.size)})`;
-            const category = categorySelect.value || guessCategory(file.name);
             const filePath = `${category}/${safeKey(file.name)}`;
             const up = await client.storage.from(cfg.FILE_BUCKET).upload(filePath, file, {
                 contentType: file.type || 'application/octet-stream',
@@ -382,10 +413,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (up.error) throw up.error;
             uploaded.file = filePath;
 
-            const pv = previewFile || (sameAsPreview.checked && previewKind(file) ? file : null);
+            const pv = previewFile || (usePreviewFromFile && previewKind(file) ? file : null);
             let previewType = null;
             if (pv) {
-                uploadMsg.textContent = '미리보기 올리는 중…';
                 const previewPath = safeKey(pv.name);
                 const upPv = await client.storage.from(cfg.PREVIEW_BUCKET).upload(previewPath, pv, {
                     contentType: pv.type, upsert: false
@@ -395,13 +425,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 previewType = previewKind(pv);
             }
 
-            uploadMsg.textContent = '목록에 등록하는 중…';
-            const fd = new FormData(uploadForm);
             const { data, error } = await client.from(cfg.TABLE).insert({
-                title: String(fd.get('title') || '').trim() || file.name,
+                title: title || file.name.replace(/\.[^.]+$/, ''),
                 category,
-                project: String(fd.get('project') || ''),
-                description: String(fd.get('description') || '').trim(),
+                project,
+                description,
                 file_path: uploaded.file,
                 file_name: file.name,
                 file_size: file.size,
@@ -409,26 +437,79 @@ document.addEventListener('DOMContentLoaded', () => {
                 preview_type: previewType
             }).select().single();
             if (error) throw error;
-
-            items.unshift(data);
-            renderItems();
-            uploadForm.reset();
-            sameAsPreviewWrap.hidden = true;
-            uploadMsg.textContent = `「${data.title}」을(를) 올렸어요.`;
+            return data;
         } catch (error) {
-            console.error(error);
-            // 중간에 실패하면 올라간 파일을 정리
             if (uploaded.file) await client.storage.from(cfg.FILE_BUCKET).remove([uploaded.file]).catch(() => {});
             if (uploaded.preview) await client.storage.from(cfg.PREVIEW_BUCKET).remove([uploaded.preview]).catch(() => {});
-            const msg = String(error?.message || '');
-            uploadMsg.textContent = /exceeded|too large|maximum/i.test(msg)
-                ? 'Supabase 용량 제한에 걸렸어요. 파일 크기를 줄여 주세요.'
-                : /row-level security|unauthorized|403/i.test(msg)
-                    ? '권한이 없어요. 관리자 계정 설정(supabase-setup.sql의 이메일)을 확인해 주세요.'
-                    : '업로드하지 못했어요. 잠시 후 다시 시도해 주세요.';
-        } finally {
-            submitBtn.disabled = false;
+            throw error;
         }
+    }
+
+    function uploadErrorText(error) {
+        const msg = String(error?.message || '');
+        return /exceeded|too large|maximum/i.test(msg) ? '용량 제한 초과'
+            : /row-level security|unauthorized|403/i.test(msg) ? '권한 없음 (관리자 계정 설정 확인)'
+            : '업로드 실패';
+    }
+
+    uploadForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!client || !session) return;
+        const files = [...fileInput.files];
+        const previewFile = previewInput.files[0];
+        if (!files.length) { uploadMsg.textContent = '올릴 파일을 골라 주세요.'; return; }
+        const multi = files.length > 1;
+        if (!multi && files[0].size > MAX_BYTES) { uploadMsg.textContent = `파일이 너무 커요. (최대 ${cfg.MAX_FILE_MB || 50}MB)`; return; }
+        if (!multi && previewFile && previewFile.size > MAX_BYTES) { uploadMsg.textContent = `미리보기 파일이 너무 커요. (최대 ${cfg.MAX_FILE_MB || 50}MB)`; return; }
+        if (!multi && previewFile && !previewKind(previewFile)) { uploadMsg.textContent = '미리보기는 이미지나 영상 파일만 쓸 수 있어요.'; return; }
+
+        const submitBtn = uploadForm.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        fileInput.disabled = true;
+
+        const fd = new FormData(uploadForm);
+        const shared = {
+            project: String(fd.get('project') || ''),
+            description: String(fd.get('description') || '').trim(),
+            usePreviewFromFile: sameAsPreview.checked
+        };
+        const done = [];
+        const failed = [];
+
+        for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            const label = multi ? `(${i + 1}/${files.length}) ` : '';
+            if (file.size > MAX_BYTES) {
+                failed.push(`${file.name}: ${cfg.MAX_FILE_MB || 50}MB 초과`);
+                continue;
+            }
+            uploadMsg.textContent = `${label}${file.name} 올리는 중… (${formatSize(file.size)})`;
+            const chosen = categorySelect.value;
+            try {
+                const item = await uploadOne(file, {
+                    ...shared,
+                    title: multi ? '' : String(fd.get('title') || '').trim(),
+                    category: !chosen || chosen === 'auto' ? guessCategory(file.name) : chosen,
+                    previewFile: multi ? null : previewFile
+                });
+                done.push(item);
+                items.unshift(item);
+                renderItems();
+            } catch (error) {
+                console.error(error);
+                failed.push(`${file.name}: ${uploadErrorText(error)}`);
+            }
+        }
+
+        submitBtn.disabled = false;
+        fileInput.disabled = false;
+        if (done.length) {
+            uploadForm.reset();
+            syncUploadForm();
+        }
+        uploadMsg.textContent = multi || failed.length
+            ? `${done.length}개 올림${failed.length ? ` · ${failed.length}개 실패 — ${failed.join(', ')}` : ''}`
+            : `「${done[0].title}」을(를) 올렸어요.`;
     });
 
     // ---------------------------------------------------------

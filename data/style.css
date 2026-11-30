@@ -1,4 +1,5 @@
-/* Portfolio style.css v1.10 (2026-12-01) : LIBRARY 제목 탭 영역 (휴대폰 관리자 진입)
+/* Portfolio style.css v1.11 (2026-12-01) : 일괄 업로드 안내 문구
+   v1.10 (2026-12-01) : LIBRARY 제목 탭 영역 (휴대폰 관리자 진입)
    v1.9 (2026-12-01) : 라이브러리 수정 창
    v1.8 : 라이브러리·관리자 모드, 작업물 밝은 로고 배경
    v1.7 : 변경 없음 (버전 맞춤)
@@ -765,6 +766,15 @@ a.update-type:hover { color: var(--text-primary); }
 .library-grid-3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 0.8rem; }
 .library-upload-foot { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
 .library-upload-msg { margin: 0; color: var(--text-secondary); font-size: 0.82rem; }
+.library-multi-note {
+    margin: 0;
+    padding: 0.55rem 0.8rem;
+    border-radius: 0.5rem;
+    background: var(--accent-soft);
+    color: var(--accent-color);
+    font-size: 0.82rem;
+}
+.library-multi-note[hidden], #library-title-wrap[hidden], #library-preview-wrap[hidden] { display: none; }
 
 .library-filter { margin-bottom: 1rem; }
 .library-status { margin: 0 0 0.5rem; color: var(--text-secondary); font-size: 0.82rem; }

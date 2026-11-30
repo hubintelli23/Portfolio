@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<!-- Portfolio index.html v1.10 (2026-12-01) : 관리자 버튼 숨김 — 단축키(` 또는 F2)로 관리자 모드 진입
+<!-- Portfolio index.html v1.11 (2026-12-01) : 라이브러리 여러 파일 한 번에 올리기
+     v1.10.1 (2026-12-01) : 라이브러리 파일 새로 불러오기(캐시 갱신)
+     v1.10 (2026-12-01) : 관리자 버튼 숨김 — 단축키(` 또는 F2)로 관리자 모드 진입
      v1.9.1 (2026-12-01) : 폴더 정리에 맞춰 경로 수정 (CSS → data/, JS → js/)
      v1.9 : 라이브러리 파일 수정 창, 관리자 모드 비밀번호만 입력 (CSS·JS v1.9로 갱신)
      v1.8 : LIBRARY(라이브러리·관리자 모드) 섹션, App & Web 분류, Project KC 추가
@@ -15,7 +17,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Portfolio - Creative Showcase</title>
-    <link rel="stylesheet" href="data/style.css?v=1.10">
+    <link rel="stylesheet" href="data/style.css?v=1.11">
 </head>
 <body>
     <div id="app">
@@ -90,23 +92,24 @@
             <form class="library-upload" id="library-upload-form" hidden>
                 <h3>파일 올리기</h3>
                 <div class="library-grid-2">
-                    <label>원본 파일 <small>(.blend, .fbx, .glb, 영상 등)</small>
-                        <input type="file" id="library-file" name="file" required>
+                    <label>원본 파일 <small>(.blend, .fbx, .glb, 영상 등 · 여러 개 선택 가능)</small>
+                        <input type="file" id="library-file" name="file" multiple required>
                     </label>
-                    <label>미리보기 <small>(선택 · 이미지나 영상)</small>
+                    <label id="library-preview-wrap">미리보기 <small>(선택 · 이미지나 영상)</small>
                         <input type="file" id="library-preview" name="preview" accept="image/*,video/*">
                     </label>
                 </div>
                 <label class="library-check" id="library-same-preview-wrap" hidden>
                     <input type="checkbox" id="library-same-preview" name="samePreview">
-                    이 파일을 미리보기로도 공개 (방문자가 재생·감상 가능)
+                    <span id="library-same-preview-text">이 파일을 미리보기로도 공개 (방문자가 재생·감상 가능)</span>
                 </label>
                 <div class="library-grid-3">
-                    <label>제목
+                    <label id="library-title-wrap">제목
                         <input type="text" id="library-title" name="title" maxlength="80" placeholder="예: 우니타스 베기 이펙트" required>
                     </label>
                     <label>분류
                         <select id="library-category" name="category">
+                            <option value="auto" hidden>자동 (확장자로)</option>
                             <option value="model">모델링</option>
                             <option value="effect">이펙트 영상</option>
                             <option value="blend">블렌더 파일</option>
@@ -119,7 +122,8 @@
                         </select>
                     </label>
                 </div>
-                <label>설명 <small>(선택)</small>
+                <p class="library-multi-note" id="library-multi-note" hidden></p>
+                <label>설명 <small>(선택 · 여러 개면 모두 같은 설명)</small>
                     <textarea name="description" rows="2" maxlength="500" placeholder="사용한 기법, 버전, 참고 사항 등"></textarea>
                 </label>
                 <div class="library-upload-foot">
@@ -192,10 +196,10 @@
         </div>
     </div>
 
-    <script src="js/app.js?v=1.10"></script>
+    <script src="js/app.js?v=1.11"></script>
     <!-- 라이브러리 : Supabase 라이브러리 → 설정 → 라이브러리 코드 순서 -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-    <script src="js/library-config.js?v=1.10"></script>
-    <script src="js/library.js?v=1.10"></script>
+    <script src="js/library-config.js?v=1.11"></script>
+    <script src="js/library.js?v=1.11"></script>
 </body>
 </html>
