@@ -1,4 +1,5 @@
-/* Portfolio style.css v1.9 (2026-12-01) : 라이브러리 수정 창
+/* Portfolio style.css v1.10 (2026-12-01) : LIBRARY 제목 탭 영역 (휴대폰 관리자 진입)
+   v1.9 (2026-12-01) : 라이브러리 수정 창
    v1.8 : 라이브러리·관리자 모드, 작업물 밝은 로고 배경
    v1.7 : 변경 없음 (버전 맞춤)
    v1.6 : 업데이트 시간 표시 스타일
@@ -681,6 +682,7 @@ a.update-type:hover { color: var(--text-primary); }
 
 /* ===== 라이브러리 ===== */
 .library-section { margin-top: 3rem; }
+#library-section-title { cursor: default; user-select: none; -webkit-tap-highlight-color: transparent; }
 .library-head {
     display: flex;
     justify-content: space-between;

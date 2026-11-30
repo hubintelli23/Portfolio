@@ -1,4 +1,5 @@
-/* Portfolio library.js v1.9 (2026-12-01) : 올린 파일 수정 기능 (제목·분류·프로젝트·설명, 원본·미리보기 교체), 관리자 모드는 비밀번호만 입력
+/* Portfolio library.js v1.10 (2026-12-01) : 관리자 모드를 단축키(` 또는 F2)로 진입, 휴대폰은 LIBRARY 제목 5번 탭
+   v1.9 (2026-12-01) : 올린 파일 수정 기능 (제목·분류·프로젝트·설명, 원본·미리보기 교체), 관리자 모드는 비밀번호만 입력
    v1.8 : 라이브러리 첫 버전
    라이브러리 : 모델링·이펙트 영상·블렌더 파일 보관함 (Supabase 사용)
    - 방문자   : 목록, 설명, 미리보기(이미지·영상) 보기
@@ -14,7 +15,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const listEl = $('library-list');
     const filterEl = $('library-filter');
     const statusEl = $('library-status');
-    const adminBtn = $('library-admin-btn');
     const adminBar = $('library-admin-bar');
     const adminEmailEl = $('library-admin-email');
     const logoutBtn = $('library-logout-btn');
@@ -91,7 +91,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!cfg.SUPABASE_URL || !cfg.SUPABASE_KEY || !window.supabase?.createClient) {
             console.warn('[라이브러리] library-config.js에 Supabase 주소와 키를 넣어 주세요.');
             listEl.innerHTML = `<p class="library-empty">라이브러리를 준비하고 있어요.</p>`;
-            adminBtn.hidden = true;
             return;
         }
 
@@ -104,7 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function loadProjectNames() {
         try {
-            const res = await fetch('data/links.json?v=1.9');
+            const res = await fetch('data/links.json?v=1.10');
             const links = await res.json();
             const seen = new Set();
             const options = '<option value="">프로젝트 없음</option>' + links
@@ -129,15 +128,44 @@ document.addEventListener('DOMContentLoaded', () => {
         section.classList.toggle('is-admin', isAdmin);
         adminBar.hidden = !isAdmin;
         uploadForm.hidden = !isAdmin;
-        adminBtn.hidden = isAdmin;
         if (adminEmailEl) adminEmailEl.textContent = '';
         renderItems();
     }
 
-    adminBtn.addEventListener('click', () => {
-        loginMsg.textContent = '';
+    // 관리자 모드 열기 : 이미 관리자면 나갈지 물어봄
+    async function toggleAdmin() {
+        if (loginDialog.open || editDialog.open) return;
+        if (session) {
+            if (confirm('관리자 모드에서 나갈까요?')) await client.auth.signOut();
+            return;
+        }
+        loginForm.reset();
+        loginMsg.textContent = client ? '' : '라이브러리 연결 설정(library-config.js)이 아직 끝나지 않았어요.';
         loginDialog.showModal();
         loginForm.querySelector('input[type="password"]').focus();
+    }
+
+    // 단축키 : ` (숫자 1 왼쪽 키) 또는 F2
+    // ` 는 검색창 등 글을 쓰는 중에는 무시 (F2는 어디서든 동작)
+    document.addEventListener('keydown', (e) => {
+        if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+        const typing = e.target.closest?.('input, textarea, select, [contenteditable="true"]');
+        const isF2 = e.key === 'F2';
+        const isBackquote = e.code === 'Backquote' || e.key === '`';
+        if (!isF2 && !(isBackquote && !typing)) return;
+        e.preventDefault();
+        toggleAdmin();
+    });
+
+    // 휴대폰 : LIBRARY 제목을 2초 안에 5번 탭
+    let taps = [];
+    $('library-section-title').addEventListener('click', () => {
+        const now = Date.now();
+        taps = taps.filter(t => now - t < 2000).concat(now);
+        if (taps.length >= 5) {
+            taps = [];
+            toggleAdmin();
+        }
     });
     $('library-login-cancel').addEventListener('click', () => loginDialog.close());
 

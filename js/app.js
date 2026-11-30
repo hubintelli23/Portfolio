@@ -1,4 +1,5 @@
-/* Portfolio app.js v1.9 (2026-12-01) : 변경 없음 (버전 맞춤)
+/* Portfolio app.js v1.10 (2026-12-01) : 변경 없음 (버전 맞춤)
+   v1.9 (2026-12-01) : 변경 없음 (버전 맞춤)
    v1.8 (2026-12-01) : 썸네일 없는 작업물은 코드명 아이콘, 밝은 로고 배경(thumbnailBg), 날짜 없는 작업물 표시 정리
    v1.7 : GitHub 커밋을 열 때마다 새로 확인 (1시간 캐시 제거), 마지막 확인 시각 표시
    v1.6 : 업데이트 시간(시:분) 표시 — GitHub 커밋 시각, 기록의 time 칸
@@ -46,7 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 데이터 로딩
     async function fetchProjects() {
         try {
-            const response = await fetch('data/projects.json?v=1.9');
+            const response = await fetch('data/projects.json?v=1.10');
             if (!response.ok) throw new Error('데이터 로드 실패');
             projectsData = await response.json();
             applyFilters();
@@ -110,7 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function fetchLinks() {
         if (!linkGrid) return;
         try {
-            const response = await fetch('data/links.json?v=1.9');
+            const response = await fetch('data/links.json?v=1.10');
             if (!response.ok) throw new Error('링크 데이터 로드 실패');
             linksData = await response.json();
             renderLinks(linksData);
@@ -297,7 +298,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // 1) 포트폴리오 기록 먼저 표시
         let local = [];
         try {
-            local = (await fetchJson('data/updates.json?v=1.9'))
+            local = (await fetchJson('data/updates.json?v=1.10'))
                 .map(u => ({ ...u, source: 'portfolio' }));
         } catch (error) {
             console.error(error);
