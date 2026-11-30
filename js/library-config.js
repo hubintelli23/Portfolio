@@ -6,7 +6,7 @@
    ※ service_role 키나 Secret 키는 절대 넣지 마세요. */
 window.LIBRARY_CONFIG = {
     SUPABASE_URL: 'https://ijjmaufgebtiejhpcnvc.supabase.co',
-    SUPABASE_KEY: '',   // ← Publishable 키(sb_publishable_…) 또는 anon public 키를 여기에
+    SUPABASE_KEY: 'sb_publishable_kjB969Os_3FywSXs_nBDbQ_H7XNXJFQ',   // ← Publishable 키(sb_publishable_…) 또는 anon public 키를 여기에
 
     // 관리자 계정 이메일 — 로그인 창에는 비밀번호만 입력하고, 이 주소로 로그인해요.
     // 사이트 코드에 그대로 보이니 실제 메일 말고 아래 같은 가짜 주소를 쓰는 걸 권해요.
