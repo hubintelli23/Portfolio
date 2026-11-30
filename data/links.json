@@ -60,6 +60,16 @@
     "logoBg": ""
   },
   {
+    "id": "KC",
+    "code": "KC",
+    "title": "Project KC",
+    "subtitle": "",
+    "subtitleEn": "Korea Culture",
+    "url": "https://hubintelli23.github.io/Project-KC/",
+    "logo": "",
+    "logoBg": ""
+  },
+  {
     "id": "GL",
     "code": "GL",
     "title": "『이클립스 세븐』",

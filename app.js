@@ -1,4 +1,7 @@
-/* Portfolio app.js v1.6 (2026-11-16) : 업데이트 시간(시:분) 표시 — GitHub 커밋 시각, 기록의 time 칸
+/* Portfolio app.js v1.9 (2026-12-01) : 변경 없음 (버전 맞춤)
+   v1.8 (2026-12-01) : 썸네일 없는 작업물은 코드명 아이콘, 밝은 로고 배경(thumbnailBg), 날짜 없는 작업물 표시 정리
+   v1.7 : GitHub 커밋을 열 때마다 새로 확인 (1시간 캐시 제거), 마지막 확인 시각 표시
+   v1.6 : 업데이트 시간(시:분) 표시 — GitHub 커밋 시각, 기록의 time 칸
    v1.5 : 다른 프로젝트 업데이트 자동 수집 (프로젝트 updates.json → 없으면 GitHub 커밋)
    v1.4 : 업데이트 로그(data/updates.json) + 바로가기 NEW·마지막 업데이트 표시
    v1.3 : 작업물 카드 썸네일 맞춤(thumbnailFit) 지원, 데이터 캐시 갱신
@@ -43,7 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 데이터 로딩
     async function fetchProjects() {
         try {
-            const response = await fetch('data/projects.json?v=1.6');
+            const response = await fetch('data/projects.json?v=1.9');
             if (!response.ok) throw new Error('데이터 로드 실패');
             projectsData = await response.json();
             applyFilters();
@@ -107,7 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function fetchLinks() {
         if (!linkGrid) return;
         try {
-            const response = await fetch('data/links.json?v=1.6');
+            const response = await fetch('data/links.json?v=1.9');
             if (!response.ok) throw new Error('링크 데이터 로드 실패');
             linksData = await response.json();
             renderLinks(linksData);
@@ -150,8 +153,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const NEW_DAYS = 7;            // 이 기간 안의 기록이 있으면 바로가기에 NEW 표시
     const LOG_PAGE_SIZE = 5;       // 처음에 보여줄 기록 수
     const COMMITS_PER_REPO = 15;   // 저장소마다 가져올 최근 커밋 수
-    const GH_CACHE_KEY = 'portfolio-gh-commits-v2';
-    const GH_CACHE_MS = 60 * 60 * 1000; // GitHub 요청 제한(시간당 60회) 때문에 1시간 저장
+    // GitHub 커밋은 페이지를 열 때마다 새로 확인함.
+    // 브라우저가 ETag로 "바뀐 게 있는지"만 묻기 때문에, 바뀐 게 없으면(304) GitHub 요청 제한에 포함되지 않음.
+    // 요청 제한(시간당 60회)에 걸리면 마지막으로 받은 기록을 대신 보여줌.
+    const GH_BACKUP_KEY = 'portfolio-gh-commits-backup';
 
     const updateList = document.getElementById('update-list');
     const updateFilter = document.getElementById('update-filter');
@@ -201,34 +206,40 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // 3) GitHub 커밋 (1시간 캐시)
-    function readCommitCache() {
-        try {
-            const c = JSON.parse(localStorage.getItem(GH_CACHE_KEY) || 'null');
-            return c && Date.now() - c.time < GH_CACHE_MS ? c.data : null;
-        } catch { return null; }
+    // 3) GitHub 커밋
+    function readBackup() {
+        try { return JSON.parse(localStorage.getItem(GH_BACKUP_KEY) || 'null') || { repos: {} }; }
+        catch { return { repos: {} }; }
     }
 
     async function fetchCommits(repos) {
-        const cached = readCommitCache();
-        if (cached) return cached;
+        const backup = readBackup();
         const data = {};
-        const results = await Promise.allSettled(repos.map(async repo => {
-            const res = await fetch(`https://api.github.com/repos/${repo}/commits?per_page=${COMMITS_PER_REPO}`,
-                { headers: { Accept: 'application/vnd.github+json' } });
-            if (!res.ok) throw new Error(`${repo}: ${res.status}`);
-            const list = await res.json();
-            data[repo] = list.map(c => ({
-                date: c.commit?.author?.date || c.commit?.committer?.date,
-                message: c.commit?.message || ''
-            }));
+        const fromBackup = [];
+        await Promise.all(repos.map(async repo => {
+            try {
+                const res = await fetch(`https://api.github.com/repos/${repo}/commits?per_page=${COMMITS_PER_REPO}`, {
+                    cache: 'no-cache',  // 항상 GitHub에 다시 확인 (변경 없으면 304로 빠르게 응답)
+                    headers: { Accept: 'application/vnd.github+json' }
+                });
+                if (!res.ok) throw new Error(`${repo}: ${res.status}`);
+                const list = await res.json();
+                data[repo] = list.map(c => ({
+                    // 저장소에 실제로 올라간 시각(committer) 우선
+                    date: c.commit?.committer?.date || c.commit?.author?.date,
+                    message: c.commit?.message || ''
+                }));
+                backup.repos[repo] = { time: Date.now(), commits: data[repo] };
+            } catch (error) {
+                console.warn('GitHub 커밋 불러오기 실패', error.message);
+                if (backup.repos[repo]) {
+                    data[repo] = backup.repos[repo].commits;
+                    fromBackup.push({ repo, time: backup.repos[repo].time });
+                }
+            }
         }));
-        const failed = results.filter(r => r.status === 'rejected');
-        if (failed.length) console.warn('GitHub 커밋 일부 실패', failed.map(f => f.reason?.message));
-        if (Object.keys(data).length) {
-            try { localStorage.setItem(GH_CACHE_KEY, JSON.stringify({ time: Date.now(), data })); } catch { /* 무시 */ }
-        }
-        return data;
+        try { localStorage.setItem(GH_BACKUP_KEY, JSON.stringify(backup)); } catch { /* 무시 */ }
+        return { data, fromBackup, checkedAt: Date.now() };
     }
 
     // 커밋 메시지를 읽기 쉬운 한국어로 정리
@@ -286,7 +297,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // 1) 포트폴리오 기록 먼저 표시
         let local = [];
         try {
-            local = (await fetchJson('data/updates.json?v=1.6'))
+            local = (await fetchJson('data/updates.json?v=1.9'))
                 .map(u => ({ ...u, source: 'portfolio' }));
         } catch (error) {
             console.error(error);
@@ -299,10 +310,12 @@ document.addEventListener('DOMContentLoaded', () => {
         // 2)·3) 각 프로젝트 기록 + GitHub 커밋
         const targets = linksData.filter(l => l.id && l.url);
         const repoMap = Object.fromEntries(targets.map(l => [l.id, repoOf(l.url)]));
-        const [projectLogs, commits] = await Promise.all([
+        const [projectLogs, commitResult] = await Promise.all([
             Promise.all(targets.map(fetchProjectLog)),
-            fetchCommits([...new Set(Object.values(repoMap).filter(Boolean))]).catch(() => ({}))
+            fetchCommits([...new Set(Object.values(repoMap).filter(Boolean))])
+                .catch(() => ({ data: {}, fromBackup: [], checkedAt: Date.now() }))
         ]);
+        const commits = commitResult.data;
 
         const remote = [];
         targets.forEach((link, i) => {
@@ -317,8 +330,14 @@ document.addEventListener('DOMContentLoaded', () => {
         renderUpdateFilter();
         renderUpdates();
         if (updateStatus) {
-            const gotGithub = Object.keys(commits).length > 0;
-            updateStatus.textContent = gotGithub ? '' : 'GitHub 기록을 지금 불러올 수 없어 일부만 표시합니다.';
+            const checked = kstTime(new Date(commitResult.checkedAt).toISOString());
+            if (!Object.keys(commits).length) {
+                updateStatus.textContent = 'GitHub 기록을 지금 불러올 수 없어 포트폴리오 기록만 표시합니다.';
+            } else if (commitResult.fromBackup.length) {
+                updateStatus.textContent = `GitHub 요청 한도에 걸려 일부 프로젝트는 마지막으로 받은 기록을 표시합니다. (확인 ${checked})`;
+            } else {
+                updateStatus.textContent = `GitHub 기록 확인 ${checked}`;
+            }
         }
     }
 
@@ -468,8 +487,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         gridEl.innerHTML = items.map(project => `
             <div class="project-card" data-id="${project.id}">
-                <div class="card-thumbnail-wrap ${project.thumbnailFit === 'contain' ? 'logo-wrap' : ''}">
-                    <img src="${project.thumbnail}" alt="${project.title}" class="card-thumbnail ${project.thumbnailFit === 'contain' ? 'is-logo' : ''}" onerror="this.onerror=null; this.src='https://placehold.co/600x350?text=No+Image'">
+                <div class="card-thumbnail-wrap ${project.thumbnailFit === 'contain' || !project.thumbnail ? 'logo-wrap' : ''} ${project.thumbnailBg === 'light' ? 'bg-light' : ''}">
+                    ${project.thumbnail
+                        ? `<img src="${project.thumbnail}" alt="${project.title}" class="card-thumbnail ${project.thumbnailFit === 'contain' ? 'is-logo' : ''}" onerror="this.onerror=null; this.src='https://placehold.co/600x350?text=No+Image'">`
+                        : `<span class="link-code">${project.code || 'NEW'}</span>`}
                 </div>
                 <div class="card-body">
                     <div class="card-meta-row">
@@ -557,7 +578,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ` : '';
 
         modalBody.innerHTML = `
-            <span class="modal-meta">${project.category} &bull; ${project.date || ''}</span>
+            <span class="modal-meta">${project.category}${project.date ? ` &bull; ${project.date}` : ''}</span>
             <h2>${project.title}</h2>
             <p><strong>개요:</strong> ${project.summary}</p>
             ${mediaSectionHTML}

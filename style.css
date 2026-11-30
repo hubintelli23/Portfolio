@@ -1,4 +1,7 @@
-/* Portfolio style.css v1.6 (2026-11-16) : 업데이트 시간 표시 스타일
+/* Portfolio style.css v1.9 (2026-12-01) : 라이브러리 수정 창
+   v1.8 : 라이브러리·관리자 모드, 작업물 밝은 로고 배경
+   v1.7 : 변경 없음 (버전 맞춤)
+   v1.6 : 업데이트 시간 표시 스타일
    v1.5 : GitHub 자동 기록 스타일, 불러오기 상태 문구
    v1.4 : 업데이트 로그 섹션, 바로가기 NEW·업데이트 시각 표시
    v1.3 : 작업물 카드에 로고 썸네일 표시 스타일 추가
@@ -197,6 +200,11 @@ button { font-family: inherit; }
         #12141b;
 }
 .card-thumbnail.is-logo { object-fit: contain; }
+.card-thumbnail-wrap.logo-wrap.bg-light {
+    background:
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.9), transparent 75%),
+        #ece7dc;
+}
 
 .card-body { padding: 1.1rem 1.25rem 1.25rem; }
 
@@ -671,11 +679,222 @@ a.update-type:hover { color: var(--text-primary); }
 .update-more:hover { border-color: var(--accent-color); }
 .update-more[hidden] { display: none; }
 
+/* ===== 라이브러리 ===== */
+.library-section { margin-top: 3rem; }
+.library-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+}
+.library-admin-btn {
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    cursor: pointer;
+}
+.library-admin-btn:hover { color: var(--text-primary); border-color: var(--accent-color); }
+.library-admin-btn[hidden], .library-admin-bar[hidden], .library-upload[hidden], .library-check[hidden] { display: none; }
+
+.library-admin-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    padding: 0.6rem 1rem;
+    border-radius: 0.75rem;
+    background: var(--accent-soft);
+    color: var(--accent-color);
+    font-size: 0.85rem;
+}
+
+.library-btn {
+    padding: 0.45rem 1rem;
+    border-radius: 0.6rem;
+    border: 1px solid var(--border-color);
+    background: var(--surface-color);
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+.library-btn:hover { border-color: var(--accent-color); }
+.library-btn:disabled { opacity: 0.6; cursor: wait; }
+.library-btn.primary { background: var(--accent-color); border-color: var(--accent-color); color: #fff; }
+.library-btn.danger { color: #ef4444; }
+.library-btn.danger:hover { border-color: #ef4444; }
+
+/* 업로드 폼 */
+.library-upload {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    margin-bottom: 1.5rem;
+    padding: 1.2rem;
+    border: 1px dashed var(--accent-color);
+    border-radius: 1rem;
+    background: var(--surface-color);
+}
+.library-upload h3 { margin: 0; font-size: 1rem; }
+.library-upload label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+}
+.library-upload small { color: var(--text-secondary); font-weight: 400; }
+.library-upload input[type="text"],
+.library-upload select,
+.library-upload textarea,
+.library-login input {
+    padding: 0.55rem 0.7rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border-color);
+    background: var(--bg-color);
+    color: var(--text-primary);
+    font: inherit;
+}
+.library-upload input[type="file"] { font-size: 0.8rem; color: var(--text-secondary); }
+.library-upload .library-check { flex-direction: row; align-items: center; gap: 0.5rem; }
+.library-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+.library-grid-3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 0.8rem; }
+.library-upload-foot { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.library-upload-msg { margin: 0; color: var(--text-secondary); font-size: 0.82rem; }
+
+.library-filter { margin-bottom: 1rem; }
+.library-status { margin: 0 0 0.5rem; color: var(--text-secondary); font-size: 0.82rem; }
+.library-status:empty { display: none; }
+
+/* 카드 목록 */
+.library-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+}
+.library-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: 1rem;
+    overflow: hidden;
+}
+.library-thumb {
+    aspect-ratio: 16 / 9;
+    background: #0b0c10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.library-thumb img, .library-thumb video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+.library-thumb.is-empty {
+    background:
+        radial-gradient(circle at 50% 50%, var(--accent-soft), transparent 70%),
+        var(--surface-hover);
+}
+.library-ext {
+    padding: 0.5rem 0.9rem;
+    border-radius: 0.6rem;
+    border: 1px solid var(--accent-color);
+    color: var(--accent-color);
+    font-weight: 800;
+    letter-spacing: 0.06em;
+}
+.library-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.9rem 1rem 1rem;
+    flex: 1;
+}
+.library-meta { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; font-size: 0.75rem; }
+.library-cat {
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    font-weight: 600;
+    background: var(--surface-hover);
+    color: var(--text-secondary);
+}
+.library-cat.cat-model { background: rgba(34, 197, 94, 0.15); color: #22c55e; }
+.library-cat.cat-effect { background: rgba(236, 72, 153, 0.15); color: #ec4899; }
+.library-cat.cat-blend { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+.library-date { margin-left: auto; color: var(--text-secondary); }
+.library-title { margin: 0.15rem 0 0; font-size: 1rem; }
+.library-desc { margin: 0; color: var(--text-secondary); font-size: 0.85rem; }
+.library-file {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 0.5rem;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.library-filename { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.library-size { flex-shrink: 0; }
+.library-actions { display: flex; gap: 0.5rem; margin-top: 0.4rem; }
+.library-actions .primary { flex: 1; }
+.library-locked { margin: 0.3rem 0 0; color: var(--text-secondary); font-size: 0.75rem; opacity: 0.8; }
+.library-error { margin: 0.3rem 0 0; color: #ef4444; font-size: 0.8rem; }
+.library-empty {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 2rem 1rem;
+    text-align: center;
+    color: var(--text-secondary);
+    border: 1px dashed var(--border-color);
+    border-radius: 1rem;
+}
+
+/* 로그인 창 */
+.library-login {
+    width: min(360px, 92vw);
+    padding: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 1rem;
+    background: var(--surface-color);
+    color: var(--text-primary);
+    box-shadow: var(--shadow);
+}
+.library-login::backdrop { background: rgba(0, 0, 0, 0.6); }
+.library-login form { display: flex; flex-direction: column; gap: 0.8rem; padding: 1.5rem; }
+.library-login h3 { margin: 0; }
+.library-login label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.85rem; }
+.library-login-msg { margin: 0; min-height: 1.2em; color: #ef4444; font-size: 0.8rem; }
+.library-login-actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
+
+/* 수정 창 */
+.library-edit { width: min(520px, 94vw); }
+.library-edit select,
+.library-edit textarea {
+    padding: 0.55rem 0.7rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border-color);
+    background: var(--bg-color);
+    color: var(--text-primary);
+    font: inherit;
+}
+.library-edit small { color: var(--text-secondary); font-weight: 400; }
+.library-edit input[type="file"] { font-size: 0.8rem; color: var(--text-secondary); }
+.library-edit .library-check { flex-direction: row; align-items: center; gap: 0.5rem; }
+.library-edit .library-check[hidden] { display: none; }
+.library-actions .library-btn { padding-left: 0.8rem; padding-right: 0.8rem; }
+
 /* ===== 모바일 ===== */
 @media (max-width: 600px) {
     .link-grid { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
     .link-code { min-width: 3.5rem; height: 3.5rem; font-size: 1.1rem; }
     .link-title { font-size: 0.88rem; }
+    .library-grid-2, .library-grid-3 { grid-template-columns: 1fr; }
     .update-item { grid-template-columns: 1fr; gap: 0.4rem; padding-left: 1.1rem; }
     .update-date { flex-direction: row; gap: 0.5rem; align-items: baseline; }
     #app { padding: 1.25rem 1rem 3rem; }

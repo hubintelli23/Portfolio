@@ -1,5 +1,8 @@
 <!DOCTYPE html>
-<!-- Portfolio index.html v1.6 (2026-11-16) : 업데이트 시간 표시 (CSS·JS v1.6으로 갱신)
+<!-- Portfolio index.html v1.9 (2026-12-01) : 라이브러리 파일 수정 창, 관리자 모드 비밀번호만 입력 (CSS·JS v1.9로 갱신)
+     v1.8 : LIBRARY(라이브러리·관리자 모드) 섹션, App & Web 분류, Project KC 추가
+     v1.7 : 업데이트 로그 즉시 갱신
+     v1.6 : 업데이트 시간 표시
      v1.5 : 프로젝트 업데이트 자동 수집 안내 문구 영역 추가
      v1.4 : 업데이트 로그(UPDATES) 섹션 추가
      v1.3 : 작업물 아카이브 썸네일 수정
@@ -10,7 +13,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Portfolio - Creative Showcase</title>
-    <link rel="stylesheet" href="style.css?v=1.6">
+    <link rel="stylesheet" href="style.css?v=1.9">
 </head>
 <body>
     <div id="app">
@@ -59,6 +62,7 @@
                 <button class="filter-btn" data-filter="Game Design">Game Design</button>
                 <button class="filter-btn" data-filter="Scenario">Scenario</button>
                 <button class="filter-btn" data-filter="VFX & Art">VFX & Art</button>
+                <button class="filter-btn" data-filter="App & Web">App & Web</button>
             </nav>
         </section>
 
@@ -68,7 +72,116 @@
                 <!-- 동적 렌더링 -->
             </div>
         </main>
+
+        <!-- 라이브러리 : 모델링·이펙트 영상·블렌더 파일 (library.js) -->
+        <section class="library-section" id="library-section" aria-labelledby="library-section-title">
+            <div class="library-head">
+                <h2 class="section-title" id="library-section-title">LIBRARY <span>모델링 · 이펙트 · 블렌더 파일</span></h2>
+                <button type="button" class="library-admin-btn" id="library-admin-btn" aria-label="관리자 로그인">관리자</button>
+            </div>
+
+            <div class="library-admin-bar" id="library-admin-bar" hidden>
+                <span><strong>관리자 모드</strong> · 이 기기에서는 로그아웃할 때까지 유지돼요</span>
+                <button type="button" class="library-btn" id="library-logout-btn">로그아웃</button>
+            </div>
+
+            <!-- 업로드 (관리자만 보임) -->
+            <form class="library-upload" id="library-upload-form" hidden>
+                <h3>파일 올리기</h3>
+                <div class="library-grid-2">
+                    <label>원본 파일 <small>(.blend, .fbx, .glb, 영상 등)</small>
+                        <input type="file" id="library-file" name="file" required>
+                    </label>
+                    <label>미리보기 <small>(선택 · 이미지나 영상)</small>
+                        <input type="file" id="library-preview" name="preview" accept="image/*,video/*">
+                    </label>
+                </div>
+                <label class="library-check" id="library-same-preview-wrap" hidden>
+                    <input type="checkbox" id="library-same-preview" name="samePreview">
+                    이 파일을 미리보기로도 공개 (방문자가 재생·감상 가능)
+                </label>
+                <div class="library-grid-3">
+                    <label>제목
+                        <input type="text" id="library-title" name="title" maxlength="80" placeholder="예: 우니타스 베기 이펙트" required>
+                    </label>
+                    <label>분류
+                        <select id="library-category" name="category">
+                            <option value="model">모델링</option>
+                            <option value="effect">이펙트 영상</option>
+                            <option value="blend">블렌더 파일</option>
+                            <option value="etc">기타</option>
+                        </select>
+                    </label>
+                    <label>프로젝트
+                        <select id="library-project" name="project">
+                            <option value="">프로젝트 없음</option>
+                        </select>
+                    </label>
+                </div>
+                <label>설명 <small>(선택)</small>
+                    <textarea name="description" rows="2" maxlength="500" placeholder="사용한 기법, 버전, 참고 사항 등"></textarea>
+                </label>
+                <div class="library-upload-foot">
+                    <button type="submit" class="library-btn primary">올리기</button>
+                    <p class="library-upload-msg" id="library-upload-msg" aria-live="polite"></p>
+                </div>
+            </form>
+
+            <nav class="filter-nav library-filter" id="library-filter" aria-label="라이브러리 분류"></nav>
+            <p class="library-status" id="library-status" aria-live="polite"></p>
+            <div class="library-list" id="library-list"></div>
+        </section>
     </div>
+
+    <!-- 관리자 로그인 -->
+    <dialog class="library-login" id="library-login">
+        <form id="library-login-form">
+            <h3>관리자 로그인</h3>
+            <input type="text" name="username" value="portfolio-admin" autocomplete="username" hidden>
+            <label>관리자 비밀번호 <input type="password" name="password" autocomplete="current-password" required></label>
+            <p class="library-login-msg" id="library-login-msg" aria-live="polite"></p>
+            <div class="library-login-actions">
+                <button type="button" class="library-btn" id="library-login-cancel">취소</button>
+                <button type="submit" class="library-btn primary">로그인</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- 라이브러리 파일 수정 -->
+    <dialog class="library-login library-edit" id="library-edit">
+        <form id="library-edit-form">
+            <h3>파일 정보 수정</h3>
+            <label>제목 <input type="text" name="title" maxlength="80" required></label>
+            <div class="library-grid-2">
+                <label>분류
+                    <select name="category">
+                        <option value="model">모델링</option>
+                        <option value="effect">이펙트 영상</option>
+                        <option value="blend">블렌더 파일</option>
+                        <option value="etc">기타</option>
+                    </select>
+                </label>
+                <label>프로젝트
+                    <select name="project"><option value="">프로젝트 없음</option></select>
+                </label>
+            </div>
+            <label>설명 <textarea name="description" rows="3" maxlength="500"></textarea></label>
+            <label>원본 파일 교체 <small id="library-edit-file-info"></small>
+                <input type="file" name="file">
+            </label>
+            <label>미리보기 교체 <small id="library-edit-preview-info"></small>
+                <input type="file" name="preview" accept="image/*,video/*">
+            </label>
+            <label class="library-check" id="library-edit-remove-preview-wrap">
+                <input type="checkbox" name="removePreview"> 미리보기 지우기
+            </label>
+            <p class="library-login-msg" id="library-edit-msg" aria-live="polite"></p>
+            <div class="library-login-actions">
+                <button type="button" class="library-btn" id="library-edit-cancel">취소</button>
+                <button type="submit" class="library-btn primary">저장</button>
+            </div>
+        </form>
+    </dialog>
 
     <!-- 상세 보기 모달 -->
     <div class="modal-backdrop" id="modal-backdrop">
@@ -78,6 +191,10 @@
         </div>
     </div>
 
-    <script src="app.js?v=1.6"></script>
+    <script src="app.js?v=1.9"></script>
+    <!-- 라이브러리 : Supabase 라이브러리 → 설정 → 라이브러리 코드 순서 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <script src="library-config.js?v=1.9"></script>
+    <script src="library.js?v=1.9"></script>
 </body>
 </html>

@@ -1,29 +1,14 @@
 [
   {
-    "id": 1,
-    "title": "프로젝트 Y (우리들의 시간)",
-    "category": "Scenario",
-    "summary": "비주얼 노벨 기반 미연시 및 뷰파인더 거리감 메커니즘을 적용한 독립 스토리 프로젝트.",
-    "description": "공통 루트 『우리들의 시간』 및 사진 현상 메커니즘, 20세로 통일된 주요 인물들의 재회 서사를 다룬 내러티브 중심 프로젝트입니다. 웹 기반 모바일 컴패니언 앱 프로토타입과 연동 구조를 설계했습니다.",
-    "thumbnail": "images/logos/y.png",
-    "thumbnailFit": "contain",
-    "youtubeId": "",
-    "gallery": [],
-    "date": "2026.08",
-    "tags": [
-      "Visual Novel",
-      "Scenario",
-      "Companion App"
-    ]
-  },
-  {
     "id": 2,
+    "code": "ATS",
     "title": "액팅소울 : 0 (ActingSoul : Zero)",
     "category": "Game Design",
-    "summary": "감정 기반 무기 시스템(바디움·우니타스)과 에고웨폰이 등장하는 다크 판타지 액션 RPG.",
-    "description": "태초의 공허를 지닌 대행자 주인공과 감정에 따라 분류되는 바디움 무기 체계, 그리고 붕괴되지 않는 우니타스 무기의 연출 및 전투 메커니즘을 구축한 기획 문서 및 시스템 설계안입니다.",
+    "summary": "감정과 자아를 기반으로 한 무기 체계(바디움·우니타스)와 에고웨폰이 등장하는 다크 판타지 액션 RPG.",
+    "description": "태초의 공허를 지닌 대행자 주인공을 중심으로, 감정에 따라 분류되는 바디움 무기 체계와 붕괴되지 않는 우니타스 무기의 연출 및 전투 메커니즘을 구축한 프로젝트입니다. 감정과 자아, 존재의 의미를 중심으로 세계관을 구성하며, 무기별 고유 특성과 능력, 캐릭터의 전투 스타일이 유기적으로 연결되는 액션 시스템을 설계합니다.\n권능 6분류와 제한적인 권능 영역 전개, 강력한 기술 사용 시 바뀌는 배경 연출을 적용한 0~2막 체험판을 휴대폰·PC 겸용 3인칭 백뷰 3D 웹 게임으로 제작하고 있습니다.",
     "thumbnail": "images/logos/ats-s1.png",
     "thumbnailFit": "contain",
+    "thumbnailBg": "dark",
     "youtubeId": "",
     "gallery": [],
     "date": "2026.06",
@@ -31,6 +16,196 @@
       "Action RPG",
       "Dark Fantasy",
       "System Design"
+    ]
+  },
+  {
+    "id": 3,
+    "code": "ATS",
+    "title": "액팅소울 : 신들의 종언 (ActingSoul : The End of the Gods)",
+    "category": "Game Design",
+    "summary": "신들의 화신체와 맞서는 액팅소울 시즌 2, 감정 링크와 무기 전환 전투를 담은 3D 액션 JRPG.",
+    "description": "이든과 네시스가 각자 두 개의 무기를 번갈아 쓰는 무기 전환·호출 전투와, 0~5번 감정 링크를 끝까지 올리면 무기가 아르케로 바뀌고 헤일로가 생기는 「공허 개방」 시스템을 설계했습니다.\n신들의 화신체와 최종 보스에게만 부여한 즉사 기믹과 그 파훼 방식을 정리하고, 휴대폰·PC 겸용 3인칭 백뷰 체험판으로 구현하고 있습니다.",
+    "thumbnail": "images/logos/ats-s2.png",
+    "thumbnailFit": "contain",
+    "thumbnailBg": "dark",
+    "youtubeId": "",
+    "gallery": [],
+    "date": "",
+    "tags": [
+      "Action JRPG",
+      "Dark Fantasy",
+      "Combat Design"
+    ]
+  },
+  {
+    "id": 1,
+    "code": "Y",
+    "title": "우리들의 시간 (Our Time)",
+    "category": "Scenario",
+    "summary": "사진과 일상, 인물 사이의 거리와 관계를 중심으로 이야기를 풀어가는 현대 배경의 비주얼 노벨.",
+    "description": "서운대학교를 주요 무대로, 대학 생활 속에서 마주하는 인물들의 관계와 일상적인 사건을 중심으로 이야기를 전개하는 프로젝트입니다. 사진 촬영과 자유 시간, 인물 간의 심리적 거리라는 핵심 소재를 활용하며, 선택과 대화를 통해 등장인물의 관계 및 개별 이야기를 경험하는 구조를 지향합니다.\n공통 루트 『우리들의 시간』과 사진 현상 메커니즘, 20세로 통일된 주요 인물들의 재회 서사를 바탕으로, 히로인별 난이도와 자유 시간 스탯(체력·지식·매력)에 따라 엔딩이 갈리는 구조를 설계했습니다. 휴대폰에서도 플레이할 수 있는 웹 비주얼 노벨로 제작하고 있습니다.",
+    "thumbnail": "images/logos/y.png",
+    "thumbnailFit": "contain",
+    "thumbnailBg": "dark",
+    "youtubeId": "",
+    "gallery": [],
+    "date": "2026.08",
+    "tags": [
+      "Visual Novel",
+      "Scenario",
+      "Stat System"
+    ]
+  },
+  {
+    "id": 4,
+    "code": "OO",
+    "title": "오버랩 포스 웨이브 (Overlap Force Wave)",
+    "category": "Game Design",
+    "summary": "다양한 능력과 전투 스타일을 가진 캐릭터들의 협력 및 실시간 교체 전투를 중심으로 하는 3인칭 액션 RPG.",
+    "description": "카엘과 「탐」을 비롯한 고유 설정을 중심으로, 오버라이트와 블렌딩 등의 핵심 개념을 활용하는 독자적인 세계관과 전투 시스템을 구축하는 프로젝트입니다. 캐릭터 교체와 지원 스킬, 다중 무기의 실시간 전환 등 여러 전투 요소를 결합하여 캐릭터별 개성과 전투 연계의 재미를 강조합니다.\n능력 설정서에 등장하는 인물 전원을 플레이어블 캐릭터로 구성하고, 타이틀에서도 들어갈 수 있는 마스터 모드로 스킬 트리를 조절하며 테스트할 수 있는 웹 프로토타입을 휴대폰에서도 플레이할 수 있게 제작하고 있습니다.",
+    "thumbnail": "images/logos/oo.png",
+    "thumbnailFit": "contain",
+    "thumbnailBg": "dark",
+    "youtubeId": "",
+    "gallery": [],
+    "date": "",
+    "tags": [
+      "Action RPG",
+      "Tag Battle",
+      "Web Prototype"
+    ]
+  },
+  {
+    "id": 5,
+    "code": "KL",
+    "title": "Project KL (아카데미 이클립스)",
+    "category": "Game Design",
+    "summary": "기존 세계관과 구별되는 독립적인 IF 세계를 기반으로 전개되는 별도 프로젝트.",
+    "description": "기존 프로젝트와 연결되는 일부 개념이나 설정을 활용할 수 있지만, 독립적인 IF 세계를 구성하는 별개의 프로젝트입니다. 원본 세계관의 설정을 그대로 적용하기보다는 KL만의 인물 관계와 사건, 세계관의 규칙을 별도로 정립하는 것을 기본 방향으로 합니다.\n솔라·루나 하우스와 황혼별관이 있는 아카데미 이클립스를 무대로, 신폐자 카엘의 오버라이트·싱크율과 성좌·12간지로 나뉜 권능 체계를 정리했고, 성좌와 맞붙는 시즌 1 전투 프로토타입을 3인칭 백뷰 웹 게임으로 제작하고 있습니다.",
+    "thumbnail": "",
+    "thumbnailFit": "contain",
+    "thumbnailBg": "",
+    "youtubeId": "",
+    "gallery": [],
+    "date": "",
+    "tags": [
+      "Action RPG",
+      "IF World",
+      "Academy"
+    ]
+  },
+  {
+    "id": 6,
+    "code": "GL",
+    "title": "이클립스 세븐 (Eclipse Seven)",
+    "category": "Game Design",
+    "summary": "고유한 능력과 세력 간의 대립, 주인공의 힘을 중심으로 전개되는 판타지 액션 RPG.",
+    "description": "주인공의 능력과 전투 구조를 핵심으로, 다양한 세력과 인물들의 관계를 구성하는 프로젝트입니다. 특히 이안이 중심이 되는 프랙탈 세력을 비롯하여 일곱 구성원의 개별적인 특징과 능력 체계를 설계하고, 아니마를 포함한 주요 세력들의 설정을 확장합니다. 캐릭터별 능력과 전투 루프가 세계관의 설정과 자연스럽게 연결되는 구조를 지향합니다.\n태론의 삼절곤, 사슬 끝 랜턴에서 특수한 향이 퍼지는 세레나의 향로 메이스, 노아의 차크람처럼 인물마다 개성 있는 무기를 설계했고, 휴대폰에서도 구동되는 3인칭 백뷰 웹 프로토타입으로 제작하고 있습니다.",
+    "thumbnail": "images/logos/gl.png",
+    "thumbnailFit": "contain",
+    "thumbnailBg": "dark",
+    "youtubeId": "",
+    "gallery": [],
+    "date": "",
+    "tags": [
+      "Action RPG",
+      "Faction Design",
+      "Weapon Design"
+    ]
+  },
+  {
+    "id": 7,
+    "code": "XF",
+    "title": "신스에테르 (Syns Aether)",
+    "category": "Game Design",
+    "summary": "동일한 근원에서 탄생한 인공 생명체 신스와 제로를 중심으로, 문명과 존재의 의미를 탐구하는 SF 판타지 액션 RPG.",
+    "description": "아스트라 오리진과 아스텔리온을 비롯한 주요 세력 및 문명을 중심으로 세계관을 구성합니다. 신스와 제로는 하나의 원본으로부터 복제된 독립적인 인공 존재이며, SE188 실험의 중단과 실종, 기억 제거 등의 사건을 통해 세계관의 핵심 서사를 전개합니다. 생명과 기술, 나노 기술, 에너지 제어 및 재구성 등의 개념을 활용하며, 캐릭터별 고유 무기와 능력, 액티브 스킬 및 궁극기 연출을 설계합니다.\n바디와 스킬을 분리해 엘프·사이보그 기술을 자유롭게 고르는 구조, 오래 유지하면 과열되는 하모닉 싱크로와 버스트 모드를 설계했고, 웹 테스트 버전을 Unity 6로 옮기는 작업을 진행하고 있습니다.",
+    "thumbnail": "images/logos/xf.png",
+    "thumbnailFit": "contain",
+    "thumbnailBg": "dark",
+    "youtubeId": "",
+    "gallery": [],
+    "date": "",
+    "tags": [
+      "Action RPG",
+      "SF Fantasy",
+      "Unity 6"
+    ]
+  },
+  {
+    "id": 8,
+    "code": "MFT",
+    "title": "블루잉크 : 천년청묵 (Blue Ink : Millennium Blue Ink)",
+    "category": "Game Design",
+    "summary": "동양풍 판타지 세계관을 기반으로 신수와 정령, 가문 및 다양한 초월적 존재들의 이야기를 다루는 3D 액션 RPG.",
+    "description": "청룡과 백호, 주작, 현무 등 동양적 상징과 신수 및 정령을 중심으로 세계관을 구성합니다. 각 가문의 고유한 상징과 문화, 인물들의 능력 및 무기 체계를 연결하며, 먹과 붓, 검을 활용하는 독창적인 전투 연출을 설계합니다. 백묵화와 무기 전환, 개인 오의 및 궁극오의 등의 시스템을 통해 캐릭터별 전투 개성을 강화하고, 동료와 세력, 보스까지 아우르는 방대한 동양 판타지 세계를 구축합니다.\n연우와 매향이 청매 가주 「청류」를 시작으로 5대 가문과 심원회에 맞서고, 쓰러뜨린 보스를 플레이어블로 해금하는 휴대폰 브라우저용 3D 전투 체험판을 제작하고 있습니다.",
+    "thumbnail": "images/logos/mft.png",
+    "thumbnailFit": "contain",
+    "thumbnailBg": "light",
+    "youtubeId": "",
+    "gallery": [],
+    "date": "",
+    "tags": [
+      "Action RPG",
+      "Oriental Fantasy",
+      "Boss Design"
+    ]
+  },
+  {
+    "id": 11,
+    "code": "KC",
+    "title": "Project KC (Korea Culture)",
+    "category": "Game Design",
+    "summary": "한국의 전통문화와 동양적 판타지 요소를 현대적인 게임 디자인으로 재해석하는 신규 RPG 프로젝트.",
+    "description": "기존 MFT 《블루잉크 : 천년청묵》의 세계관과 설정을 전면적으로 재창작하는 프로젝트입니다. 한국의 전통문화와 신화적 요소를 기반으로 세계관의 방향성을 새롭게 정립하며, 기존 무궁행의 일부 요소는 계승 대상으로 유지합니다. 연우의 붓과 검이라는 무기 개념 등 보존할 요소를 선별하되, 인물과 가문, 신수, 정령 및 전투 시스템은 새로운 프로젝트의 방향에 맞춰 재검토하고 재구성합니다.",
+    "thumbnail": "",
+    "thumbnailFit": "contain",
+    "thumbnailBg": "",
+    "youtubeId": "",
+    "gallery": [],
+    "date": "",
+    "tags": [
+      "RPG",
+      "Korean Culture",
+      "Reimagining"
+    ]
+  },
+  {
+    "id": 9,
+    "code": "AOM",
+    "title": "코어 시드 : 테라 휴마나 (Core Seed : Terra Humana)",
+    "category": "Game Design",
+    "summary": "코어와 생명, 문명 및 테라 휴마나를 중심으로 세계관을 구축하는 SF 판타지 프로젝트.",
+    "description": "생명과 문명의 근원에 해당하는 코어 시드라는 개념을 중심으로 독자적인 세계관을 구성하는 프로젝트입니다. 테라 휴마나라는 명칭을 바탕으로 세계의 구조와 생명체, 주요 세력 및 사건을 설계하는 것을 기본 방향으로 합니다. 구체적인 게임 장르와 핵심 시스템은 추가적인 기획을 통해 확립합니다.\n다른 프로젝트들의 세계관이 하나로 합쳐지는 통합 본편으로 기획하고 있습니다.",
+    "thumbnail": "",
+    "thumbnailFit": "contain",
+    "thumbnailBg": "",
+    "youtubeId": "",
+    "gallery": [],
+    "date": "",
+    "tags": [
+      "SF Fantasy",
+      "Worldbuilding",
+      "Shared Universe"
+    ]
+  },
+  {
+    "id": 10,
+    "code": "FD",
+    "title": "Fade – Days",
+    "category": "App & Web",
+    "summary": "사진과 시간, 한 줄 기록으로 하루를 남기는 추억 아카이브 웹앱.",
+    "description": "사진 + 시간 + 덧붙이는 글로 남기는 시간별 로그와, 멤버끼리 추억을 함께 보되 원하는 기록만 「나만 보기」로 숨기는 공유 앨범을 설계했습니다.\n개인정보를 고려해 초대 코드가 IP 주소에 의존하지 않게 했고, 설치 없이 쓰는 PWA로 먼저 만든 뒤 Capacitor로 Android 앱 전환을 계획하고 있습니다.",
+    "thumbnail": "images/logos/fd.png",
+    "thumbnailFit": "contain",
+    "thumbnailBg": "light",
+    "youtubeId": "",
+    "gallery": [],
+    "date": "",
+    "tags": [
+      "PWA",
+      "UI/UX",
+      "Privacy"
     ]
   }
 ]

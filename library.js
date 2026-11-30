@@ -1,0 +1,517 @@
+/* Portfolio library.js v1.9 (2026-12-01) : 올린 파일 수정 기능 (제목·분류·프로젝트·설명, 원본·미리보기 교체), 관리자 모드는 비밀번호만 입력
+   v1.8 : 라이브러리 첫 버전
+   라이브러리 : 모델링·이펙트 영상·블렌더 파일 보관함 (Supabase 사용)
+   - 방문자   : 목록, 설명, 미리보기(이미지·영상) 보기
+   - 관리자   : 로그인 후 업로드, 원본 다운로드, 수정, 삭제
+   실제 권한(업로드·다운로드·삭제)은 Supabase 보안 규칙(RLS)이 막기 때문에,
+   이 코드를 누가 보더라도 관리자 계정 없이는 원본을 받을 수 없어요. */
+document.addEventListener('DOMContentLoaded', () => {
+    const cfg = window.LIBRARY_CONFIG || {};
+    const section = document.getElementById('library-section');
+    if (!section) return;
+
+    const $ = (id) => document.getElementById(id);
+    const listEl = $('library-list');
+    const filterEl = $('library-filter');
+    const statusEl = $('library-status');
+    const adminBtn = $('library-admin-btn');
+    const adminBar = $('library-admin-bar');
+    const adminEmailEl = $('library-admin-email');
+    const logoutBtn = $('library-logout-btn');
+    const uploadForm = $('library-upload-form');
+    const uploadMsg = $('library-upload-msg');
+    const projectSelect = $('library-project');
+    const loginDialog = $('library-login');
+    const loginForm = $('library-login-form');
+    const loginMsg = $('library-login-msg');
+
+    const CATEGORIES = {
+        model: '모델링',
+        effect: '이펙트 영상',
+        blend: '블렌더 파일',
+        etc: '기타'
+    };
+    const MAX_BYTES = (cfg.MAX_FILE_MB || 50) * 1024 * 1024;
+
+    let client = null;
+    let session = null;
+    let items = [];
+    let filter = 'all';
+    let projectNames = {};
+
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+
+    function formatSize(bytes) {
+        if (!bytes) return '';
+        const units = ['B', 'KB', 'MB', 'GB'];
+        let v = bytes, i = 0;
+        while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
+        return `${v >= 10 || i === 0 ? Math.round(v) : v.toFixed(1)} ${units[i]}`;
+    }
+
+    function formatDate(iso) {
+        const d = new Date(iso);
+        if (isNaN(d)) return '';
+        return d.toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' })
+            .replace(/\s/g, '').replace(/\.$/, '');
+    }
+
+    // 확장자로 분류 추측
+    function guessCategory(fileName) {
+        const ext = (fileName.split('.').pop() || '').toLowerCase();
+        if (ext === 'blend' || /^blend\d+$/.test(ext)) return 'blend';
+        if (['fbx', 'obj', 'glb', 'gltf', 'stl', 'dae', 'usd', 'usdz', 'abc', 'ply', '3ds'].includes(ext)) return 'model';
+        if (['mp4', 'webm', 'mov', 'mkv', 'avi', 'gif'].includes(ext)) return 'effect';
+        return 'etc';
+    }
+
+    const previewKind = (file) => file?.type?.startsWith('video/') ? 'video'
+        : file?.type?.startsWith('image/') ? 'image' : null;
+
+    // Supabase 저장소 경로는 영문·숫자 위주로 (원래 이름은 DB에 보관)
+    function safeKey(name) {
+        const dot = name.lastIndexOf('.');
+        const base = (dot > 0 ? name.slice(0, dot) : name).normalize('NFKD').replace(/[^A-Za-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'file';
+        const ext = dot > 0 ? name.slice(dot + 1).replace(/[^A-Za-z0-9]/g, '').toLowerCase() : '';
+        const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        return `${stamp}-${base.slice(0, 60)}${ext ? '.' + ext : ''}`;
+    }
+
+    const setStatus = (text) => { statusEl.textContent = text || ''; };
+
+    // ---------------------------------------------------------
+    // 시작
+    // ---------------------------------------------------------
+    async function init() {
+        renderFilter();
+        loadProjectNames();
+
+        if (!cfg.SUPABASE_URL || !cfg.SUPABASE_KEY || !window.supabase?.createClient) {
+            console.warn('[라이브러리] library-config.js에 Supabase 주소와 키를 넣어 주세요.');
+            listEl.innerHTML = `<p class="library-empty">라이브러리를 준비하고 있어요.</p>`;
+            adminBtn.hidden = true;
+            return;
+        }
+
+        client = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_KEY);
+        const { data } = await client.auth.getSession();
+        setSession(data?.session || null);
+        client.auth.onAuthStateChange((_event, s) => setSession(s));
+        await loadItems();
+    }
+
+    async function loadProjectNames() {
+        try {
+            const res = await fetch('data/links.json?v=1.9');
+            const links = await res.json();
+            const seen = new Set();
+            const options = '<option value="">프로젝트 없음</option>' + links
+                .filter(l => { const k = l.code; if (seen.has(k)) return false; seen.add(k); return true; })
+                .map(l => {
+                    const name = l.title.replace(/[《》『』]/g, '');
+                    projectNames[l.code] = name;
+                    return `<option value="${esc(l.code)}">${esc(l.code)} · ${esc(name)}</option>`;
+                }).join('');
+            projectSelect.innerHTML = options;
+            editForm.elements.project.innerHTML = options;
+            if (items.length) renderItems();
+        } catch { /* 프로젝트 선택 없이도 업로드 가능 */ }
+    }
+
+    // ---------------------------------------------------------
+    // 관리자 로그인 상태
+    // ---------------------------------------------------------
+    function setSession(s) {
+        session = s;
+        const isAdmin = !!session;
+        section.classList.toggle('is-admin', isAdmin);
+        adminBar.hidden = !isAdmin;
+        uploadForm.hidden = !isAdmin;
+        adminBtn.hidden = isAdmin;
+        if (adminEmailEl) adminEmailEl.textContent = '';
+        renderItems();
+    }
+
+    adminBtn.addEventListener('click', () => {
+        loginMsg.textContent = '';
+        loginDialog.showModal();
+        loginForm.querySelector('input[type="password"]').focus();
+    });
+    $('library-login-cancel').addEventListener('click', () => loginDialog.close());
+
+    loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!client) return;
+        const fd = new FormData(loginForm);
+        loginMsg.textContent = '로그인 중…';
+        const { error } = await client.auth.signInWithPassword({
+            email: cfg.ADMIN_EMAIL,
+            password: String(fd.get('password') || '')
+        });
+        if (error) {
+            loginMsg.textContent = '비밀번호가 맞지 않아요.';
+            return;
+        }
+        loginForm.reset();
+        loginDialog.close();
+    });
+
+    logoutBtn.addEventListener('click', async () => {
+        if (client) await client.auth.signOut();
+    });
+
+    // ---------------------------------------------------------
+    // 목록
+    // ---------------------------------------------------------
+    async function loadItems() {
+        setStatus('불러오는 중…');
+        const { data, error } = await client
+            .from(cfg.TABLE)
+            .select('*')
+            .order('created_at', { ascending: false });
+        if (error) {
+            console.error(error);
+            setStatus('');
+            listEl.innerHTML = `<p class="library-empty">라이브러리를 불러오지 못했어요.</p>`;
+            return;
+        }
+        items = data || [];
+        setStatus('');
+        renderItems();
+    }
+
+    function renderFilter() {
+        const tabs = [['all', '전체'], ...Object.entries(CATEGORIES)];
+        filterEl.innerHTML = tabs.map(([key, label]) =>
+            `<button type="button" class="filter-btn ${filter === key ? 'active' : ''}" data-cat="${key}">${label}</button>`
+        ).join('');
+    }
+
+    filterEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cat]');
+        if (!btn) return;
+        filter = btn.getAttribute('data-cat');
+        renderFilter();
+        renderItems();
+    });
+
+    function previewHTML(item) {
+        if (!item.preview_path || !client) {
+            return `<div class="library-thumb is-empty"><span class="library-ext">${esc((item.file_name.split('.').pop() || 'FILE').toUpperCase())}</span></div>`;
+        }
+        const url = client.storage.from(cfg.PREVIEW_BUCKET).getPublicUrl(item.preview_path).data.publicUrl;
+        if (item.preview_type === 'video') {
+            return `<div class="library-thumb"><video src="${esc(url)}" muted loop playsinline preload="metadata" controls></video></div>`;
+        }
+        return `<div class="library-thumb"><img src="${esc(url)}" alt="${esc(item.title)} 미리보기" loading="lazy"></div>`;
+    }
+
+    function renderItems() {
+        if (!client) return;
+        const list = items.filter(i => filter === 'all' || i.category === filter);
+        if (!list.length) {
+            listEl.innerHTML = `<p class="library-empty">${items.length ? '이 분류에는 아직 파일이 없어요.' : '아직 올린 파일이 없어요.'}</p>`;
+            return;
+        }
+        const isAdmin = !!session;
+        listEl.innerHTML = list.map(item => `
+            <article class="library-card" data-id="${esc(item.id)}">
+                ${previewHTML(item)}
+                <div class="library-info">
+                    <div class="library-meta">
+                        <span class="library-cat cat-${esc(item.category)}">${esc(CATEGORIES[item.category] || '기타')}</span>
+                        ${item.project ? `<span class="link-badge" title="${esc(projectNames[item.project] || '')}">${esc(item.project)}</span>` : ''}
+                        <span class="library-date">${formatDate(item.created_at)}</span>
+                    </div>
+                    <h3 class="library-title">${esc(item.title)}</h3>
+                    ${item.description ? `<p class="library-desc">${esc(item.description)}</p>` : ''}
+                    <div class="library-file">
+                        <span class="library-filename" title="${esc(item.file_name)}">${esc(item.file_name)}</span>
+                        <span class="library-size">${formatSize(item.file_size)}</span>
+                    </div>
+                    ${isAdmin ? `
+                    <div class="library-actions">
+                        <button type="button" class="library-btn primary" data-action="download">다운로드</button>
+                        <button type="button" class="library-btn" data-action="edit">수정</button>
+                        <button type="button" class="library-btn danger" data-action="delete">삭제</button>
+                    </div>` : `<p class="library-locked">원본 다운로드는 관리자 전용이에요</p>`}
+                </div>
+            </article>
+        `).join('');
+    }
+
+    // ---------------------------------------------------------
+    // 다운로드 / 삭제 (관리자)
+    // ---------------------------------------------------------
+    listEl.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn || !client || !session) return;
+        const id = btn.closest('.library-card')?.getAttribute('data-id');
+        const item = items.find(i => String(i.id) === id);
+        if (!item) return;
+
+        if (btn.dataset.action === 'download') {
+            btn.disabled = true;
+            btn.textContent = '준비 중…';
+            // 60초 동안만 쓸 수 있는 임시 다운로드 주소를 받아서 내려받기
+            const { data, error } = await client.storage.from(cfg.FILE_BUCKET)
+                .createSignedUrl(item.file_path, 60, { download: item.file_name });
+            btn.disabled = false;
+            btn.textContent = '다운로드';
+            if (error || !data?.signedUrl) {
+                console.error(error);
+                alertInline(btn, '다운로드 주소를 만들지 못했어요.');
+                return;
+            }
+            const a = document.createElement('a');
+            a.href = data.signedUrl;
+            a.download = item.file_name;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        }
+
+        if (btn.dataset.action === 'edit') {
+            openEdit(item);
+        }
+
+        if (btn.dataset.action === 'delete') {
+            if (!confirm(`「${item.title}」을(를) 라이브러리에서 삭제할까요?\n원본과 미리보기 파일도 함께 지워져요.`)) return;
+            btn.disabled = true;
+            await client.storage.from(cfg.FILE_BUCKET).remove([item.file_path]);
+            if (item.preview_path) await client.storage.from(cfg.PREVIEW_BUCKET).remove([item.preview_path]);
+            const { error } = await client.from(cfg.TABLE).delete().eq('id', item.id);
+            if (error) {
+                console.error(error);
+                btn.disabled = false;
+                alertInline(btn, '삭제하지 못했어요.');
+                return;
+            }
+            items = items.filter(i => i !== item);
+            renderItems();
+        }
+    });
+
+    function alertInline(anchor, text) {
+        const box = anchor.closest('.library-info');
+        let msg = box.querySelector('.library-error');
+        if (!msg) {
+            msg = document.createElement('p');
+            msg.className = 'library-error';
+            box.appendChild(msg);
+        }
+        msg.textContent = text;
+    }
+
+    // ---------------------------------------------------------
+    // 업로드 (관리자)
+    // ---------------------------------------------------------
+    const fileInput = $('library-file');
+    const previewInput = $('library-preview');
+    const sameAsPreview = $('library-same-preview');
+    const sameAsPreviewWrap = $('library-same-preview-wrap');
+    const categorySelect = $('library-category');
+    const titleInput = $('library-title');
+
+    fileInput.addEventListener('change', () => {
+        const file = fileInput.files[0];
+        if (!file) return;
+        categorySelect.value = guessCategory(file.name);
+        if (!titleInput.value.trim()) titleInput.value = file.name.replace(/\.[^.]+$/, '');
+        // 원본이 영상·이미지면 그대로 미리보기로도 쓸 수 있게
+        const kind = previewKind(file);
+        sameAsPreviewWrap.hidden = !kind;
+        sameAsPreview.checked = !!kind;
+        uploadMsg.textContent = file.size > MAX_BYTES
+            ? `이 파일은 ${formatSize(file.size)}라서 올릴 수 없어요. (최대 ${cfg.MAX_FILE_MB || 50}MB)`
+            : '';
+    });
+
+    uploadForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!client || !session) return;
+        const file = fileInput.files[0];
+        const previewFile = previewInput.files[0];
+        if (!file) { uploadMsg.textContent = '올릴 파일을 골라 주세요.'; return; }
+        if (file.size > MAX_BYTES) { uploadMsg.textContent = `파일이 너무 커요. (최대 ${cfg.MAX_FILE_MB || 50}MB)`; return; }
+        if (previewFile && previewFile.size > MAX_BYTES) { uploadMsg.textContent = `미리보기 파일이 너무 커요. (최대 ${cfg.MAX_FILE_MB || 50}MB)`; return; }
+        if (previewFile && !previewKind(previewFile)) { uploadMsg.textContent = '미리보기는 이미지나 영상 파일만 쓸 수 있어요.'; return; }
+
+        const submitBtn = uploadForm.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        const uploaded = { file: null, preview: null };
+
+        try {
+            uploadMsg.textContent = `원본 올리는 중… (${formatSize(file.size)})`;
+            const category = categorySelect.value || guessCategory(file.name);
+            const filePath = `${category}/${safeKey(file.name)}`;
+            const up = await client.storage.from(cfg.FILE_BUCKET).upload(filePath, file, {
+                contentType: file.type || 'application/octet-stream',
+                upsert: false
+            });
+            if (up.error) throw up.error;
+            uploaded.file = filePath;
+
+            const pv = previewFile || (sameAsPreview.checked && previewKind(file) ? file : null);
+            let previewType = null;
+            if (pv) {
+                uploadMsg.textContent = '미리보기 올리는 중…';
+                const previewPath = safeKey(pv.name);
+                const upPv = await client.storage.from(cfg.PREVIEW_BUCKET).upload(previewPath, pv, {
+                    contentType: pv.type, upsert: false
+                });
+                if (upPv.error) throw upPv.error;
+                uploaded.preview = previewPath;
+                previewType = previewKind(pv);
+            }
+
+            uploadMsg.textContent = '목록에 등록하는 중…';
+            const fd = new FormData(uploadForm);
+            const { data, error } = await client.from(cfg.TABLE).insert({
+                title: String(fd.get('title') || '').trim() || file.name,
+                category,
+                project: String(fd.get('project') || ''),
+                description: String(fd.get('description') || '').trim(),
+                file_path: uploaded.file,
+                file_name: file.name,
+                file_size: file.size,
+                preview_path: uploaded.preview,
+                preview_type: previewType
+            }).select().single();
+            if (error) throw error;
+
+            items.unshift(data);
+            renderItems();
+            uploadForm.reset();
+            sameAsPreviewWrap.hidden = true;
+            uploadMsg.textContent = `「${data.title}」을(를) 올렸어요.`;
+        } catch (error) {
+            console.error(error);
+            // 중간에 실패하면 올라간 파일을 정리
+            if (uploaded.file) await client.storage.from(cfg.FILE_BUCKET).remove([uploaded.file]).catch(() => {});
+            if (uploaded.preview) await client.storage.from(cfg.PREVIEW_BUCKET).remove([uploaded.preview]).catch(() => {});
+            const msg = String(error?.message || '');
+            uploadMsg.textContent = /exceeded|too large|maximum/i.test(msg)
+                ? 'Supabase 용량 제한에 걸렸어요. 파일 크기를 줄여 주세요.'
+                : /row-level security|unauthorized|403/i.test(msg)
+                    ? '권한이 없어요. 관리자 계정 설정(supabase-setup.sql의 이메일)을 확인해 주세요.'
+                    : '업로드하지 못했어요. 잠시 후 다시 시도해 주세요.';
+        } finally {
+            submitBtn.disabled = false;
+        }
+    });
+
+    // ---------------------------------------------------------
+    // 수정 (관리자)
+    // - 글 정보만 바꾸거나, 원본·미리보기 파일을 새 파일로 교체할 수 있음
+    // - 새 파일을 먼저 올리고 목록을 고친 뒤, 예전 파일을 지움 (중간에 실패해도 기존 파일은 안전)
+    // ---------------------------------------------------------
+    const editDialog = $('library-edit');
+    const editForm = $('library-edit-form');
+    const editMsg = $('library-edit-msg');
+    const editPreviewInfo = $('library-edit-preview-info');
+    const editRemovePreviewWrap = $('library-edit-remove-preview-wrap');
+    let editing = null;
+
+    function openEdit(item) {
+        editing = item;
+        editForm.reset();
+        editForm.elements.title.value = item.title || '';
+        editForm.elements.category.value = item.category || 'etc';
+        editForm.elements.project.value = item.project || '';
+        editForm.elements.description.value = item.description || '';
+        $('library-edit-file-info').textContent = `현재: ${item.file_name} (${formatSize(item.file_size)})`;
+        editPreviewInfo.textContent = item.preview_path
+            ? `현재: ${item.preview_type === 'video' ? '영상' : '이미지'} 미리보기 있음`
+            : '현재: 미리보기 없음';
+        editRemovePreviewWrap.hidden = !item.preview_path;
+        editMsg.textContent = '';
+        editDialog.showModal();
+        editForm.elements.title.focus();
+    }
+
+    $('library-edit-cancel').addEventListener('click', () => editDialog.close());
+
+    editForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!client || !session || !editing) return;
+        const item = editing;
+        const oldFilePath = item.file_path;        // 저장 뒤 지울 예전 파일 경로를 미리 기억
+        const oldPreviewPath = item.preview_path;
+        const newFile = editForm.elements.file.files[0];
+        const newPreview = editForm.elements.preview.files[0];
+        const removePreview = editForm.elements.removePreview.checked;
+        const limit = `최대 ${cfg.MAX_FILE_MB || 50}MB`;
+        if (newFile && newFile.size > MAX_BYTES) { editMsg.textContent = `새 원본 파일이 너무 커요. (${limit})`; return; }
+        if (newPreview && newPreview.size > MAX_BYTES) { editMsg.textContent = `새 미리보기 파일이 너무 커요. (${limit})`; return; }
+        if (newPreview && !previewKind(newPreview)) { editMsg.textContent = '미리보기는 이미지나 영상 파일만 쓸 수 있어요.'; return; }
+
+        const saveBtn = editForm.querySelector('button[type="submit"]');
+        saveBtn.disabled = true;
+        const added = { file: null, preview: null };
+        const category = editForm.elements.category.value;
+        const changes = {
+            title: editForm.elements.title.value.trim() || item.title,
+            category,
+            project: editForm.elements.project.value,
+            description: editForm.elements.description.value.trim()
+        };
+
+        try {
+            if (newFile) {
+                editMsg.textContent = `새 원본 올리는 중… (${formatSize(newFile.size)})`;
+                const path = `${category}/${safeKey(newFile.name)}`;
+                const up = await client.storage.from(cfg.FILE_BUCKET).upload(path, newFile, {
+                    contentType: newFile.type || 'application/octet-stream', upsert: false
+                });
+                if (up.error) throw up.error;
+                added.file = path;
+                Object.assign(changes, { file_path: path, file_name: newFile.name, file_size: newFile.size });
+            }
+            if (newPreview) {
+                editMsg.textContent = '새 미리보기 올리는 중…';
+                const path = safeKey(newPreview.name);
+                const up = await client.storage.from(cfg.PREVIEW_BUCKET).upload(path, newPreview, {
+                    contentType: newPreview.type, upsert: false
+                });
+                if (up.error) throw up.error;
+                added.preview = path;
+                Object.assign(changes, { preview_path: path, preview_type: previewKind(newPreview) });
+            } else if (removePreview) {
+                Object.assign(changes, { preview_path: null, preview_type: null });
+            }
+
+            editMsg.textContent = '저장하는 중…';
+            const { data, error } = await client.from(cfg.TABLE)
+                .update(changes).eq('id', item.id).select().single();
+            if (error) throw error;
+
+            // 저장이 끝난 뒤 예전 파일 정리
+            if (added.file && oldFilePath) await client.storage.from(cfg.FILE_BUCKET).remove([oldFilePath]).catch(() => {});
+            if ((added.preview || removePreview) && oldPreviewPath) {
+                await client.storage.from(cfg.PREVIEW_BUCKET).remove([oldPreviewPath]).catch(() => {});
+            }
+
+            const idx = items.findIndex(i => i.id === item.id);
+            if (idx >= 0) items[idx] = data || { ...item, ...changes };
+            renderItems();
+            editDialog.close();
+        } catch (error) {
+            console.error(error);
+            if (added.file) await client.storage.from(cfg.FILE_BUCKET).remove([added.file]).catch(() => {});
+            if (added.preview) await client.storage.from(cfg.PREVIEW_BUCKET).remove([added.preview]).catch(() => {});
+            const msg = String(error?.message || '');
+            editMsg.textContent = /exceeded|too large|maximum/i.test(msg)
+                ? 'Supabase 용량 제한에 걸렸어요. 파일 크기를 줄여 주세요.'
+                : /row-level security|unauthorized|403/i.test(msg)
+                    ? '권한이 없어요. 관리자 계정 설정을 확인해 주세요.'
+                    : '저장하지 못했어요. 잠시 후 다시 시도해 주세요.';
+        } finally {
+            saveBtn.disabled = false;
+        }
+    });
+
+    init();
+});
