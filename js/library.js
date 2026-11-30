@@ -1,4 +1,5 @@
-/* Portfolio library.js v1.11 (2026-12-01) : 여러 파일 한 번에 올리기 (일괄 업로드)
+/* Portfolio library.js v1.11.1 (2026-12-01) : 업로드 실패 원인을 실제 오류로 표시, 같은 이유로 연속 실패하면 중단
+   v1.11 (2026-12-01) : 여러 파일 한 번에 올리기 (일괄 업로드)
    v1.10.1 (2026-12-01) : 연결 실패 원인을 구체적으로 표시
    v1.10 (2026-12-01) : 관리자 모드를 단축키(` 또는 F2)로 진입, 휴대폰은 LIBRARY 제목 5번 탭
    v1.9 (2026-12-01) : 올린 파일 수정 기능 (제목·분류·프로젝트·설명, 원본·미리보기 교체), 관리자 모드는 비밀번호만 입력
@@ -445,11 +446,19 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // Supabase 오류를 알아보기 쉬운 말로 (모르는 오류는 원문을 그대로 보여줌)
     function uploadErrorText(error) {
-        const msg = String(error?.message || '');
-        return /exceeded|too large|maximum/i.test(msg) ? '용량 제한 초과'
-            : /row-level security|unauthorized|403/i.test(msg) ? '권한 없음 (관리자 계정 설정 확인)'
-            : '업로드 실패';
+        const msg = String(error?.message || error?.error || error || '');
+        const code = String(error?.statusCode || error?.status || error?.code || '');
+        if (/bucket not found/i.test(msg)) return '저장 공간(library-files / library-previews)이 없어요 → supabase-setup.sql을 SQL Editor에서 실행해 주세요';
+        if (/relation .*does not exist|could not find the table|schema cache/i.test(msg)) return '목록 테이블(library_items)이 없어요 → supabase-setup.sql을 실행해 주세요';
+        if (/row-level security|violates|unauthorized|not allowed/i.test(msg) || code === '403')
+            return '권한이 없어요 → 관리자 계정 이메일이 admin@portfolio.local인지, SQL의 이메일과 같은지 확인해 주세요';
+        if (/jwt|expired|invalid.*token/i.test(msg)) return '로그인이 만료됐어요 → ` 또는 F2로 나갔다가 다시 로그인해 주세요';
+        if (/exceeded|too large|maximum|payload/i.test(msg) || code === '413') return '용량 제한 초과';
+        if (/mime|content.?type/i.test(msg)) return '허용되지 않는 파일 형식이에요 (Supabase 저장 공간 설정의 Allowed MIME types 확인)';
+        if (/failed to fetch|network/i.test(msg)) return '인터넷 연결이 끊겼거나 Supabase에 닿지 못했어요';
+        return `알 수 없는 오류: ${msg || code || '응답 없음'}`;
     }
 
     uploadForm.addEventListener('submit', async (e) => {
@@ -475,12 +484,15 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         const done = [];
         const failed = [];
+        const reasons = {};   // 이유별 실패 개수
 
         for (let i = 0; i < files.length; i++) {
             const file = files[i];
             const label = multi ? `(${i + 1}/${files.length}) ` : '';
             if (file.size > MAX_BYTES) {
-                failed.push(`${file.name}: ${cfg.MAX_FILE_MB || 50}MB 초과`);
+                failed.push(file.name);
+                const why = `${cfg.MAX_FILE_MB || 50}MB 초과`;
+                reasons[why] = (reasons[why] || 0) + 1;
                 continue;
             }
             uploadMsg.textContent = `${label}${file.name} 올리는 중… (${formatSize(file.size)})`;
@@ -496,8 +508,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 items.unshift(item);
                 renderItems();
             } catch (error) {
-                console.error(error);
-                failed.push(`${file.name}: ${uploadErrorText(error)}`);
+                console.error(file.name, error);
+                const why = uploadErrorText(error);
+                failed.push(file.name);
+                reasons[why] = (reasons[why] || 0) + 1;
+                // 처음 3개가 같은 이유로 실패하면 설정 문제이므로 나머지는 올리지 않음
+                if (!done.length && failed.length >= 3 && Object.keys(reasons).length === 1) {
+                    const left = files.length - i - 1;
+                    if (left > 0) reasons[`나머지 ${left}개는 같은 이유일 것 같아 올리지 않았어요`] = 0;
+                    break;
+                }
             }
         }
 
@@ -507,8 +527,11 @@ document.addEventListener('DOMContentLoaded', () => {
             uploadForm.reset();
             syncUploadForm();
         }
+        const reasonText = Object.entries(reasons)
+            .map(([why, n]) => n ? `${why}${n > 1 ? ` (${n}개)` : ''}` : why)
+            .join(' / ');
         uploadMsg.textContent = multi || failed.length
-            ? `${done.length}개 올림${failed.length ? ` · ${failed.length}개 실패 — ${failed.join(', ')}` : ''}`
+            ? `${done.length}개 올림${failed.length ? ` · ${failed.length}개 실패 — ${reasonText}` : ''}`
             : `「${done[0].title}」을(를) 올렸어요.`;
     });
 
