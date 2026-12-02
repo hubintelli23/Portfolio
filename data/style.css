@@ -1,4 +1,5 @@
-/* Portfolio style.css v1.11 (2026-12-01) : 일괄 업로드 안내 문구
+/* Portfolio style.css v1.12 (2026-12-02) : 레이아웃 정리(섹션 메뉴·간격), 사용 프로그램 칩·배지
+   v1.11 (2026-12-01) : 일괄 업로드 안내 문구
    v1.10 (2026-12-01) : LIBRARY 제목 탭 영역 (휴대폰 관리자 진입)
    v1.9 (2026-12-01) : 라이브러리 수정 창
    v1.8 : 라이브러리·관리자 모드, 작업물 밝은 로고 배경
@@ -726,6 +727,7 @@ a.update-type:hover { color: var(--text-primary); }
 }
 .library-btn:hover { border-color: var(--accent-color); }
 .library-btn:disabled { opacity: 0.6; cursor: wait; }
+.library-admin-bar .library-btn { white-space: nowrap; flex-shrink: 0; }
 .library-btn.primary { background: var(--accent-color); border-color: var(--accent-color); color: #fff; }
 .library-btn.danger { color: #ef4444; }
 .library-btn.danger:hover { border-color: #ef4444; }
@@ -901,12 +903,104 @@ a.update-type:hover { color: var(--text-primary); }
 .library-edit .library-check[hidden] { display: none; }
 .library-actions .library-btn { padding-left: 0.8rem; padding-right: 0.8rem; }
 
+/* ===== 레이아웃 정리 (v1.12) ===== */
+html { scroll-behavior: smooth; }
+.app-header { margin-bottom: 1rem; }
+
+/* 섹션 바로가기 메뉴 (스크롤해도 위에 고정) */
+.section-nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    gap: 0.25rem;
+    margin: 0 -1.25rem 2rem;
+    padding: 0.6rem 1.25rem;
+    overflow-x: auto;
+    background: color-mix(in srgb, var(--bg-color) 88%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border-color);
+}
+.section-nav a {
+    flex-shrink: 0;
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+.section-nav a:hover { background: var(--surface-hover); color: var(--text-primary); }
+
+/* 섹션마다 같은 간격 + 구분선 */
+.page-section {
+    margin: 0 0 3.5rem;
+    padding-top: 0.5rem;
+    scroll-margin-top: 4.5rem;
+}
+.page-section + .page-section {
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--border-color);
+}
+.page-section .section-title { margin-bottom: 1.25rem; font-size: 1.3rem; letter-spacing: 0; }
+.page-section .section-title span { letter-spacing: 0.04em; font-size: 0.78rem; }
+.library-section, .link-section, .update-section { margin-top: 0; margin-bottom: 3.5rem; }
+.works-controls { margin-bottom: 1.25rem; }
+
+/* 사용 프로그램 : 고르는 칩 */
+.library-tools-field { display: flex; flex-direction: column; gap: 0.5rem; }
+.library-field-label { font-size: 0.85rem; }
+.library-field-label small { color: var(--text-secondary); font-weight: 400; }
+.tool-picker { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.tool-chip { position: relative; cursor: pointer; }
+.tool-chip input { position: absolute; opacity: 0; pointer-events: none; }
+.tool-chip span {
+    display: inline-block;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    transition: all 0.15s ease;
+}
+.tool-chip:hover span { border-color: var(--accent-color); color: var(--text-primary); }
+.tool-chip input:checked + span {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: #fff;
+}
+.tool-chip input:focus-visible + span { outline: 2px solid var(--accent-color); outline-offset: 2px; }
+.library-tools-field input[type="text"] {
+    padding: 0.5rem 0.7rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border-color);
+    background: var(--bg-color);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.85rem;
+}
+
+/* 사용 프로그램 : 카드에 보이는 배지 */
+.library-tools { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.15rem; }
+.tool-badge {
+    padding: 0.1rem 0.5rem;
+    border-radius: 0.35rem;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
 /* ===== 모바일 ===== */
 @media (max-width: 600px) {
     .link-grid { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
     .link-code { min-width: 3.5rem; height: 3.5rem; font-size: 1.1rem; }
     .link-title { font-size: 0.88rem; }
     .library-grid-2, .library-grid-3 { grid-template-columns: 1fr; }
+    .section-nav { margin: 0 -1rem 1.5rem; padding: 0.5rem 1rem; }
+    .page-section { margin-bottom: 2.5rem; }
+    .page-section + .page-section { padding-top: 2rem; }
     .update-item { grid-template-columns: 1fr; gap: 0.4rem; padding-left: 1.1rem; }
     .update-date { flex-direction: row; gap: 0.5rem; align-items: baseline; }
     #app { padding: 1.25rem 1rem 3rem; }

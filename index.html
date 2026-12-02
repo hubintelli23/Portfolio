@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- Portfolio index.html v1.11.1 (2026-12-01) : 업로드 실패 원인 표시 (library.js 새로 불러오기)
+<!-- Portfolio index.html v1.12 (2026-12-02) : 레이아웃 정리 — 라이브러리 → 게임 플레이 → 게임 세계관 정리 → 업데이트 로그 순서, 상단 섹션 메뉴, 라이브러리 사용 프로그램 표시
+     v1.11.1 (2026-12-01) : 업로드 실패 원인 표시 (library.js 새로 불러오기)
      v1.11 (2026-12-01) : 라이브러리 여러 파일 한 번에 올리기
      v1.10.1 (2026-12-01) : 라이브러리 파일 새로 불러오기(캐시 갱신)
      v1.10 (2026-12-01) : 관리자 버튼 숨김 — 단축키(` 또는 F2)로 관리자 모드 진입
@@ -18,11 +19,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Portfolio - Creative Showcase</title>
-    <link rel="stylesheet" href="data/style.css?v=1.11">
+    <link rel="stylesheet" href="data/style.css?v=1.12">
 </head>
 <body>
     <div id="app">
-        <!-- 상단 헤더 & 프로필 영역 -->
+        <!-- 상단 헤더 -->
         <header class="app-header">
             <div class="header-top">
                 <div class="brand-box">
@@ -33,110 +34,122 @@
             </div>
         </header>
 
-        <!-- 프로젝트 바로가기 (아이콘 누르면 각 프로젝트 페이지로 이동) -->
-        <section class="link-section" aria-labelledby="link-section-title">
-            <h2 class="section-title" id="link-section-title">PLAY <span>프로젝트 바로가기</span></h2>
-            <div class="link-grid" id="link-grid">
-                <!-- 동적 렌더링 (data/links.json) -->
-            </div>
-        </section>
+        <!-- 섹션 바로가기 메뉴 -->
+        <nav class="section-nav" aria-label="섹션 이동">
+            <a href="#library-section">라이브러리</a>
+            <a href="#play-section">게임 플레이</a>
+            <a href="#worlds-section">게임 세계관 정리</a>
+            <a href="#update-section">업데이트 로그</a>
+        </nav>
 
-        <!-- 업데이트 로그 (data/updates.json) -->
-        <section class="update-section" aria-labelledby="update-section-title">
-            <h2 class="section-title" id="update-section-title">UPDATES <span>업데이트 로그</span></h2>
-            <nav class="filter-nav update-filter" id="update-filter" aria-label="프로젝트별 업데이트 필터"></nav>
-            <ol class="update-list" id="update-list">
-                <!-- 동적 렌더링 -->
-            </ol>
-            <button type="button" class="update-more" id="update-more" hidden>더 보기</button>
-            <p class="update-status" id="update-status" aria-live="polite"></p>
-        </section>
-
-        <!-- 검색 및 카테고리 필터 -->
-        <section class="works-controls">
-            <h2 class="section-title">WORKS <span>작업물 아카이브</span></h2>
-            <div class="controls-bar">
-                <div class="search-container">
-                    <input type="text" id="search-input" class="search-input" placeholder="작품명, 키워드, 시스템 검색...">
-                    <button id="search-clear" class="search-clear">&times;</button>
-                </div>
-            </div>
-
-            <nav class="filter-nav" id="filter-nav">
-                <button class="filter-btn active" data-filter="all">ALL WORKS</button>
-                <button class="filter-btn" data-filter="Game Design">Game Design</button>
-                <button class="filter-btn" data-filter="Scenario">Scenario</button>
-                <button class="filter-btn" data-filter="VFX & Art">VFX & Art</button>
-                <button class="filter-btn" data-filter="App & Web">App & Web</button>
-            </nav>
-        </section>
-
-        <!-- 메인 쇼케이스 그리드 -->
         <main class="app-main">
-            <div class="project-grid" id="project-grid">
-                <!-- 동적 렌더링 -->
-            </div>
+            <!-- 1. 라이브러리 : 모델링·이펙트 영상·블렌더 파일 (library.js) -->
+            <section class="library-section page-section" id="library-section" aria-labelledby="library-section-title">
+                <div class="library-head">
+                    <h2 class="section-title" id="library-section-title">라이브러리 <span>LIBRARY · 모델링 · 이펙트 · 블렌더 파일</span></h2>
+                </div>
+
+                <div class="library-admin-bar" id="library-admin-bar" hidden>
+                    <span><strong>관리자 모드</strong> · 로그아웃할 때까지 유지돼요 (` 또는 F2로도 나갈 수 있어요)</span>
+                    <button type="button" class="library-btn" id="library-logout-btn">로그아웃</button>
+                </div>
+
+                <!-- 업로드 (관리자만 보임) -->
+                <form class="library-upload" id="library-upload-form" hidden>
+                    <h3>파일 올리기</h3>
+                    <div class="library-grid-2">
+                        <label>원본 파일 <small>(.blend, .fbx, .glb, 영상 등 · 여러 개 선택 가능)</small>
+                            <input type="file" id="library-file" name="file" multiple required>
+                        </label>
+                        <label id="library-preview-wrap">미리보기 <small>(선택 · 이미지나 영상)</small>
+                            <input type="file" id="library-preview" name="preview" accept="image/*,video/*">
+                        </label>
+                    </div>
+                    <label class="library-check" id="library-same-preview-wrap" hidden>
+                        <input type="checkbox" id="library-same-preview" name="samePreview">
+                        <span id="library-same-preview-text">이 파일을 미리보기로도 공개 (방문자가 재생·감상 가능)</span>
+                    </label>
+                    <div class="library-grid-3">
+                        <label id="library-title-wrap">제목
+                            <input type="text" id="library-title" name="title" maxlength="80" placeholder="예: 우니타스 베기 이펙트" required>
+                        </label>
+                        <label>분류
+                            <select id="library-category" name="category">
+                                <option value="model">모델링</option>
+                                <option value="effect">이펙트 영상</option>
+                                <option value="blend">블렌더 파일</option>
+                                <option value="etc">기타</option>
+                                <option value="auto" hidden>자동 (확장자로)</option>
+                            </select>
+                        </label>
+                        <label>프로젝트
+                            <select id="library-project" name="project">
+                                <option value="">프로젝트 없음</option>
+                            </select>
+                        </label>
+                    </div>
+                    <p class="library-multi-note" id="library-multi-note" hidden></p>
+                    <div class="library-tools-field">
+                        <span class="library-field-label">사용 프로그램 <small>(여러 개 선택 가능 · 확장자로 자동 체크)</small></span>
+                        <div class="tool-picker" id="library-tools"></div>
+                        <input type="text" id="library-tools-other" name="toolsOther" maxlength="100" placeholder="목록에 없는 프로그램 (쉼표로 구분, 예: Marvelous Designer, Krita)">
+                    </div>
+                    <label>설명 <small>(선택 · 여러 개면 모두 같은 설명)</small>
+                        <textarea name="description" rows="2" maxlength="500" placeholder="사용한 기법, 버전, 참고 사항 등"></textarea>
+                    </label>
+                    <div class="library-upload-foot">
+                        <button type="submit" class="library-btn primary">올리기</button>
+                        <p class="library-upload-msg" id="library-upload-msg" aria-live="polite"></p>
+                    </div>
+                </form>
+
+                <nav class="filter-nav library-filter" id="library-filter" aria-label="라이브러리 분류"></nav>
+                <p class="library-status" id="library-status" aria-live="polite"></p>
+                <div class="library-list" id="library-list"></div>
+            </section>
+
+            <!-- 2. 게임 플레이 : 아이콘을 누르면 각 게임 페이지로 이동 (data/links.json) -->
+            <section class="link-section page-section" id="play-section" aria-labelledby="link-section-title">
+                <h2 class="section-title" id="link-section-title">게임 플레이 <span>PLAY · 아이콘을 누르면 게임 페이지로 이동</span></h2>
+                <div class="link-grid" id="link-grid">
+                    <!-- 동적 렌더링 -->
+                </div>
+            </section>
+
+            <!-- 3. 게임 세계관 정리 : 프로젝트별 개요 (data/projects.json) -->
+            <section class="works-section page-section" id="worlds-section" aria-labelledby="worlds-section-title">
+                <h2 class="section-title" id="worlds-section-title">게임 세계관 정리 <span>WORLDS · 프로젝트별 개요</span></h2>
+                <div class="works-controls">
+                    <div class="controls-bar">
+                        <div class="search-container">
+                            <input type="text" id="search-input" class="search-input" placeholder="작품명, 키워드, 시스템 검색...">
+                            <button id="search-clear" class="search-clear">&times;</button>
+                        </div>
+                    </div>
+                    <nav class="filter-nav" id="filter-nav">
+                        <button class="filter-btn active" data-filter="all">전체</button>
+                        <button class="filter-btn" data-filter="Game Design">Game Design</button>
+                        <button class="filter-btn" data-filter="Scenario">Scenario</button>
+                        <button class="filter-btn" data-filter="VFX & Art">VFX & Art</button>
+                        <button class="filter-btn" data-filter="App & Web">App & Web</button>
+                    </nav>
+                </div>
+                <div class="project-grid" id="project-grid">
+                    <!-- 동적 렌더링 -->
+                </div>
+            </section>
+
+            <!-- 4. 업데이트 로그 (data/updates.json + 각 프로젝트 기록) -->
+            <section class="update-section page-section" id="update-section" aria-labelledby="update-section-title">
+                <h2 class="section-title" id="update-section-title">업데이트 로그 <span>UPDATES</span></h2>
+                <nav class="filter-nav update-filter" id="update-filter" aria-label="프로젝트별 업데이트 필터"></nav>
+                <ol class="update-list" id="update-list">
+                    <!-- 동적 렌더링 -->
+                </ol>
+                <button type="button" class="update-more" id="update-more" hidden>더 보기</button>
+                <p class="update-status" id="update-status" aria-live="polite"></p>
+            </section>
         </main>
-
-        <!-- 라이브러리 : 모델링·이펙트 영상·블렌더 파일 (library.js) -->
-        <section class="library-section" id="library-section" aria-labelledby="library-section-title">
-            <div class="library-head">
-                <h2 class="section-title" id="library-section-title">LIBRARY <span>모델링 · 이펙트 · 블렌더 파일</span></h2>
-            </div>
-
-            <div class="library-admin-bar" id="library-admin-bar" hidden>
-                <span><strong>관리자 모드</strong> · 로그아웃할 때까지 유지돼요 (` 또는 F2로도 나갈 수 있어요)</span>
-                <button type="button" class="library-btn" id="library-logout-btn">로그아웃</button>
-            </div>
-
-            <!-- 업로드 (관리자만 보임) -->
-            <form class="library-upload" id="library-upload-form" hidden>
-                <h3>파일 올리기</h3>
-                <div class="library-grid-2">
-                    <label>원본 파일 <small>(.blend, .fbx, .glb, 영상 등 · 여러 개 선택 가능)</small>
-                        <input type="file" id="library-file" name="file" multiple required>
-                    </label>
-                    <label id="library-preview-wrap">미리보기 <small>(선택 · 이미지나 영상)</small>
-                        <input type="file" id="library-preview" name="preview" accept="image/*,video/*">
-                    </label>
-                </div>
-                <label class="library-check" id="library-same-preview-wrap" hidden>
-                    <input type="checkbox" id="library-same-preview" name="samePreview">
-                    <span id="library-same-preview-text">이 파일을 미리보기로도 공개 (방문자가 재생·감상 가능)</span>
-                </label>
-                <div class="library-grid-3">
-                    <label id="library-title-wrap">제목
-                        <input type="text" id="library-title" name="title" maxlength="80" placeholder="예: 우니타스 베기 이펙트" required>
-                    </label>
-                    <label>분류
-                        <select id="library-category" name="category">
-                            <option value="auto" hidden>자동 (확장자로)</option>
-                            <option value="model">모델링</option>
-                            <option value="effect">이펙트 영상</option>
-                            <option value="blend">블렌더 파일</option>
-                            <option value="etc">기타</option>
-                        </select>
-                    </label>
-                    <label>프로젝트
-                        <select id="library-project" name="project">
-                            <option value="">프로젝트 없음</option>
-                        </select>
-                    </label>
-                </div>
-                <p class="library-multi-note" id="library-multi-note" hidden></p>
-                <label>설명 <small>(선택 · 여러 개면 모두 같은 설명)</small>
-                    <textarea name="description" rows="2" maxlength="500" placeholder="사용한 기법, 버전, 참고 사항 등"></textarea>
-                </label>
-                <div class="library-upload-foot">
-                    <button type="submit" class="library-btn primary">올리기</button>
-                    <p class="library-upload-msg" id="library-upload-msg" aria-live="polite"></p>
-                </div>
-            </form>
-
-            <nav class="filter-nav library-filter" id="library-filter" aria-label="라이브러리 분류"></nav>
-            <p class="library-status" id="library-status" aria-live="polite"></p>
-            <div class="library-list" id="library-list"></div>
-        </section>
     </div>
 
     <!-- 관리자 로그인 -->
@@ -172,6 +185,11 @@
                 </label>
             </div>
             <label>설명 <textarea name="description" rows="3" maxlength="500"></textarea></label>
+            <div class="library-tools-field">
+                <span class="library-field-label">사용 프로그램</span>
+                <div class="tool-picker" id="library-edit-tools"></div>
+                <input type="text" name="toolsOther" maxlength="100" placeholder="목록에 없는 프로그램 (쉼표로 구분)">
+            </div>
             <label>원본 파일 교체 <small id="library-edit-file-info"></small>
                 <input type="file" name="file">
             </label>
@@ -197,10 +215,10 @@
         </div>
     </div>
 
-    <script src="js/app.js?v=1.11"></script>
+    <script src="js/app.js?v=1.12"></script>
     <!-- 라이브러리 : Supabase 라이브러리 → 설정 → 라이브러리 코드 순서 -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-    <script src="js/library-config.js?v=1.11"></script>
-    <script src="js/library.js?v=1.11.1"></script>
+    <script src="js/library-config.js?v=1.12"></script>
+    <script src="js/library.js?v=1.12"></script>
 </body>
 </html>

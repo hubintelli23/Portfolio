@@ -1,4 +1,5 @@
-/* Portfolio app.js v1.11 (2026-12-01) : 변경 없음 (버전 맞춤)
+/* Portfolio app.js v1.12 (2026-12-02) : 업데이트 로그 처음 표시 개수 5 → 3 (레이아웃 정리)
+   v1.11 (2026-12-01) : 변경 없음 (버전 맞춤)
    v1.10 (2026-12-01) : 변경 없음 (버전 맞춤)
    v1.9 (2026-12-01) : 변경 없음 (버전 맞춤)
    v1.8 (2026-12-01) : 썸네일 없는 작업물은 코드명 아이콘, 밝은 로고 배경(thumbnailBg), 날짜 없는 작업물 표시 정리
@@ -48,7 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 데이터 로딩
     async function fetchProjects() {
         try {
-            const response = await fetch('data/projects.json?v=1.11');
+            const response = await fetch('data/projects.json?v=1.12');
             if (!response.ok) throw new Error('데이터 로드 실패');
             projectsData = await response.json();
             applyFilters();
@@ -112,7 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function fetchLinks() {
         if (!linkGrid) return;
         try {
-            const response = await fetch('data/links.json?v=1.11');
+            const response = await fetch('data/links.json?v=1.12');
             if (!response.ok) throw new Error('링크 데이터 로드 실패');
             linksData = await response.json();
             renderLinks(linksData);
@@ -153,7 +154,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // - project 값은 links.json의 id (ATS-0, Y, OO ...) 또는 PORTFOLIO
     // =========================================================
     const NEW_DAYS = 7;            // 이 기간 안의 기록이 있으면 바로가기에 NEW 표시
-    const LOG_PAGE_SIZE = 5;       // 처음에 보여줄 기록 수
+    const LOG_PAGE_SIZE = 3;       // 처음에 보여줄 기록 수
     const COMMITS_PER_REPO = 15;   // 저장소마다 가져올 최근 커밋 수
     // GitHub 커밋은 페이지를 열 때마다 새로 확인함.
     // 브라우저가 ETag로 "바뀐 게 있는지"만 묻기 때문에, 바뀐 게 없으면(304) GitHub 요청 제한에 포함되지 않음.
@@ -299,7 +300,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // 1) 포트폴리오 기록 먼저 표시
         let local = [];
         try {
-            local = (await fetchJson('data/updates.json?v=1.11'))
+            local = (await fetchJson('data/updates.json?v=1.12'))
                 .map(u => ({ ...u, source: 'portfolio' }));
         } catch (error) {
             console.error(error);

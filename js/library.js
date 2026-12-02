@@ -1,4 +1,5 @@
-/* Portfolio library.js v1.11.1 (2026-12-01) : 업로드 실패 원인을 실제 오류로 표시, 같은 이유로 연속 실패하면 중단
+/* Portfolio library.js v1.12 (2026-12-02) : 사용 프로그램(tools) 선택·표시, 확장자로 자동 체크
+   v1.11.1 (2026-12-01) : 업로드 실패 원인을 실제 오류로 표시, 같은 이유로 연속 실패하면 중단
    v1.11 (2026-12-01) : 여러 파일 한 번에 올리기 (일괄 업로드)
    v1.10.1 (2026-12-01) : 연결 실패 원인을 구체적으로 표시
    v1.10 (2026-12-01) : 관리자 모드를 단축키(` 또는 F2)로 진입, 휴대폰은 LIBRARY 제목 5번 탭
@@ -35,6 +36,59 @@ document.addEventListener('DOMContentLoaded', () => {
         etc: '기타'
     };
     const MAX_BYTES = (cfg.MAX_FILE_MB || 50) * 1024 * 1024;
+
+    // 사용 프로그램 목록 (체크 칩) — 목록에 없는 건 직접 입력 칸에
+    const TOOLS = ['Blender', 'Unity', 'Unreal Engine', 'Maya', '3ds Max', 'ZBrush', 'Substance Painter',
+        'Houdini', 'EmberGen', 'Photoshop', 'After Effects', 'Premiere Pro', 'Clip Studio', 'Spine'];
+    // 확장자로 알 수 있는 프로그램은 자동 체크
+    const TOOL_BY_EXT = {
+        blend: 'Blender', unitypackage: 'Unity', prefab: 'Unity', uasset: 'Unreal Engine', umap: 'Unreal Engine',
+        ma: 'Maya', mb: 'Maya', max: '3ds Max', ztl: 'ZBrush', zpr: 'ZBrush', spp: 'Substance Painter', sbsar: 'Substance Painter',
+        hip: 'Houdini', hiplc: 'Houdini', hipnc: 'Houdini', psd: 'Photoshop', aep: 'After Effects', prproj: 'Premiere Pro',
+        clip: 'Clip Studio', spine: 'Spine'
+    };
+    let toolsColumnMissing = false;   // Supabase에 tools 칸이 아직 없으면 true (프로그램 없이 저장)
+
+    function autoTool(fileName) {
+        const ext = (fileName.split('.').pop() || '').toLowerCase().replace(/\d+$/, '');
+        return TOOL_BY_EXT[ext] || '';
+    }
+
+    function renderToolPicker(el) {
+        el.innerHTML = TOOLS.map(t =>
+            `<label class="tool-chip"><input type="checkbox" value="${esc(t)}"><span>${esc(t)}</span></label>`
+        ).join('');
+    }
+
+    function readTools(pickerEl, otherInput) {
+        const picked = [...pickerEl.querySelectorAll('input:checked')].map(i => i.value);
+        const other = String(otherInput?.value || '').split(/[,，、]/).map(t => t.trim()).filter(Boolean);
+        return [...new Set([...picked, ...other])].slice(0, 12);
+    }
+
+    function setTools(pickerEl, otherInput, tools) {
+        const list = Array.isArray(tools) ? tools : [];
+        pickerEl.querySelectorAll('input').forEach(i => { i.checked = list.includes(i.value); });
+        if (otherInput) otherInput.value = list.filter(t => !TOOLS.includes(t)).join(', ');
+    }
+
+    function checkTool(pickerEl, tool) {
+        const box = [...pickerEl.querySelectorAll('input')].find(i => i.value === tool);
+        if (box) box.checked = true;
+    }
+
+    // tools 칸이 없는 예전 설정이면 tools를 빼고 다시 저장
+    const isMissingToolsColumn = (err) => /tools/i.test(String(err?.message || '')) && /column|schema cache/i.test(String(err?.message || ''));
+    async function saveRow(run, row) {
+        let res = await run(toolsColumnMissing ? withoutTools(row) : row);
+        if (res.error && !toolsColumnMissing && isMissingToolsColumn(res.error)) {
+            toolsColumnMissing = true;
+            console.warn('[라이브러리] tools 칸이 없어 사용 프로그램 없이 저장했어요. SQL로 칸을 추가해 주세요.');
+            res = await run(withoutTools(row));
+        }
+        return res;
+    }
+    function withoutTools(row) { const { tools, ...rest } = row; return rest; }
 
     let client = null;
     let setupProblem = '';   // 연결이 안 될 때 이유 (관리자 입력창에 표시)
@@ -118,7 +172,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function loadProjectNames() {
         try {
-            const res = await fetch('data/links.json?v=1.11');
+            const res = await fetch('data/links.json?v=1.12');
             const links = await res.json();
             const seen = new Set();
             const options = '<option value="">프로젝트 없음</option>' + links
@@ -270,6 +324,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     </div>
                     <h3 class="library-title">${esc(item.title)}</h3>
                     ${item.description ? `<p class="library-desc">${esc(item.description)}</p>` : ''}
+                    ${Array.isArray(item.tools) && item.tools.length ? `
+                    <div class="library-tools" aria-label="사용 프로그램">
+                        ${item.tools.map(t => `<span class="tool-badge">${esc(t)}</span>`).join('')}
+                    </div>` : ''}
                     <div class="library-file">
                         <span class="library-filename" title="${esc(item.file_name)}">${esc(item.file_name)}</span>
                         <span class="library-size">${formatSize(item.file_size)}</span>
@@ -365,6 +423,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const titleWrap = $('library-title-wrap');
     const multiNote = $('library-multi-note');
     const autoOption = categorySelect.querySelector('option[value="auto"]');
+    const toolPicker = $('library-tools');
+    const toolsOther = $('library-tools-other');
+    renderToolPicker(toolPicker);
 
     function syncUploadForm() {
         const files = [...fileInput.files];
@@ -383,6 +444,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ? `이미지·영상 파일(${media.length}개)은 미리보기로도 공개 (방문자가 재생·감상 가능)`
             : '이 파일을 미리보기로도 공개 (방문자가 재생·감상 가능)';
 
+        if (!multi && categorySelect.value === 'auto') categorySelect.value = 'model';
         if (multi) {
             categorySelect.value = 'auto';
             const total = files.reduce((n, f) => n + f.size, 0);
@@ -395,6 +457,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (categorySelect.value === 'auto' || !categorySelect.value) categorySelect.value = guessCategory(file.name);
             else categorySelect.value = guessCategory(file.name);
             if (!titleInput.value.trim()) titleInput.value = file.name.replace(/\.[^.]+$/, '');
+            const t = autoTool(file.name);
+            if (t) checkTool(toolPicker, t);
             uploadMsg.textContent = file.size > MAX_BYTES
                 ? `이 파일은 ${formatSize(file.size)}라서 올릴 수 없어요. (최대 ${cfg.MAX_FILE_MB || 50}MB)`
                 : '';
@@ -403,7 +467,7 @@ document.addEventListener('DOMContentLoaded', () => {
     fileInput.addEventListener('change', syncUploadForm);
 
     // 파일 하나를 올리고 목록에 등록 (실패하면 올라간 파일 정리)
-    async function uploadOne(file, { title, category, project, description, previewFile, usePreviewFromFile }) {
+    async function uploadOne(file, { title, category, project, description, tools, previewFile, usePreviewFromFile }) {
         const uploaded = { file: null, preview: null };
         try {
             const filePath = `${category}/${safeKey(file.name)}`;
@@ -426,17 +490,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 previewType = previewKind(pv);
             }
 
-            const { data, error } = await client.from(cfg.TABLE).insert({
+            const { data, error } = await saveRow(row => client.from(cfg.TABLE).insert(row).select().single(), {
                 title: title || file.name.replace(/\.[^.]+$/, ''),
                 category,
                 project,
                 description,
+                tools,
                 file_path: uploaded.file,
                 file_name: file.name,
                 file_size: file.size,
                 preview_path: uploaded.preview,
                 preview_type: previewType
-            }).select().single();
+            });
             if (error) throw error;
             return data;
         } catch (error) {
@@ -480,7 +545,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const shared = {
             project: String(fd.get('project') || ''),
             description: String(fd.get('description') || '').trim(),
-            usePreviewFromFile: sameAsPreview.checked
+            usePreviewFromFile: sameAsPreview.checked,
+            tools: readTools(toolPicker, toolsOther)
         };
         const done = [];
         const failed = [];
@@ -501,6 +567,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 const item = await uploadOne(file, {
                     ...shared,
                     title: multi ? '' : String(fd.get('title') || '').trim(),
+                    // 고른 프로그램 + 이 파일 확장자로 알 수 있는 프로그램
+                    tools: [...new Set([...shared.tools, autoTool(file.name)].filter(Boolean))],
                     category: !chosen || chosen === 'auto' ? guessCategory(file.name) : chosen,
                     previewFile: multi ? null : previewFile
                 });
@@ -530,9 +598,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const reasonText = Object.entries(reasons)
             .map(([why, n]) => n ? `${why}${n > 1 ? ` (${n}개)` : ''}` : why)
             .join(' / ');
-        uploadMsg.textContent = multi || failed.length
+        uploadMsg.textContent = (multi || failed.length
             ? `${done.length}개 올림${failed.length ? ` · ${failed.length}개 실패 — ${reasonText}` : ''}`
-            : `「${done[0].title}」을(를) 올렸어요.`;
+            : `「${done[0].title}」을(를) 올렸어요.`)
+            + (done.length && toolsColumnMissing ? ' (사용 프로그램은 저장되지 않았어요 → Supabase에 tools 칸을 추가해 주세요)' : '');
     });
 
     // ---------------------------------------------------------
@@ -546,6 +615,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const editPreviewInfo = $('library-edit-preview-info');
     const editRemovePreviewWrap = $('library-edit-remove-preview-wrap');
     let editing = null;
+    const editToolPicker = $('library-edit-tools');
+    renderToolPicker(editToolPicker);
 
     function openEdit(item) {
         editing = item;
@@ -554,6 +625,7 @@ document.addEventListener('DOMContentLoaded', () => {
         editForm.elements.category.value = item.category || 'etc';
         editForm.elements.project.value = item.project || '';
         editForm.elements.description.value = item.description || '';
+        setTools(editToolPicker, editForm.elements.toolsOther, item.tools);
         $('library-edit-file-info').textContent = `현재: ${item.file_name} (${formatSize(item.file_size)})`;
         editPreviewInfo.textContent = item.preview_path
             ? `현재: ${item.preview_type === 'video' ? '영상' : '이미지'} 미리보기 있음`
@@ -588,7 +660,8 @@ document.addEventListener('DOMContentLoaded', () => {
             title: editForm.elements.title.value.trim() || item.title,
             category,
             project: editForm.elements.project.value,
-            description: editForm.elements.description.value.trim()
+            description: editForm.elements.description.value.trim(),
+            tools: readTools(editToolPicker, editForm.elements.toolsOther)
         };
 
         try {
@@ -616,8 +689,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             editMsg.textContent = '저장하는 중…';
-            const { data, error } = await client.from(cfg.TABLE)
-                .update(changes).eq('id', item.id).select().single();
+            const { data, error } = await saveRow(
+                row => client.from(cfg.TABLE).update(row).eq('id', item.id).select().single(), changes);
             if (error) throw error;
 
             // 저장이 끝난 뒤 예전 파일 정리
@@ -627,7 +700,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const idx = items.findIndex(i => i.id === item.id);
-            if (idx >= 0) items[idx] = data || { ...item, ...changes };
+            if (idx >= 0) items[idx] = data || { ...item, ...(toolsColumnMissing ? withoutTools(changes) : changes) };
             renderItems();
             editDialog.close();
         } catch (error) {
