@@ -1,4 +1,7 @@
-/* Portfolio library.js v1.15 (2026-12-02) : 첫 화면 대표 영상을 관리자가 직접 지정 (「첫 화면에 걸기」)
+/* Portfolio library.js v1.18 (2026-12-03) : 사용 프로그램 이름·설명 수정, 모든 프로그램 빼기 (라이브러리 작업에도 함께 반영)
+   v1.17 (2026-12-02) : 소개의 「사용 프로그램」을 라이브러리와 연동 (자동 집계 + 관리자 직접 추가), 프로그램별로 라이브러리 걸러 보기
+   v1.16 (2026-12-02) : 미리보기 크게 보기(뷰어) — 누르면 화면 가득, 좌우로 넘기기
+   v1.15 (2026-12-02) : 첫 화면 대표 영상을 관리자가 직접 지정 (「첫 화면에 걸기」)
    v1.14 (2026-12-02) : 첫 화면 대표 이펙트 영상(가장 최근 미리보기) 표시
    v1.13 (2026-12-02) : 갤러리형 카드(미리보기 중심), 영상은 마우스를 올리면 재생, 방문자에게는 파일 정보 숨김
    v1.12 (2026-12-02) : 사용 프로그램(tools) 선택·표시, 확장자로 자동 체크
@@ -57,9 +60,15 @@ document.addEventListener('DOMContentLoaded', () => {
         return TOOL_BY_EXT[ext] || '';
     }
 
+    // 칩 목록 = 기본 목록 + 소개에서 직접 추가한 프로그램 (고른 상태는 유지)
     function renderToolPicker(el) {
-        el.innerHTML = TOOLS.map(t =>
-            `<label class="tool-chip"><input type="checkbox" value="${esc(t)}"><span>${esc(t)}</span></label>`
+        const checked = new Set([...el.querySelectorAll('input:checked')].map(i => i.value));
+        const extra = [...new Set([
+            ...(Array.isArray(window.__libraryManualTools) ? window.__libraryManualTools : []).map(m => m.name),
+            ...(Array.isArray(window.__libraryUsedTools) ? window.__libraryUsedTools : [])
+        ])].filter(n => n && !TOOLS.includes(n));
+        el.innerHTML = [...TOOLS, ...extra].map(t =>
+            `<label class="tool-chip"><input type="checkbox" value="${esc(t)}" ${checked.has(t) ? 'checked' : ''}><span>${esc(t)}</span></label>`
         ).join('');
     }
 
@@ -72,7 +81,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function setTools(pickerEl, otherInput, tools) {
         const list = Array.isArray(tools) ? tools : [];
         pickerEl.querySelectorAll('input').forEach(i => { i.checked = list.includes(i.value); });
-        if (otherInput) otherInput.value = list.filter(t => !TOOLS.includes(t)).join(', ');
+        const chips = [...pickerEl.querySelectorAll('input')].map(i => i.value);
+        if (otherInput) otherInput.value = list.filter(t => !chips.includes(t)).join(', ');
     }
 
     function checkTool(pickerEl, tool) {
@@ -98,6 +108,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let session = null;
     let items = [];
     let filter = 'all';
+    let filterTool = '';   // 소개의 사용 프로그램을 눌렀을 때 그 프로그램 작업만 보기
     let projectNames = {};
     const projectColors = {};   // 코드명 → 작품 고유 색
 
@@ -176,7 +187,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function loadProjectNames() {
         try {
-            const res = await fetch('data/links.json?v=1.15');
+            const res = await fetch('data/links.json?v=1.18');
             const links = await res.json();
             const seen = new Set();
             const options = '<option value="">프로젝트 없음</option>' + links
@@ -209,7 +220,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 관리자 모드 열기 : 이미 관리자면 나갈지 물어봄
     async function toggleAdmin() {
-        if (loginDialog.open || editDialog.open) return;
+        if (loginDialog.open || editDialog.open || document.querySelector('.library-viewer[open]')) return;
         if (session) {
             if (confirm('관리자 모드에서 나갈까요?')) await client.auth.signOut();
             return;
@@ -281,18 +292,30 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         items = data || [];
+        loadManualTools();
         setStatus('');
         renderItems();
     }
+
+    const matchesFilter = (i) => (filter === 'all' || i.category === filter)
+        && (!filterTool || (Array.isArray(i.tools) && i.tools.includes(filterTool)));
 
     function renderFilter() {
         const tabs = [['all', '전체'], ...Object.entries(CATEGORIES)];
         filterEl.innerHTML = tabs.map(([key, label]) =>
             `<button type="button" class="filter-btn ${filter === key ? 'active' : ''}" data-cat="${key}">${label}</button>`
-        ).join('');
+        ).join('') + (filterTool
+            ? `<button type="button" class="filter-tool" data-clear-tool aria-label="${esc(filterTool)} 거르기 해제">${esc(filterTool)}로 만든 작업만 보는 중 <span aria-hidden="true">&times;</span></button>`
+            : '');
     }
 
     filterEl.addEventListener('click', (e) => {
+        if (e.target.closest('[data-clear-tool]')) {
+            filterTool = '';
+            renderFilter();
+            renderItems();
+            return;
+        }
         const btn = e.target.closest('[data-cat]');
         if (!btn) return;
         filter = btn.getAttribute('data-cat');
@@ -307,9 +330,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const url = client.storage.from(cfg.PREVIEW_BUCKET).getPublicUrl(item.preview_path).data.publicUrl;
         if (item.preview_type === 'video') {
             // 마우스를 올리거나 눌렀을 때만 재생
-            return `<div class="library-thumb is-video"><video src="${esc(url)}#t=0.1" muted loop playsinline preload="metadata" aria-label="${esc(item.title)} 미리보기 영상"></video></div>`;
+            return `<div class="library-thumb is-video" tabindex="0" role="button" aria-label="${esc(item.title)} 크게 보기"><video src="${esc(url)}#t=0.1" muted loop playsinline preload="metadata" aria-label="${esc(item.title)} 미리보기 영상"></video></div>`;
         }
-        return `<div class="library-thumb"><img src="${esc(url)}" alt="${esc(item.title)} 미리보기" loading="lazy"></div>`;
+        return `<div class="library-thumb is-image" tabindex="0" role="button" aria-label="${esc(item.title)} 크게 보기"><img src="${esc(url)}" alt="${esc(item.title)} 미리보기" loading="lazy"></div>`;
     }
 
     // 첫 화면 대표 이펙트 : 관리자가 「첫 화면에 걸기」로 고른 작업
@@ -339,10 +362,11 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderItems() {
         if (!client) return;
         updateHeroReel();
-        const list = items.filter(i => filter === 'all' || i.category === filter);
+        renderAboutTools();
+        const list = items.filter(matchesFilter);
         const isAdmin = !!session;
         if (!list.length) {
-            listEl.innerHTML = `<p class="library-empty">${items.length ? '이 분류에 해당하는 작업이 없습니다.'
+            listEl.innerHTML = `<p class="library-empty">${items.length ? '조건에 맞는 작업이 없습니다.'
                 : isAdmin ? '위의 파일 올리기에서 첫 작업을 올려 보세요.' : '공개된 작업이 아직 없습니다.'}</p>`;
             return;
         }
@@ -378,7 +402,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }).join('');
     }
 
-    // 미리보기 영상 : 마우스를 올리면 재생, 떼면 정지 / 터치는 눌러서 재생·정지
+    // 미리보기 영상 : 마우스를 올리면 재생, 떼면 정지 / 누르면 크게 보기
     const playVideo = (v) => { const p = v.play(); if (p) p.catch(() => {}); };
     listEl.addEventListener('pointerover', (e) => {
         if (e.pointerType !== 'mouse') return;
@@ -391,10 +415,100 @@ document.addEventListener('DOMContentLoaded', () => {
         if (thumb && !thumb.contains(e.relatedTarget)) thumb.querySelector('video')?.pause();
     });
     listEl.addEventListener('click', (e) => {
-        const v = e.target.closest('.library-thumb.is-video')?.querySelector('video');
-        if (!v) return;
-        if (v.paused) playVideo(v); else v.pause();
+        const thumb = e.target.closest('.library-thumb.is-video, .library-thumb.is-image');
+        if (!thumb) return;
+        thumb.querySelector('video')?.pause();
+        openViewer(thumb.closest('.library-card')?.getAttribute('data-id'));
     });
+    listEl.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const thumb = e.target.closest('.library-thumb.is-video, .library-thumb.is-image');
+        if (!thumb) return;
+        e.preventDefault();
+        openViewer(thumb.closest('.library-card')?.getAttribute('data-id'));
+    });
+
+    // ---------------------------------------------------------
+    // 크게 보기 (뷰어)
+    // - 지금 보이는 분류 안에서 미리보기가 있는 작업만 순서대로 넘김
+    // - ← → 키, 화면 양옆 버튼, 휴대폰은 좌우로 밀기 / Esc·바깥 누르면 닫기
+    // ---------------------------------------------------------
+    const viewer = document.createElement('dialog');
+    viewer.className = 'library-viewer';
+    viewer.setAttribute('aria-label', '작업 크게 보기');
+    viewer.innerHTML = `
+        <div class="viewer-stage" data-viewer-stage></div>
+        <button type="button" class="viewer-nav prev" data-viewer="prev" aria-label="이전 작업">‹</button>
+        <button type="button" class="viewer-nav next" data-viewer="next" aria-label="다음 작업">›</button>
+        <button type="button" class="viewer-close" data-viewer="close" aria-label="닫기">&times;</button>
+        <div class="viewer-info" data-viewer-info></div>`;
+    document.body.appendChild(viewer);
+    const viewerStage = viewer.querySelector('[data-viewer-stage]');
+    const viewerInfo = viewer.querySelector('[data-viewer-info]');
+    let viewerList = [];
+    let viewerIndex = 0;
+
+    function openViewer(id) {
+        viewerList = items.filter(i => matchesFilter(i) && i.preview_path);
+        viewerIndex = Math.max(0, viewerList.findIndex(i => String(i.id) === String(id)));
+        if (!viewerList.length) return;
+        showViewerItem();
+        if (!viewer.open) viewer.showModal();
+        document.body.classList.add('viewer-open');
+    }
+
+    function showViewerItem() {
+        const item = viewerList[viewerIndex];
+        if (!item) return;
+        const url = client.storage.from(cfg.PREVIEW_BUCKET).getPublicUrl(item.preview_path).data.publicUrl;
+        viewerStage.innerHTML = item.preview_type === 'video'
+            ? `<video src="${esc(url)}" controls autoplay loop playsinline aria-label="${esc(item.title)}"></video>`
+            : `<img src="${esc(url)}" alt="${esc(item.title)}">`;
+        const tools = Array.isArray(item.tools) ? item.tools : [];
+        viewerInfo.innerHTML = `
+            <p class="viewer-count">${viewerIndex + 1} / ${viewerList.length}</p>
+            <h3 class="viewer-title">${esc(item.title)}</h3>
+            <p class="viewer-meta">${esc(CATEGORIES[item.category] || '기타')}${item.project ? ` <span class="viewer-project">${esc(projectNames[item.project] || item.project)}</span>` : ''}${tools.length ? ` <span class="viewer-tools">${tools.map(esc).join(', ')}</span>` : ''}</p>
+            ${item.description ? `<p class="viewer-desc">${esc(item.description)}</p>` : ''}`;
+        const many = viewerList.length > 1;
+        viewer.querySelectorAll('.viewer-nav').forEach(b => { b.hidden = !many; });
+    }
+
+    function moveViewer(step) {
+        if (viewerList.length < 2) return;
+        viewerIndex = (viewerIndex + step + viewerList.length) % viewerList.length;
+        showViewerItem();
+    }
+
+    function closeViewer() {
+        viewerStage.querySelector('video')?.pause();
+        if (viewer.open) viewer.close();
+    }
+
+    viewer.addEventListener('close', () => {
+        viewerStage.innerHTML = '';
+        document.body.classList.remove('viewer-open');
+    });
+    viewer.addEventListener('click', (e) => {
+        const action = e.target.closest('[data-viewer]')?.dataset.viewer;
+        if (action === 'prev') return moveViewer(-1);
+        if (action === 'next') return moveViewer(1);
+        if (action === 'close') return closeViewer();
+        // 영상·이미지·설명 바깥(빈 곳)을 누르면 닫기
+        if (e.target === viewer || e.target === viewerStage) closeViewer();
+    });
+    viewer.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); moveViewer(-1); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); moveViewer(1); }
+    });
+    let touchX = null;
+    viewer.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+    viewer.addEventListener('touchend', (e) => {
+        if (touchX === null) return;
+        const dx = e.changedTouches[0].clientX - touchX;
+        touchX = null;
+        if (Math.abs(dx) > 50) moveViewer(dx < 0 ? 1 : -1);
+    }, { passive: true });
 
     // ---------------------------------------------------------
     // 다운로드 / 삭제 (관리자)
@@ -795,6 +909,249 @@ document.addEventListener('DOMContentLoaded', () => {
             saveBtn.disabled = false;
         }
     });
+
+    // ---------------------------------------------------------
+    // 소개 : 사용 프로그램
+    // - 라이브러리에 올린 작업의 프로그램을 자동으로 모아 "이펙트 영상 3개, 모델링 1개"처럼 표시
+    // - 라이브러리에 없는 프로그램(예: Unity)은 관리자 모드에서 직접 추가 (Supabase library_settings에 저장)
+    // - 프로그램을 누르면 라이브러리에서 그 프로그램으로 만든 작업만 걸러 보기
+    // ---------------------------------------------------------
+    const aboutToolsList = $('about-tools-list');
+    const aboutToolsForm = $('about-tools-form');
+    const aboutToolsMsg = $('about-tools-msg');
+    let manualTools = null;          // [{ name, note }] — 관리자가 직접 적은 목록 (null = 아직 못 불러옴)
+    let settingsMissing = false;     // Supabase에 library_settings 표가 없으면 true
+
+    // 소개에서 추가한 프로그램을 업로드·수정 창의 칩에도 반영
+    function syncPickers() {
+        window.__libraryManualTools = manualTools || [];
+        renderToolPicker(toolPicker);
+        renderToolPicker(editToolPicker);
+    }
+
+    async function loadManualTools() {
+        if (!client || !aboutToolsList) return;
+        const { data, error } = await client.from('library_settings').select('value').eq('key', 'tools').maybeSingle();
+        if (error) {
+            settingsMissing = true;
+            console.warn('[라이브러리] library_settings 표가 없어 사용 프로그램 직접 추가를 쓸 수 없어요.', error.message);
+            manualTools = null;
+        } else {
+            manualTools = Array.isArray(data?.value) ? data.value : [];
+        }
+        syncPickers();
+        renderAboutTools();
+    }
+
+    let editingTool = '';   // 지금 소개에서 고치는 중인 프로그램 이름
+
+    function usedToolStats() {
+        const used = {};
+        items.forEach(i => (Array.isArray(i.tools) ? i.tools : []).forEach(t => {
+            used[t] ||= { total: 0, cats: {} };
+            used[t].total++;
+            used[t].cats[i.category] = (used[t].cats[i.category] || 0) + 1;
+        }));
+        return used;
+    }
+
+    function currentManual() {
+        // 설정 표를 아직 못 불러왔으면 기본 목록을 대신 씀
+        return Array.isArray(manualTools) ? manualTools : [
+            { name: 'Unity', note: '게임 체험판' },
+            { name: 'HTML, CSS, JavaScript', note: '게임 체험판' }
+        ];
+    }
+
+    function renderAboutTools() {
+        if (!aboutToolsList || !client) return;
+        const used = usedToolStats();
+        const manual = currentManual();
+        const names = [...new Set([
+            ...Object.keys(used).sort((a, b) => used[b].total - used[a].total),
+            ...manual.map(m => m.name)
+        ])];
+        // 업로드 칩에도 라이브러리에서 쓰인 이름이 나오도록 알려 줌
+        const usedNames = Object.keys(used).sort();
+        if (JSON.stringify(usedNames) !== JSON.stringify(window.__libraryUsedTools || [])) {
+            window.__libraryUsedTools = usedNames;
+            if (typeof toolPicker !== 'undefined') { renderToolPicker(toolPicker); renderToolPicker(editToolPicker); }
+        }
+        const isAdmin = !!session;
+        if (aboutToolsForm) aboutToolsForm.hidden = !isAdmin;
+        if (!names.length) {
+            aboutToolsList.innerHTML = isAdmin ? '<li class="about-tools-empty">아래 칸에서 프로그램을 추가하세요.</li>' : '';
+            return;
+        }
+
+        aboutToolsList.innerHTML = names.map(name => {
+            const u = used[name];
+            const m = manual.find(x => x.name === name);
+            if (isAdmin && editingTool === name) {
+                return `<li class="is-editing">
+                    <form class="about-tool-edit" data-edit-tool="${esc(name)}">
+                        <input type="text" name="name" value="${esc(name)}" maxlength="40" required aria-label="프로그램 이름">
+                        <input type="text" name="note" value="${esc(m?.note || '')}" maxlength="60" placeholder="어디에 쓰는지 (선택)" aria-label="쓰는 곳">
+                        <button type="submit" class="library-btn primary">저장</button>
+                        <button type="button" class="library-btn" data-cancel-edit>취소</button>
+                    </form>
+                </li>`;
+            }
+            const uses = u ? Object.entries(u.cats).sort((a, b) => b[1] - a[1])
+                .map(([cat, n]) => `${CATEGORIES[cat] || '기타'} ${n}개`).join(', ') : '';
+            const detail = [uses, m?.note ? esc(m.note) : ''].filter(Boolean).join(' / ');
+            const label = `<span class="about-tool-name">${esc(name)}</span>${detail ? `<span class="about-tool-use">${detail}</span>` : ''}`;
+            return `<li>
+                ${u ? `<button type="button" class="about-tool is-linked" data-tool="${esc(name)}" title="라이브러리에서 ${esc(name)} 작업 보기">${label}</button>`
+                    : `<span class="about-tool">${label}</span>`}
+                ${isAdmin ? `
+                <span class="about-tool-actions">
+                    <button type="button" class="about-tool-btn" data-edit-start="${esc(name)}" aria-label="${esc(name)} 수정">수정</button>
+                    <button type="button" class="about-tool-btn danger" data-remove-tool="${esc(name)}" aria-label="${esc(name)} 빼기">빼기</button>
+                </span>` : ''}
+            </li>`;
+        }).join('');
+        if (aboutToolsMsg && isAdmin && settingsMissing && !aboutToolsMsg.textContent) {
+            aboutToolsMsg.textContent = '직접 추가·수정한 내용을 저장하려면 Supabase에 library_settings 표가 필요해요. supabase-setup.sql을 다시 실행해 주세요.';
+        }
+    }
+
+    async function saveManualTools(next) {
+        const { error } = await client.from('library_settings').upsert({ key: 'tools', value: next });
+        if (error) {
+            console.error(error);
+            aboutToolsMsg.textContent = settingsMissing || /library_settings|relation|schema cache/i.test(error.message || '')
+                ? 'Supabase에 library_settings 표가 없어요. supabase-setup.sql을 다시 실행해 주세요.'
+                : '저장하지 못했어요. 잠시 후 다시 시도해 주세요.';
+            return false;
+        }
+        manualTools = next;
+        settingsMissing = false;
+        aboutToolsMsg.textContent = '';
+        syncPickers();
+        return true;
+    }
+
+    // 라이브러리 작업들의 프로그램 표시를 바꿈 (이름 변경: to = 새 이름 / 빼기: to = '')
+    async function retagItems(from, to) {
+        const targets = items.filter(i => Array.isArray(i.tools) && i.tools.includes(from));
+        for (const item of targets) {
+            const next = [...new Set(item.tools.map(t => t === from ? to : t).filter(Boolean))];
+            const { error } = await client.from(cfg.TABLE).update({ tools: next }).eq('id', item.id);
+            if (error) throw error;
+            item.tools = next;
+        }
+        return targets.length;
+    }
+
+    async function renameTool(from, to, note) {
+        const name = to.trim();
+        if (!name) return;
+        aboutToolsMsg.textContent = '저장하는 중…';
+        try {
+            if (name !== from) await retagItems(from, name);
+            // 직접 적은 목록 : 이름·설명 반영 (설명이 있거나 원래 목록에 있던 것만 남김)
+            const manual = currentManual();
+            const wasManual = manual.some(m => m.name === from);
+            let next = manual.filter(m => m.name !== from && m.name !== name);
+            if (wasManual || note.trim()) {
+                const i = manual.findIndex(m => m.name === from);
+                const entry = { name, note: note.trim() };
+                if (i >= 0) next.splice(Math.min(i, next.length), 0, entry); else next.push(entry);
+            }
+            const changedManual = JSON.stringify(next) !== JSON.stringify(manual);
+            if (changedManual && !(await saveManualTools(next))) return;
+            if (filterTool === from) filterTool = name;
+            editingTool = '';
+            aboutToolsMsg.textContent = '';
+            renderFilter();
+            renderItems();
+        } catch (error) {
+            console.error(error);
+            aboutToolsMsg.textContent = '라이브러리 작업의 프로그램 이름을 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.';
+            renderItems();
+        }
+    }
+
+    async function removeTool(name) {
+        const count = items.filter(i => Array.isArray(i.tools) && i.tools.includes(name)).length;
+        const ask = count
+            ? `「${name}」을(를) 뺄까요?\n라이브러리 작업 ${count}개에 붙은 「${name}」 표시도 함께 지워져요.`
+            : `「${name}」을(를) 사용 프로그램에서 뺄까요?`;
+        if (!confirm(ask)) return;
+        aboutToolsMsg.textContent = '지우는 중…';
+        try {
+            if (count) await retagItems(name, '');
+            const manual = currentManual();
+            if (manual.some(m => m.name === name) && !(await saveManualTools(manual.filter(m => m.name !== name)))) return;
+            if (filterTool === name) filterTool = '';
+            aboutToolsMsg.textContent = '';
+            renderFilter();
+            renderItems();
+        } catch (error) {
+            console.error(error);
+            aboutToolsMsg.textContent = '지우지 못했어요. 잠시 후 다시 시도해 주세요.';
+            renderItems();
+        }
+    }
+
+    if (aboutToolsList) {
+        aboutToolsList.addEventListener('click', async (e) => {
+            if (session) {
+                const editBtn = e.target.closest('[data-edit-start]');
+                if (editBtn) {
+                    editingTool = editBtn.dataset.editStart;
+                    aboutToolsMsg.textContent = '';
+                    renderAboutTools();
+                    aboutToolsList.querySelector('.about-tool-edit input[name="name"]')?.focus();
+                    return;
+                }
+                if (e.target.closest('[data-cancel-edit]')) {
+                    editingTool = '';
+                    renderAboutTools();
+                    return;
+                }
+                const remove = e.target.closest('[data-remove-tool]');
+                if (remove) {
+                    await removeTool(remove.dataset.removeTool);
+                    return;
+                }
+            }
+            const linked = e.target.closest('.about-tool.is-linked');
+            if (!linked) return;
+            filterTool = linked.dataset.tool;
+            filter = 'all';
+            renderFilter();
+            renderItems();
+            section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        aboutToolsList.addEventListener('submit', async (e) => {
+            const form = e.target.closest('.about-tool-edit');
+            if (!form || !session) return;
+            e.preventDefault();
+            form.querySelectorAll('button').forEach(b => { b.disabled = true; });
+            await renameTool(form.dataset.editTool, form.elements.name.value, form.elements.note.value);
+        });
+        aboutToolsList.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && editingTool) {
+                editingTool = '';
+                renderAboutTools();
+            }
+        });
+    }
+
+    if (aboutToolsForm) {
+        aboutToolsForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!client || !session) return;
+            const name = aboutToolsForm.elements.toolName.value.trim();
+            const note = aboutToolsForm.elements.toolNote.value.trim();
+            if (!name) return;
+            const list = currentManual().filter(m => m.name.toLowerCase() !== name.toLowerCase());
+            list.push({ name, note });
+            if (await saveManualTools(list)) { aboutToolsForm.reset(); renderAboutTools(); }
+        });
+    }
 
     init();
 });

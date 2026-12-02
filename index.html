@@ -1,5 +1,9 @@
 <!DOCTYPE html>
-<!-- Portfolio index.html v1.15 (2026-12-02) : 첫 화면 대표 영상을 라이브러리에서 직접 지정 (CSS·JS v1.15로 갱신)
+<!-- Portfolio index.html v1.18 (2026-12-03) : 사용 프로그램 이름 수정·모두 빼기 (CSS·JS v1.18로 갱신)
+     v1.17 (2026-12-02) : 소개의 사용 프로그램을 라이브러리와 연동, 관리자 직접 추가 칸
+     v1.16.1 (2026-12-02) : 제목 화면 연락처를 이름표+값 2×2 칸으로 정리 (가독성)
+     v1.16 (2026-12-02) : 라이브러리 크게 보기 (CSS·JS v1.16으로 갱신)
+     v1.15 (2026-12-02) : 첫 화면 대표 영상을 라이브러리에서 직접 지정 (CSS·JS v1.15로 갱신)
      v1.14 (2026-12-02) : VFX 아티스트 중심 제목 화면(대표 이펙트 영상 자리), 세계관 목록 제거, 대표작 강조, 가독성 개선
      v1.13 (2026-12-02) : 디자인 개편 — 첫 화면 세계관 제목, 작품별 고유 색, 카드·장식 문구 정리, 소개·연락처 추가
      v1.12 (2026-12-02) : 레이아웃 정리 — 라이브러리 → 게임 플레이 → 게임 세계관 정리 → 업데이트 로그 순서, 상단 섹션 메뉴, 라이브러리 사용 프로그램 표시
@@ -26,7 +30,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;600;800&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="data/style.css?v=1.15">
+    <link rel="stylesheet" href="data/style.css?v=1.18">
 </head>
 <body>
     <div id="app">
@@ -55,12 +59,24 @@
                     브라우저에서 돌아가는 게임 체험판에 넣어 타격감과 연출을 확인합니다.
                     작은 수정에도 버전을 붙여 기록을 남깁니다.
                 </p>
-                <ul class="hero-contact" aria-label="연락처">
-                    <li><a href="mailto:kay20041@naver.com">kay20041@naver.com</a></li>
-                    <li><a href="https://x.com/moonlight_0f" target="_blank" rel="noopener noreferrer">X @moonlight_0f</a></li>
-                    <li><a href="https://blog.naver.com/kay20041" target="_blank" rel="noopener noreferrer">블로그 (나의 작업 공간)</a></li>
-                    <li><a href="https://github.com/hubintelli23" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-                </ul>
+                <dl class="hero-contact" aria-label="연락처">
+                    <div>
+                        <dt>이메일</dt>
+                        <dd><a href="mailto:kay20041@naver.com">kay20041@naver.com</a></dd>
+                    </div>
+                    <div>
+                        <dt>X</dt>
+                        <dd><a href="https://x.com/moonlight_0f" target="_blank" rel="noopener noreferrer">@moonlight_0f</a></dd>
+                    </div>
+                    <div>
+                        <dt>블로그</dt>
+                        <dd><a href="https://blog.naver.com/kay20041" target="_blank" rel="noopener noreferrer">나의 작업 공간</a></dd>
+                    </div>
+                    <div>
+                        <dt>GitHub</dt>
+                        <dd><a href="https://github.com/hubintelli23" target="_blank" rel="noopener noreferrer">hubintelli23</a></dd>
+                    </div>
+                </dl>
                 <p class="hero-actions"><a class="hero-cta" href="#library-section">이펙트 작업 보기</a></p>
             </div>
             <!-- 대표 이펙트 : 라이브러리에 미리보기 영상이 있으면 가장 최근 것이 여기에 자동으로 나와요 -->
@@ -198,22 +214,39 @@
         <footer class="about" id="about" aria-labelledby="about-title">
             <h2 class="section-title" id="about-title">소개</h2>
             <div class="about-grid">
-                <p class="about-text">
-                    Blender로 게임 이펙트를 만드는 VFX 아티스트입니다.
-                    세계관과 시나리오를 직접 쓰기 때문에, 이펙트의 색과 형태가 그 세계의 설정에서 나오도록 만듭니다.
-                    만든 이펙트는 직접 만든 웹 게임 체험판에 넣어 실제 플레이 속에서 확인합니다.
-                </p>
+                <div class="about-main">
+                    <p class="about-text">
+                        Blender로 게임 이펙트를 만드는 VFX 아티스트입니다.
+                        세계관과 시나리오를 직접 쓰기 때문에, 이펙트의 색과 형태가 그 세계의 설정에서 나오도록 만듭니다.
+                        만든 이펙트는 직접 만든 웹 게임 체험판에 넣어 실제 플레이 속에서 확인합니다.
+                    </p>
+
+                    <!-- 사용 프로그램 : 라이브러리에 올린 작업에서 자동으로 모이고, 관리자 모드에서 직접 추가할 수 있어요 -->
+                    <div class="about-tools">
+                        <h3 class="about-sub">사용 프로그램</h3>
+                        <ul class="about-tools-list" id="about-tools-list">
+                            <!-- 라이브러리에 연결되기 전에 보이는 기본 내용 -->
+                            <li><span class="about-tool"><span class="about-tool-name">Blender</span><span class="about-tool-use">이펙트, 모델링</span></span></li>
+                            <li><span class="about-tool"><span class="about-tool-name">Unity</span><span class="about-tool-use">게임 체험판</span></span></li>
+                            <li><span class="about-tool"><span class="about-tool-name">HTML, CSS, JavaScript</span><span class="about-tool-use">게임 체험판</span></span></li>
+                        </ul>
+                        <form class="about-tools-form" id="about-tools-form" hidden>
+                            <input type="text" name="toolName" maxlength="40" placeholder="프로그램 이름 (예: Unity)" required aria-label="프로그램 이름">
+                            <input type="text" name="toolNote" maxlength="60" placeholder="어디에 쓰는지 (예: 게임 체험판)" aria-label="쓰는 곳">
+                            <button type="submit" class="library-btn">추가</button>
+                            <p class="about-tools-msg" id="about-tools-msg" aria-live="polite"></p>
+                        </form>
+                    </div>
+                </div>
                 <dl class="about-list">
-                    <dt>사용 프로그램</dt>
-                    <dd>Blender (이펙트, 모델링)<br>Unity, HTML, CSS, JavaScript (게임 체험판)</dd>
+                    <dt>이메일</dt>
+                    <dd><a href="mailto:kay20041@naver.com">kay20041@naver.com</a></dd>
+                    <dt>X</dt>
+                    <dd><a href="https://x.com/moonlight_0f" target="_blank" rel="noopener noreferrer">@moonlight_0f</a></dd>
                     <dt>작업 공간</dt>
                     <dd><a href="https://blog.naver.com/kay20041" target="_blank" rel="noopener noreferrer">나의 작업 공간 (네이버 블로그)</a></dd>
                     <dt>코드</dt>
                     <dd><a href="https://github.com/hubintelli23" target="_blank" rel="noopener noreferrer">GitHub</a></dd>
-                    <dt>X</dt>
-                    <dd><a href="https://x.com/moonlight_0f" target="_blank" rel="noopener noreferrer">@moonlight_0f</a></dd>
-                    <dt>이메일</dt>
-                    <dd><a href="mailto:kay20041@naver.com">kay20041@naver.com</a></dd>
                 </dl>
             </div>
         </footer>
@@ -282,10 +315,10 @@
         </div>
     </div>
 
-    <script src="js/app.js?v=1.15"></script>
+    <script src="js/app.js?v=1.18"></script>
     <!-- 라이브러리 : Supabase 라이브러리 → 설정 → 라이브러리 코드 순서 -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-    <script src="js/library-config.js?v=1.15"></script>
-    <script src="js/library.js?v=1.15"></script>
+    <script src="js/library-config.js?v=1.18"></script>
+    <script src="js/library.js?v=1.18"></script>
 </body>
 </html>

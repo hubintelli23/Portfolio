@@ -1,4 +1,7 @@
-/* Portfolio app.js v1.15 (2026-12-02) : 변경 없음 (버전 맞춤)
+/* Portfolio app.js v1.18 (2026-12-03) : 변경 없음 (버전 맞춤)
+   v1.17 (2026-12-02) : 변경 없음 (버전 맞춤)
+   v1.16 (2026-12-02) : 변경 없음 (버전 맞춤)
+   v1.15 (2026-12-02) : 변경 없음 (버전 맞춤)
    v1.14 (2026-12-02) : VFX 아티스트 중심 — 대표작(featured)만 크게, 나머지는 「다른 작업」으로 접기, 첫 화면 세계관 목록 제거
    v1.13 (2026-12-02) : 디자인 개편 — 첫 화면 세계관 제목 목록, 세계관 정리 목록형, 게임 플레이·업데이트 로그 간결화, 작품별 고유 색
    v1.12 (2026-12-02) : 업데이트 로그 처음 표시 개수 5 → 3 (레이아웃 정리)
@@ -52,7 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 데이터 로딩
     async function fetchProjects() {
         try {
-            const response = await fetch('data/projects.json?v=1.15');
+            const response = await fetch('data/projects.json?v=1.18');
             if (!response.ok) throw new Error('데이터 로드 실패');
             projectsData = await response.json();
             renderHero(projectsData);
@@ -117,7 +120,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function fetchLinks() {
         if (!linkGrid) return;
         try {
-            const response = await fetch('data/links.json?v=1.15');
+            const response = await fetch('data/links.json?v=1.18');
             if (!response.ok) throw new Error('링크 데이터 로드 실패');
             linksData = await response.json();
             renderLinks(linksData);
@@ -320,7 +323,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // 1) 포트폴리오 기록 먼저 표시
         let local = [];
         try {
-            local = (await fetchJson('data/updates.json?v=1.15'))
+            local = (await fetchJson('data/updates.json?v=1.18'))
                 .map(u => ({ ...u, source: 'portfolio' }));
         } catch (error) {
             console.error(error);
@@ -693,7 +696,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function loadExtras() {
         let extras = {};
         try {
-            const res = await fetch('data/extras.json?v=1.15', { cache: 'no-cache' });
+            const res = await fetch('data/extras.json?v=1.18', { cache: 'no-cache' });
             if (res.ok) extras = await res.json();
         } catch { /* 파일이 없으면 모두 숨김 */ }
 
