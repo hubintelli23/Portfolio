@@ -1,4 +1,5 @@
-/* Portfolio app.js v1.12 (2026-12-02) : 업데이트 로그 처음 표시 개수 5 → 3 (레이아웃 정리)
+/* Portfolio app.js v1.13 (2026-12-02) : 디자인 개편 — 첫 화면 세계관 제목 목록, 세계관 정리 목록형, 게임 플레이·업데이트 로그 간결화, 작품별 고유 색
+   v1.12 (2026-12-02) : 업데이트 로그 처음 표시 개수 5 → 3 (레이아웃 정리)
    v1.11 (2026-12-01) : 변경 없음 (버전 맞춤)
    v1.10 (2026-12-01) : 변경 없음 (버전 맞춤)
    v1.9 (2026-12-01) : 변경 없음 (버전 맞춤)
@@ -33,10 +34,10 @@ document.addEventListener('DOMContentLoaded', () => {
     function applyTheme(theme) {
         if (theme === 'light') {
             document.documentElement.setAttribute('data-theme', 'light');
-            themeToggle.textContent = '🌙 다크 모드';
+            themeToggle.textContent = '어둡게 보기';
         } else {
             document.documentElement.removeAttribute('data-theme');
-            themeToggle.textContent = '☀️ 라이트 모드';
+            themeToggle.textContent = '밝게 보기';
         }
         localStorage.setItem('portfolio-theme', theme);
     }
@@ -49,9 +50,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // 데이터 로딩
     async function fetchProjects() {
         try {
-            const response = await fetch('data/projects.json?v=1.12');
+            const response = await fetch('data/projects.json?v=1.13');
             if (!response.ok) throw new Error('데이터 로드 실패');
             projectsData = await response.json();
+            renderHero(projectsData);
             applyFilters();
         } catch (error) {
             console.error(error);
@@ -113,7 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function fetchLinks() {
         if (!linkGrid) return;
         try {
-            const response = await fetch('data/links.json?v=1.12');
+            const response = await fetch('data/links.json?v=1.13');
             if (!response.ok) throw new Error('링크 데이터 로드 실패');
             linksData = await response.json();
             renderLinks(linksData);
@@ -123,27 +125,30 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // 작품 고유 색 (links.json의 color, 코드명으로 찾음)
+    function worldColor(code) {
+        const link = linksData.find(l => l.code === code && l.color);
+        return link ? link.color : '';
+    }
+
     function renderLinks(links) {
-        linkGrid.innerHTML = links.map(link => {
-            const subLine = [link.subtitle, link.subtitleEn].filter(Boolean).join(' · ');
-            return `
-            <a class="link-tile" href="${link.url}" target="_blank" rel="noopener noreferrer"
-               data-id="${esc(link.id)}"
-               aria-label="${link.title} ${link.subtitle || ''} 새 창으로 열기">
-                <div class="link-icon ${link.logo ? 'has-logo' : ''} ${link.logo && link.logoBg ? 'logo-bg-' + link.logoBg : ''}">
-                    <span class="link-code">${link.code}</span>
-                    ${link.logo ? `<img src="${link.logo}" alt="${link.title} 로고" loading="lazy"
+        linkGrid.innerHTML = links.map(link => `
+            <a class="link-tile play-item" href="${esc(link.url)}" target="_blank" rel="noopener noreferrer"
+               data-id="${esc(link.id)}" style="${link.color ? `--world: ${esc(link.color)}` : ''}"
+               aria-label="${esc(link.title)} ${esc(link.subtitle || '')} 플레이 (새 창)">
+                <span class="play-logo ${link.logo ? 'has-logo' : ''} ${link.logo && link.logoBg ? 'logo-bg-' + esc(link.logoBg) : ''}">
+                    <span class="play-code">${esc(link.code)}</span>
+                    ${link.logo ? `<img src="${esc(link.logo)}" alt="" loading="lazy"
                         onerror="this.parentElement.classList.remove('has-logo'); this.remove();">` : ''}
-                    <span class="link-new" hidden>NEW</span>
-                </div>
-                <div class="link-text">
-                    <span class="link-badge">${link.code}</span>
-                    <strong class="link-title">${link.title}</strong>
-                    ${subLine ? `<small class="link-sub">${subLine}</small>` : ''}
-                    <small class="link-updated" hidden></small>
-                </div>
-            </a>`;
-        }).join('');
+                </span>
+                <span class="play-name">${esc(link.title)}</span>
+                ${link.subtitle ? `<span class="play-sub">${esc(link.subtitle)}</span>` : ''}
+                <span class="play-meta">
+                    <span class="link-new" hidden title="최근 7일 안에 업데이트됨"></span>
+                    <span class="link-updated" hidden></span>
+                </span>
+            </a>`).join('');
+        if (projectsData.length) { renderHero(projectsData); applyFilters(); }
     }
 
     // =========================================================
@@ -300,7 +305,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // 1) 포트폴리오 기록 먼저 표시
         let local = [];
         try {
-            local = (await fetchJson('data/updates.json?v=1.12'))
+            local = (await fetchJson('data/updates.json?v=1.13'))
                 .map(u => ({ ...u, source: 'portfolio' }));
         } catch (error) {
             console.error(error);
@@ -373,44 +378,36 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderUpdates() {
         const list = updatesData.filter(u => updateProject === 'all' || u.project === updateProject);
         if (list.length === 0) {
-            updateList.innerHTML = `<p class="update-empty">아직 기록된 업데이트가 없습니다.</p>`;
+            updateList.innerHTML = `<li class="update-empty">기록 없음</li>`;
             updateMore.hidden = true;
             return;
         }
         updateList.innerHTML = list.slice(0, updateShown).map(u => {
             const info = projectInfo(u.project);
             const moment = entryMoment(u);
-            const name = info.url
-                ? `<a href="${info.url}" target="_blank" rel="noopener noreferrer">${esc(info.name)}</a>`
-                : esc(info.name);
-            const typeTag = u.type
-                ? (u.link
-                    ? `<a class="update-type type-${esc(u.type)}" href="${esc(u.link)}" target="_blank" rel="noopener noreferrer">${esc(u.type)}</a>`
-                    : `<span class="update-type type-${esc(u.type)}">${esc(u.type)}</span>`)
-                : '';
+            const color = worldColor(info.code);
+            const when = moment ? relativeMoment(moment) : relativeDay(u.date);
+            const items = (u.items || []).map(i => typeof i === 'string'
+                ? `<li>${esc(i)}</li>`
+                : `<li>${esc(i.text)}${i.time ? ` <time class="update-item-time">${esc(i.time)}</time>` : ''}</li>`).join('');
             return `
-            <li class="update-item ${u.source === 'github' ? 'from-github' : ''}">
-                <div class="update-date">
-                    <strong>${esc(u.date.replace(/-/g, '.'))}</strong>
-                    ${moment ? `<time class="update-time" datetime="${esc(moment)}">${kstTime(moment)}</time>` : ''}
-                    <small>${moment ? relativeMoment(moment) : relativeDay(u.date)}</small>
-                </div>
+            <li class="update-item ${u.source === 'github' ? 'from-github' : ''}" style="${color ? `--world: ${esc(color)}` : ''}">
+                <time class="update-date" datetime="${esc(moment || u.date)}" title="${esc(u.date)}${moment ? ' ' + kstTime(moment) : ''}">${esc(when)}</time>
                 <div class="update-body">
-                    <div class="update-meta">
-                        <span class="link-badge">${esc(info.code)}</span>
-                        <span class="update-project">${name}</span>
+                    <p class="update-head">
+                        <span class="update-project">${info.url
+                            ? `<a href="${esc(info.url)}" target="_blank" rel="noopener noreferrer">${esc(info.name)}</a>`
+                            : esc(info.name)}</span>
                         ${u.version ? `<span class="update-version">${esc(u.version)}</span>` : ''}
-                        ${typeTag}
-                    </div>
+                        ${u.source === 'github' && u.link ? `<a class="update-source" href="${esc(u.link)}" target="_blank" rel="noopener noreferrer">GitHub 기록</a>` : ''}
+                    </p>
                     ${u.title ? `<h3 class="update-title">${esc(u.title)}</h3>` : ''}
-                    ${(u.items || []).length ? `<ul class="update-points">${u.items.map(i => typeof i === 'string'
-                        ? `<li>${esc(i)}</li>`
-                        : `<li>${esc(i.text)}${i.time ? ` <time class="update-item-time">${esc(i.time)}</time>` : ''}</li>`).join('')}</ul>` : ''}
+                    ${items ? `<ul class="update-points">${items}</ul>` : ''}
                 </div>
             </li>`;
         }).join('');
         updateMore.hidden = list.length <= updateShown;
-        updateMore.textContent = `더 보기 (${list.length - updateShown}개 남음)`;
+        updateMore.textContent = `이전 기록 ${list.length - updateShown}개 더 보기`;
     }
 
     if (updateFilter) {
@@ -481,33 +478,55 @@ document.addEventListener('DOMContentLoaded', () => {
         renderProjects(filtered);
     }
 
-    // 카드 그리드 렌더링
+    // 제목을 한글 이름과 영문 이름으로 나눔 : "액팅소울 : 0 (ActingSoul : Zero)"
+    function splitTitle(title) {
+        const m = String(title || '').match(/^(.*?)\s*\((.+)\)\s*$/);
+        return m ? { ko: m[1], en: m[2] } : { ko: title, en: '' };
+    }
+
+    // 첫 화면 : 세계관 제목 목록 (누르면 해당 세계관 상세 열림)
+    const heroWorlds = document.getElementById('hero-worlds');
+    function renderHero(items) {
+        if (!heroWorlds) return;
+        heroWorlds.innerHTML = items.map(p => {
+            const color = p.color || worldColor(p.code);
+            return `<li><button type="button" class="hero-world" data-id="${p.id}" style="${color ? `--world: ${esc(color)}` : ''}">${esc(splitTitle(p.title).ko)}</button></li>`;
+        }).join('');
+    }
+    if (heroWorlds) {
+        heroWorlds.addEventListener('click', (e) => {
+            const btn = e.target.closest('.hero-world');
+            if (!btn) return;
+            const project = projectsData.find(p => p.id === Number(btn.dataset.id));
+            if (project) openProject(project);
+        });
+    }
+
+    // 세계관 정리 : 목록형
     function renderProjects(items) {
         if (items.length === 0) {
-            gridEl.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: var(--text-secondary); padding: 4rem 0;">일치하는 작업물이 없습니다.</p>`;
+            gridEl.innerHTML = `<p class="world-empty">찾는 작품이 없습니다. 다른 낱말로 검색해 보세요.</p>`;
             return;
         }
-
-        gridEl.innerHTML = items.map(project => `
-            <div class="project-card" data-id="${project.id}">
-                <div class="card-thumbnail-wrap ${project.thumbnailFit === 'contain' || !project.thumbnail ? 'logo-wrap' : ''} ${project.thumbnailBg === 'light' ? 'bg-light' : ''}">
+        gridEl.innerHTML = items.map(project => {
+            const t = splitTitle(project.title);
+            const color = project.color || worldColor(project.code);
+            return `
+            <article class="project-card world-row" data-id="${project.id}" tabindex="0" role="button"
+                     aria-label="${esc(t.ko)} 자세히 보기" style="${color ? `--world: ${esc(color)}` : ''}">
+                <div class="world-mark ${project.thumbnailBg === 'light' ? 'bg-light' : ''}">
                     ${project.thumbnail
-                        ? `<img src="${project.thumbnail}" alt="${project.title}" class="card-thumbnail ${project.thumbnailFit === 'contain' ? 'is-logo' : ''}" onerror="this.onerror=null; this.src='https://placehold.co/600x350?text=No+Image'">`
-                        : `<span class="link-code">${project.code || 'NEW'}</span>`}
+                        ? `<img src="${esc(project.thumbnail)}" alt="" loading="lazy" onerror="this.remove()">`
+                        : `<span class="world-code">${esc(project.code || '')}</span>`}
                 </div>
-                <div class="card-body">
-                    <div class="card-meta-row">
-                        <span class="card-category">${project.category}</span>
-                        <span class="card-date">${project.date || ''}</span>
-                    </div>
-                    <h3 class="card-title">${project.title}</h3>
-                    <p class="card-desc">${project.summary}</p>
-                    <div class="card-tags">
-                        ${(project.tags || []).map(tag => `<span class="tag-badge">#${tag}</span>`).join('')}
-                    </div>
+                <div class="world-main">
+                    <h3 class="world-title">${esc(t.ko)}${t.en ? ` <span class="world-en">${esc(t.en)}</span>` : ''}</h3>
+                    <p class="world-summary">${esc(project.summary)}</p>
+                    ${(project.tags || []).length ? `<p class="world-tags">${project.tags.map(esc).join(', ')}</p>` : ''}
                 </div>
-            </div>
-        `).join('');
+                <p class="world-side"><span>${esc(project.category)}</span>${project.date ? `<span>${esc(project.date)}</span>` : ''}</p>
+            </article>`;
+        }).join('');
     }
 
     // 검색 및 필터 이벤트
@@ -538,9 +557,18 @@ document.addEventListener('DOMContentLoaded', () => {
     gridEl.addEventListener('click', (e) => {
         const card = e.target.closest('.project-card');
         if (!card) return;
-
         const project = projectsData.find(p => p.id === Number(card.getAttribute('data-id')));
-        if (!project) return;
+        if (project) openProject(project);
+    });
+    gridEl.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const card = e.target.closest('.project-card');
+        if (!card) return;
+        e.preventDefault();
+        card.click();
+    });
+
+    function openProject(project) {
 
         // 1. 유튜브 임베드 HTML 생성
         const videoHTML = project.youtubeId ? `
@@ -580,20 +608,23 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
         ` : '';
 
+        const t = splitTitle(project.title);
+        const color = project.color || worldColor(project.code);
+        const link = linksData.find(l => l.code === project.code);
+        modalBody.style.setProperty('--world', color || 'currentColor');
         modalBody.innerHTML = `
-            <span class="modal-meta">${project.category}${project.date ? ` &bull; ${project.date}` : ''}</span>
-            <h2>${project.title}</h2>
-            <p><strong>개요:</strong> ${project.summary}</p>
+            <p class="modal-meta"><span>${esc(project.category)}</span>${project.date ? `<span>${esc(project.date)}</span>` : ''}</p>
+            <h2 class="modal-title">${esc(t.ko)}</h2>
+            ${t.en ? `<p class="modal-en">${esc(t.en)}</p>` : ''}
+            <p class="modal-lead">${esc(project.summary)}</p>
             ${mediaSectionHTML}
-            <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 1.5rem 0;">
-            <p>${project.description.replace(/\n/g, '<br>')}</p>
-            <div class="card-tags" style="margin-top: 1.5rem;">
-                ${(project.tags || []).map(tag => `<span class="tag-badge">#${tag}</span>`).join('')}
-            </div>
+            <div class="modal-text">${esc(project.description).split('\n').map(p => `<p>${p}</p>`).join('')}</div>
+            ${(project.tags || []).length ? `<p class="world-tags">${project.tags.map(esc).join(', ')}</p>` : ''}
+            ${link ? `<a class="modal-play" href="${esc(link.url)}" target="_blank" rel="noopener noreferrer">플레이 페이지 열기</a>` : ''}
         `;
-
         modalBackdrop.classList.add('active');
-    });
+        modalClose.focus();
+    }
 
     // 모달 내 갤러리 썸네일 클릭 이벤트 위임
     modalBody.addEventListener('click', (e) => {
@@ -625,7 +656,41 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.key === 'Escape') closeModal();
     });
 
+    // =========================================================
+    // 숨김 섹션 : 버추얼 Live2D · 에셋 판매 (data/extras.json)
+    // - "enabled": true 인 섹션만 방문자에게 보임
+    // - 관리자 모드(라이브러리 로그인)에서는 꺼진 섹션도 '비공개' 표시와 함께 미리 보임
+    // =========================================================
+    async function loadExtras() {
+        let extras = {};
+        try {
+            const res = await fetch('data/extras.json?v=1.13', { cache: 'no-cache' });
+            if (res.ok) extras = await res.json();
+        } catch { /* 파일이 없으면 모두 숨김 */ }
+
+        document.querySelectorAll('.private-section').forEach(sec => {
+            const key = sec.dataset.extra;
+            const conf = extras[key] || {};
+            const on = conf.enabled === true;
+            sec.classList.toggle('is-on', on);
+            document.querySelectorAll(`.private-link[data-extra="${key}"]`).forEach(a => a.classList.toggle('is-on', on));
+            if (conf.title) sec.querySelector('.section-title').textContent = conf.title;
+            sec.querySelector('[data-extra-desc]').textContent = conf.desc || '';
+            const items = Array.isArray(conf.items) ? conf.items : [];
+            sec.querySelector('[data-extra-list]').innerHTML = items.length ? items.map(it => `
+                <article class="extra-item">
+                    ${it.image ? `<div class="extra-thumb"><img src="${esc(it.image)}" alt="" loading="lazy"></div>` : ''}
+                    <h3 class="extra-name">${esc(it.name || '')}</h3>
+                    ${it.price ? `<p class="extra-price">${esc(it.price)}</p>` : ''}
+                    ${it.desc ? `<p class="extra-desc">${esc(it.desc)}</p>` : ''}
+                    ${it.link ? `<a class="extra-link" href="${esc(it.link)}" target="_blank" rel="noopener noreferrer">${esc(it.linkLabel || (key === 'shop' ? '판매 페이지 열기' : '자세히 보기'))}</a>` : ''}
+                </article>`).join('')
+                : `<p class="extra-empty">아직 등록된 항목이 없습니다. data/extras.json의 items에 추가하세요.</p>`;
+        });
+    }
+
     initTheme();
+    loadExtras();
     fetchProjects();
     // 바로가기 → 업데이트 로그 순서로 불러온 뒤 아이콘에 업데이트 표시
     fetchLinks()

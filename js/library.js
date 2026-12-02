@@ -1,4 +1,5 @@
-/* Portfolio library.js v1.12 (2026-12-02) : 사용 프로그램(tools) 선택·표시, 확장자로 자동 체크
+/* Portfolio library.js v1.13 (2026-12-02) : 갤러리형 카드(미리보기 중심), 영상은 마우스를 올리면 재생, 방문자에게는 파일 정보 숨김
+   v1.12 (2026-12-02) : 사용 프로그램(tools) 선택·표시, 확장자로 자동 체크
    v1.11.1 (2026-12-01) : 업로드 실패 원인을 실제 오류로 표시, 같은 이유로 연속 실패하면 중단
    v1.11 (2026-12-01) : 여러 파일 한 번에 올리기 (일괄 업로드)
    v1.10.1 (2026-12-01) : 연결 실패 원인을 구체적으로 표시
@@ -96,6 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let items = [];
     let filter = 'all';
     let projectNames = {};
+    const projectColors = {};   // 코드명 → 작품 고유 색
 
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, ch => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -159,7 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             : '';
         if (setupProblem) {
             console.warn('[라이브러리]', setupProblem);
-            listEl.innerHTML = `<p class="library-empty">라이브러리를 준비하고 있어요.</p>`;
+            listEl.innerHTML = `<p class="library-empty">공개된 작업이 아직 없습니다.</p>`;
             return;
         }
 
@@ -172,7 +174,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function loadProjectNames() {
         try {
-            const res = await fetch('data/links.json?v=1.12');
+            const res = await fetch('data/links.json?v=1.13');
             const links = await res.json();
             const seen = new Set();
             const options = '<option value="">프로젝트 없음</option>' + links
@@ -180,6 +182,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 .map(l => {
                     const name = l.title.replace(/[《》『』]/g, '');
                     projectNames[l.code] = name;
+                    if (l.color) projectColors[l.code] = l.color;
                     return `<option value="${esc(l.code)}">${esc(l.code)} · ${esc(name)}</option>`;
                 }).join('');
             projectSelect.innerHTML = options;
@@ -195,6 +198,7 @@ document.addEventListener('DOMContentLoaded', () => {
         session = s;
         const isAdmin = !!session;
         section.classList.toggle('is-admin', isAdmin);
+        document.body.classList.toggle('is-admin', isAdmin);   // 숨김 섹션 미리 보기
         adminBar.hidden = !isAdmin;
         uploadForm.hidden = !isAdmin;
         if (adminEmailEl) adminEmailEl.textContent = '';
@@ -271,7 +275,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (error) {
             console.error(error);
             setStatus('');
-            listEl.innerHTML = `<p class="library-empty">라이브러리를 불러오지 못했어요.</p>`;
+            listEl.innerHTML = `<p class="library-empty">라이브러리를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.</p>`;
             return;
         }
         items = data || [];
@@ -300,7 +304,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         const url = client.storage.from(cfg.PREVIEW_BUCKET).getPublicUrl(item.preview_path).data.publicUrl;
         if (item.preview_type === 'video') {
-            return `<div class="library-thumb"><video src="${esc(url)}" muted loop playsinline preload="metadata" controls></video></div>`;
+            // 마우스를 올리거나 눌렀을 때만 재생
+            return `<div class="library-thumb is-video"><video src="${esc(url)}#t=0.1" muted loop playsinline preload="metadata" aria-label="${esc(item.title)} 미리보기 영상"></video></div>`;
         }
         return `<div class="library-thumb"><img src="${esc(url)}" alt="${esc(item.title)} 미리보기" loading="lazy"></div>`;
     }
@@ -308,40 +313,59 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderItems() {
         if (!client) return;
         const list = items.filter(i => filter === 'all' || i.category === filter);
+        const isAdmin = !!session;
         if (!list.length) {
-            listEl.innerHTML = `<p class="library-empty">${items.length ? '이 분류에는 아직 파일이 없어요.' : '아직 올린 파일이 없어요.'}</p>`;
+            listEl.innerHTML = `<p class="library-empty">${items.length ? '이 분류에 해당하는 작업이 없습니다.'
+                : isAdmin ? '위의 파일 올리기에서 첫 작업을 올려 보세요.' : '공개된 작업이 아직 없습니다.'}</p>`;
             return;
         }
-        const isAdmin = !!session;
-        listEl.innerHTML = list.map(item => `
-            <article class="library-card" data-id="${esc(item.id)}">
+        listEl.innerHTML = list.map(item => {
+            const color = projectColors[item.project];
+            const tools = Array.isArray(item.tools) ? item.tools : [];
+            return `
+            <article class="library-card" data-id="${esc(item.id)}" style="${color ? `--world: ${esc(color)}` : ''}">
                 ${previewHTML(item)}
                 <div class="library-info">
-                    <div class="library-meta">
-                        <span class="library-cat cat-${esc(item.category)}">${esc(CATEGORIES[item.category] || '기타')}</span>
-                        ${item.project ? `<span class="link-badge" title="${esc(projectNames[item.project] || '')}">${esc(item.project)}</span>` : ''}
-                        <span class="library-date">${formatDate(item.created_at)}</span>
-                    </div>
                     <h3 class="library-title">${esc(item.title)}</h3>
+                    <p class="library-meta">
+                        <span>${esc(CATEGORIES[item.category] || '기타')}</span>
+                        ${item.project ? `<span class="library-project">${esc(projectNames[item.project] || item.project)}</span>` : ''}
+                        <span class="library-date">${formatDate(item.created_at)}</span>
+                    </p>
+                    ${tools.length ? `<p class="library-tools">${tools.map(esc).join(', ')}</p>` : ''}
                     ${item.description ? `<p class="library-desc">${esc(item.description)}</p>` : ''}
-                    ${Array.isArray(item.tools) && item.tools.length ? `
-                    <div class="library-tools" aria-label="사용 프로그램">
-                        ${item.tools.map(t => `<span class="tool-badge">${esc(t)}</span>`).join('')}
-                    </div>` : ''}
-                    <div class="library-file">
+                    ${isAdmin ? `
+                    <p class="library-file">
                         <span class="library-filename" title="${esc(item.file_name)}">${esc(item.file_name)}</span>
                         <span class="library-size">${formatSize(item.file_size)}</span>
-                    </div>
-                    ${isAdmin ? `
+                    </p>
                     <div class="library-actions">
                         <button type="button" class="library-btn primary" data-action="download">다운로드</button>
                         <button type="button" class="library-btn" data-action="edit">수정</button>
                         <button type="button" class="library-btn danger" data-action="delete">삭제</button>
-                    </div>` : `<p class="library-locked">원본 다운로드는 관리자 전용이에요</p>`}
+                    </div>` : ''}
                 </div>
-            </article>
-        `).join('');
+            </article>`;
+        }).join('');
     }
+
+    // 미리보기 영상 : 마우스를 올리면 재생, 떼면 정지 / 터치는 눌러서 재생·정지
+    const playVideo = (v) => { const p = v.play(); if (p) p.catch(() => {}); };
+    listEl.addEventListener('pointerover', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const v = e.target.closest('.library-thumb.is-video')?.querySelector('video');
+        if (v) playVideo(v);
+    });
+    listEl.addEventListener('pointerout', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const thumb = e.target.closest('.library-thumb.is-video');
+        if (thumb && !thumb.contains(e.relatedTarget)) thumb.querySelector('video')?.pause();
+    });
+    listEl.addEventListener('click', (e) => {
+        const v = e.target.closest('.library-thumb.is-video')?.querySelector('video');
+        if (!v) return;
+        if (v.paused) playVideo(v); else v.pause();
+    });
 
     // ---------------------------------------------------------
     // 다운로드 / 삭제 (관리자)

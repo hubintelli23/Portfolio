@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- Portfolio index.html v1.12 (2026-12-02) : 레이아웃 정리 — 라이브러리 → 게임 플레이 → 게임 세계관 정리 → 업데이트 로그 순서, 상단 섹션 메뉴, 라이브러리 사용 프로그램 표시
+<!-- Portfolio index.html v1.13 (2026-12-02) : 디자인 개편 — 첫 화면 세계관 제목, 작품별 고유 색, 카드·장식 문구 정리, 소개·연락처 추가
+     v1.12 (2026-12-02) : 레이아웃 정리 — 라이브러리 → 게임 플레이 → 게임 세계관 정리 → 업데이트 로그 순서, 상단 섹션 메뉴, 라이브러리 사용 프로그램 표시
      v1.11.1 (2026-12-01) : 업로드 실패 원인 표시 (library.js 새로 불러오기)
      v1.11 (2026-12-01) : 라이브러리 여러 파일 한 번에 올리기
      v1.10.1 (2026-12-01) : 라이브러리 파일 새로 불러오기(캐시 갱신)
@@ -18,39 +19,60 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portfolio - Creative Showcase</title>
-    <link rel="stylesheet" href="data/style.css?v=1.12">
+    <title>서월빛 | 게임 기획, 시나리오, VFX 포트폴리오</title>
+    <meta name="description" content="직접 설계한 게임 세계관과 Blender로 만든 이펙트·모델링 작업을 모은 포트폴리오">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;600;800&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="data/style.css?v=1.13">
 </head>
 <body>
     <div id="app">
-        <!-- 상단 헤더 -->
+        <!-- 상단 : 이름 + 섹션 메뉴 -->
         <header class="app-header">
-            <div class="header-top">
-                <div class="brand-box">
-                    <h1>WORKS & PORTFOLIO</h1>
-                    <p class="subtitle">Game Design, Scenario, VFX & Interactive Art</p>
-                </div>
-                <button id="theme-toggle" class="theme-toggle" aria-label="테마 전환">☀️ 테마 변경</button>
-            </div>
+            <a class="brand" href="#top">서월빛</a>
+            <nav class="section-nav" aria-label="섹션 이동">
+                <a href="#library-section">라이브러리</a>
+                <a href="#play-section">게임 플레이</a>
+                <a href="#worlds-section">세계관</a>
+                <a href="#live2d-section" class="private-link" data-extra="live2d">Live2D</a>
+                <a href="#shop-section" class="private-link" data-extra="shop">에셋 판매</a>
+                <a href="#update-section">업데이트</a>
+                <a href="#about">소개</a>
+            </nav>
+            <button id="theme-toggle" class="theme-toggle" type="button">밝게 보기</button>
         </header>
 
-        <!-- 섹션 바로가기 메뉴 -->
-        <nav class="section-nav" aria-label="섹션 이동">
-            <a href="#library-section">라이브러리</a>
-            <a href="#play-section">게임 플레이</a>
-            <a href="#worlds-section">게임 세계관 정리</a>
-            <a href="#update-section">업데이트 로그</a>
-        </nav>
+        <!-- 제목 화면 : 이름, 한마디, 작업 방식, 연락처, 세계관 목록 (글은 자유롭게 고치세요) -->
+        <section class="hero" id="top" aria-labelledby="hero-statement">
+            <p class="hero-name">서월빛 <span>게임 기획, 시나리오, VFX</span></p>
+            <h1 class="hero-statement" id="hero-statement">설정집에서 멈추지 않고,<br>직접 플레이할 수 있을 때까지 만듭니다.</h1>
+            <p class="hero-method">
+                세계관과 규칙은 기획서와 시나리오로 먼저 세우고, 브라우저에서 바로 돌아가는 체험판으로
+                손에 잡히는지 확인합니다. 이펙트와 모델링은 Blender로 직접 만들고, 작은 수정에도 버전을 붙여 기록을 남깁니다.
+            </p>
+            <ul class="hero-contact" aria-label="연락처">
+                <li><a href="mailto:kay20041@naver.com">kay20041@naver.com</a></li>
+                <li><a href="https://x.com/moonlight_0f" target="_blank" rel="noopener noreferrer">X @moonlight_0f</a></li>
+                <li><a href="https://blog.naver.com/kay20041" target="_blank" rel="noopener noreferrer">블로그 (나의 작업 공간)</a></li>
+                <li><a href="https://github.com/hubintelli23" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+            </ul>
+            <div class="hero-index">
+                <p class="hero-index-label" id="hero-worlds-label">지금까지 설계한 세계</p>
+                <ul class="hero-worlds" id="hero-worlds" aria-labelledby="hero-worlds-label"></ul>
+            </div>
+        </section>
 
         <main class="app-main">
             <!-- 1. 라이브러리 : 모델링·이펙트 영상·블렌더 파일 (library.js) -->
             <section class="library-section page-section" id="library-section" aria-labelledby="library-section-title">
                 <div class="library-head">
-                    <h2 class="section-title" id="library-section-title">라이브러리 <span>LIBRARY · 모델링 · 이펙트 · 블렌더 파일</span></h2>
+                    <h2 class="section-title" id="library-section-title">라이브러리</h2>
+                    <p class="section-desc">Blender로 만든 이펙트 영상과 모델링 작업.</p>
                 </div>
 
                 <div class="library-admin-bar" id="library-admin-bar" hidden>
-                    <span><strong>관리자 모드</strong> · 로그아웃할 때까지 유지돼요 (` 또는 F2로도 나갈 수 있어요)</span>
+                    <span><strong>관리자 모드</strong> — 나가려면 로그아웃하거나 ` 또는 F2를 누르세요.</span>
                     <button type="button" class="library-btn" id="library-logout-btn">로그아웃</button>
                 </div>
 
@@ -110,7 +132,8 @@
 
             <!-- 2. 게임 플레이 : 아이콘을 누르면 각 게임 페이지로 이동 (data/links.json) -->
             <section class="link-section page-section" id="play-section" aria-labelledby="link-section-title">
-                <h2 class="section-title" id="link-section-title">게임 플레이 <span>PLAY · 아이콘을 누르면 게임 페이지로 이동</span></h2>
+                <h2 class="section-title" id="link-section-title">게임 플레이</h2>
+                <p class="section-desc">브라우저에서 바로 실행되는 체험판과 프로토타입.</p>
                 <div class="link-grid" id="link-grid">
                     <!-- 동적 렌더링 -->
                 </div>
@@ -118,7 +141,7 @@
 
             <!-- 3. 게임 세계관 정리 : 프로젝트별 개요 (data/projects.json) -->
             <section class="works-section page-section" id="worlds-section" aria-labelledby="worlds-section-title">
-                <h2 class="section-title" id="worlds-section-title">게임 세계관 정리 <span>WORLDS · 프로젝트별 개요</span></h2>
+                <h2 class="section-title" id="worlds-section-title">게임 세계관 정리</h2>
                 <div class="works-controls">
                     <div class="controls-bar">
                         <div class="search-container">
@@ -139,9 +162,24 @@
                 </div>
             </section>
 
+            <!-- 숨김 섹션 : data/extras.json에서 "enabled": true로 바꿔야 방문자에게 보임 (관리자 모드에서는 미리 보기) -->
+            <section class="page-section private-section" id="live2d-section" data-extra="live2d" aria-labelledby="live2d-title">
+                <p class="private-badge">비공개 · 관리자에게만 보임</p>
+                <h2 class="section-title" id="live2d-title">버추얼 Live2D</h2>
+                <p class="section-desc" data-extra-desc></p>
+                <div class="extra-list" data-extra-list></div>
+            </section>
+
+            <section class="page-section private-section" id="shop-section" data-extra="shop" aria-labelledby="shop-title">
+                <p class="private-badge">비공개 · 관리자에게만 보임</p>
+                <h2 class="section-title" id="shop-title">에셋 판매</h2>
+                <p class="section-desc" data-extra-desc></p>
+                <div class="extra-list" data-extra-list></div>
+            </section>
+
             <!-- 4. 업데이트 로그 (data/updates.json + 각 프로젝트 기록) -->
             <section class="update-section page-section" id="update-section" aria-labelledby="update-section-title">
-                <h2 class="section-title" id="update-section-title">업데이트 로그 <span>UPDATES</span></h2>
+                <h2 class="section-title" id="update-section-title">업데이트 로그</h2>
                 <nav class="filter-nav update-filter" id="update-filter" aria-label="프로젝트별 업데이트 필터"></nav>
                 <ol class="update-list" id="update-list">
                     <!-- 동적 렌더링 -->
@@ -150,6 +188,30 @@
                 <p class="update-status" id="update-status" aria-live="polite"></p>
             </section>
         </main>
+
+        <!-- 소개 · 연락처 (글은 자유롭게 고치세요) -->
+        <footer class="about" id="about" aria-labelledby="about-title">
+            <h2 class="section-title" id="about-title">소개</h2>
+            <div class="about-grid">
+                <p class="about-text">
+                    여러 개의 게임 세계관을 직접 설계하고, 기획서와 시나리오를 쓰고,
+                    그 세계를 브라우저에서 돌아가는 전투 체험판으로 만들고 있습니다.
+                    이펙트와 모델링은 Blender로 작업합니다.
+                </p>
+                <dl class="about-list">
+                    <dt>사용 프로그램</dt>
+                    <dd>Blender, Unity, HTML, CSS, JavaScript</dd>
+                    <dt>작업 공간</dt>
+                    <dd><a href="https://blog.naver.com/kay20041" target="_blank" rel="noopener noreferrer">나의 작업 공간 (네이버 블로그)</a></dd>
+                    <dt>코드</dt>
+                    <dd><a href="https://github.com/hubintelli23" target="_blank" rel="noopener noreferrer">GitHub</a></dd>
+                    <dt>X</dt>
+                    <dd><a href="https://x.com/moonlight_0f" target="_blank" rel="noopener noreferrer">@moonlight_0f</a></dd>
+                    <dt>이메일</dt>
+                    <dd><a href="mailto:kay20041@naver.com">kay20041@naver.com</a></dd>
+                </dl>
+            </div>
+        </footer>
     </div>
 
     <!-- 관리자 로그인 -->
@@ -215,10 +277,10 @@
         </div>
     </div>
 
-    <script src="js/app.js?v=1.12"></script>
+    <script src="js/app.js?v=1.13"></script>
     <!-- 라이브러리 : Supabase 라이브러리 → 설정 → 라이브러리 코드 순서 -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-    <script src="js/library-config.js?v=1.12"></script>
-    <script src="js/library.js?v=1.12"></script>
+    <script src="js/library-config.js?v=1.13"></script>
+    <script src="js/library.js?v=1.13"></script>
 </body>
 </html>

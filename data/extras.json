@@ -1,0 +1,14 @@
+{
+  "live2d": {
+    "enabled": false,
+    "title": "버추얼 Live2D",
+    "desc": "직접 만든 Live2D 버추얼 모델과 작업 과정.",
+    "items": []
+  },
+  "shop": {
+    "enabled": false,
+    "title": "에셋 판매",
+    "desc": "게임과 방송에 쓸 수 있는 이펙트, 모델, Live2D 에셋.",
+    "items": []
+  }
+}

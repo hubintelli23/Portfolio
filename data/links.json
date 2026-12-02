@@ -7,7 +7,8 @@
     "subtitleEn": "Season 1 - The Age of Zero",
     "url": "https://hubintelli23.github.io/project-ATS-0/",
     "logo": "images/logos/ats-s1.png",
-    "logoBg": "dark"
+    "logoBg": "dark",
+    "color": "#9C8CFF"
   },
   {
     "id": "ATS-2",
@@ -17,7 +18,8 @@
     "subtitleEn": "Season 2 - The End of the Gods",
     "url": "https://hubintelli23.github.io/project-ATS-2/",
     "logo": "images/logos/ats-s2.png",
-    "logoBg": "dark"
+    "logoBg": "dark",
+    "color": "#C9A45C"
   },
   {
     "id": "Y",
@@ -27,7 +29,8 @@
     "subtitleEn": "Our Time",
     "url": "https://hubintelli23.github.io/project_Y_Test/",
     "logo": "images/logos/y.png",
-    "logoBg": "dark"
+    "logoBg": "dark",
+    "color": "#F4A988"
   },
   {
     "id": "FD",
@@ -37,7 +40,8 @@
     "subtitleEn": "",
     "url": "https://hubintelli23.github.io/Fade-Days/",
     "logo": "images/logos/fd.png",
-    "logoBg": "light"
+    "logoBg": "light",
+    "color": "#D9A5A0"
   },
   {
     "id": "OO",
@@ -47,7 +51,8 @@
     "subtitleEn": "Overlap Force Wave",
     "url": "https://hubintelli23.github.io/project-OO/",
     "logo": "images/logos/oo.png",
-    "logoBg": "dark"
+    "logoBg": "dark",
+    "color": "#22D3EE"
   },
   {
     "id": "KL",
@@ -57,7 +62,8 @@
     "subtitleEn": "Season 1 Combat Prototype",
     "url": "https://hubintelli23.github.io/Project-KL/",
     "logo": "",
-    "logoBg": ""
+    "logoBg": "",
+    "color": "#B9A6FF"
   },
   {
     "id": "KC",
@@ -67,7 +73,8 @@
     "subtitleEn": "Korea Culture",
     "url": "https://hubintelli23.github.io/Project-KC/",
     "logo": "",
-    "logoBg": ""
+    "logoBg": "",
+    "color": "#D9583B"
   },
   {
     "id": "GL",
@@ -77,7 +84,8 @@
     "subtitleEn": "Eclipse Seven",
     "url": "https://hubintelli23.github.io/project-GL/",
     "logo": "images/logos/gl.png",
-    "logoBg": "dark"
+    "logoBg": "dark",
+    "color": "#F2C14E"
   },
   {
     "id": "XF",
@@ -87,7 +95,8 @@
     "subtitleEn": "Synesthesia",
     "url": "https://hubintelli23.github.io/project-XF/",
     "logo": "images/logos/xf.png",
-    "logoBg": "dark"
+    "logoBg": "dark",
+    "color": "#5EF2C1"
   },
   {
     "id": "MFT",
@@ -97,7 +106,8 @@
     "subtitleEn": "Blue Ink: A Thousand-Year Ink",
     "url": "https://hubintelli23.github.io/project-MFT/",
     "logo": "images/logos/mft.png",
-    "logoBg": "light"
+    "logoBg": "light",
+    "color": "#8EC1E0"
   },
   {
     "id": "AOM",
@@ -107,6 +117,7 @@
     "subtitleEn": "Core Seed: Terra Humana",
     "url": "https://hubintelli23.github.io/project-AOM/",
     "logo": "",
-    "logoBg": ""
+    "logoBg": "",
+    "color": "#7FB38F"
   }
 ]
