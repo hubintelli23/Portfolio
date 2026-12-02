@@ -1,5 +1,17 @@
 [
   {
+    "id": "Y",
+    "code": "Y",
+    "title": "『우리들의 시간』",
+    "subtitle": "",
+    "subtitleEn": "Our Time",
+    "url": "https://hubintelli23.github.io/project_Y_Test/",
+    "logo": "images/logos/y.png",
+    "logoBg": "dark",
+    "color": "#F4A988",
+    "featured": true
+  },
+  {
     "id": "ATS-0",
     "code": "ATS",
     "title": "《액팅소울》",
@@ -8,7 +20,8 @@
     "url": "https://hubintelli23.github.io/project-ATS-0/",
     "logo": "images/logos/ats-s1.png",
     "logoBg": "dark",
-    "color": "#9C8CFF"
+    "color": "#9C8CFF",
+    "featured": true
   },
   {
     "id": "ATS-2",
@@ -19,29 +32,20 @@
     "url": "https://hubintelli23.github.io/project-ATS-2/",
     "logo": "images/logos/ats-s2.png",
     "logoBg": "dark",
-    "color": "#C9A45C"
+    "color": "#C9A45C",
+    "featured": true
   },
   {
-    "id": "Y",
-    "code": "Y",
-    "title": "『우리들의 시간』",
+    "id": "XF",
+    "code": "XF",
+    "title": "『신스에테르』",
     "subtitle": "",
-    "subtitleEn": "Our Time",
-    "url": "https://hubintelli23.github.io/project_Y_Test/",
-    "logo": "images/logos/y.png",
+    "subtitleEn": "Synesthesia",
+    "url": "https://hubintelli23.github.io/project-XF/",
+    "logo": "images/logos/xf.png",
     "logoBg": "dark",
-    "color": "#F4A988"
-  },
-  {
-    "id": "FD",
-    "code": "FD",
-    "title": "Fade – Days",
-    "subtitle": "",
-    "subtitleEn": "",
-    "url": "https://hubintelli23.github.io/Fade-Days/",
-    "logo": "images/logos/fd.png",
-    "logoBg": "light",
-    "color": "#D9A5A0"
+    "color": "#5EF2C1",
+    "featured": true
   },
   {
     "id": "OO",
@@ -66,17 +70,6 @@
     "color": "#B9A6FF"
   },
   {
-    "id": "KC",
-    "code": "KC",
-    "title": "Project KC",
-    "subtitle": "",
-    "subtitleEn": "Korea Culture",
-    "url": "https://hubintelli23.github.io/Project-KC/",
-    "logo": "",
-    "logoBg": "",
-    "color": "#D9583B"
-  },
-  {
     "id": "GL",
     "code": "GL",
     "title": "『이클립스 세븐』",
@@ -86,17 +79,6 @@
     "logo": "images/logos/gl.png",
     "logoBg": "dark",
     "color": "#F2C14E"
-  },
-  {
-    "id": "XF",
-    "code": "XF",
-    "title": "『신스에테르』",
-    "subtitle": "",
-    "subtitleEn": "Synesthesia",
-    "url": "https://hubintelli23.github.io/project-XF/",
-    "logo": "images/logos/xf.png",
-    "logoBg": "dark",
-    "color": "#5EF2C1"
   },
   {
     "id": "MFT",
@@ -110,6 +92,17 @@
     "color": "#8EC1E0"
   },
   {
+    "id": "KC",
+    "code": "KC",
+    "title": "Project KC",
+    "subtitle": "",
+    "subtitleEn": "Korea Culture",
+    "url": "https://hubintelli23.github.io/Project-KC/",
+    "logo": "",
+    "logoBg": "",
+    "color": "#D9583B"
+  },
+  {
     "id": "AOM",
     "code": "AOM",
     "title": "『코어 시드 : 테라 휴마나』",
@@ -119,5 +112,16 @@
     "logo": "",
     "logoBg": "",
     "color": "#7FB38F"
+  },
+  {
+    "id": "FD",
+    "code": "FD",
+    "title": "Fade – Days",
+    "subtitle": "",
+    "subtitleEn": "",
+    "url": "https://hubintelli23.github.io/Fade-Days/",
+    "logo": "images/logos/fd.png",
+    "logoBg": "light",
+    "color": "#D9A5A0"
   }
 ]

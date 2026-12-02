@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- Portfolio index.html v1.13 (2026-12-02) : 디자인 개편 — 첫 화면 세계관 제목, 작품별 고유 색, 카드·장식 문구 정리, 소개·연락처 추가
+<!-- Portfolio index.html v1.14 (2026-12-02) : VFX 아티스트 중심 제목 화면(대표 이펙트 영상 자리), 세계관 목록 제거, 대표작 강조, 가독성 개선
+     v1.13 (2026-12-02) : 디자인 개편 — 첫 화면 세계관 제목, 작품별 고유 색, 카드·장식 문구 정리, 소개·연락처 추가
      v1.12 (2026-12-02) : 레이아웃 정리 — 라이브러리 → 게임 플레이 → 게임 세계관 정리 → 업데이트 로그 순서, 상단 섹션 메뉴, 라이브러리 사용 프로그램 표시
      v1.11.1 (2026-12-01) : 업로드 실패 원인 표시 (library.js 새로 불러오기)
      v1.11 (2026-12-01) : 라이브러리 여러 파일 한 번에 올리기
@@ -19,12 +20,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>서월빛 | 게임 기획, 시나리오, VFX 포트폴리오</title>
-    <meta name="description" content="직접 설계한 게임 세계관과 Blender로 만든 이펙트·모델링 작업을 모은 포트폴리오">
+    <title>서월빛 | VFX 아티스트 포트폴리오</title>
+    <meta name="description" content="Blender로 게임 이펙트를 만드는 VFX 아티스트 서월빛의 포트폴리오">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;600;800&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="data/style.css?v=1.13">
+    <link rel="stylesheet" href="data/style.css?v=1.14">
 </head>
 <body>
     <div id="app">
@@ -43,24 +44,26 @@
             <button id="theme-toggle" class="theme-toggle" type="button">밝게 보기</button>
         </header>
 
-        <!-- 제목 화면 : 이름, 한마디, 작업 방식, 연락처, 세계관 목록 (글은 자유롭게 고치세요) -->
+        <!-- 제목 화면 : 이름, 한마디, 작업 방식, 연락처 + 대표 이펙트 영상 (글은 자유롭게 고치세요) -->
         <section class="hero" id="top" aria-labelledby="hero-statement">
-            <p class="hero-name">서월빛 <span>게임 기획, 시나리오, VFX</span></p>
-            <h1 class="hero-statement" id="hero-statement">설정집에서 멈추지 않고,<br>직접 플레이할 수 있을 때까지 만듭니다.</h1>
-            <p class="hero-method">
-                세계관과 규칙은 기획서와 시나리오로 먼저 세우고, 브라우저에서 바로 돌아가는 체험판으로
-                손에 잡히는지 확인합니다. 이펙트와 모델링은 Blender로 직접 만들고, 작은 수정에도 버전을 붙여 기록을 남깁니다.
-            </p>
-            <ul class="hero-contact" aria-label="연락처">
-                <li><a href="mailto:kay20041@naver.com">kay20041@naver.com</a></li>
-                <li><a href="https://x.com/moonlight_0f" target="_blank" rel="noopener noreferrer">X @moonlight_0f</a></li>
-                <li><a href="https://blog.naver.com/kay20041" target="_blank" rel="noopener noreferrer">블로그 (나의 작업 공간)</a></li>
-                <li><a href="https://github.com/hubintelli23" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-            </ul>
-            <div class="hero-index">
-                <p class="hero-index-label" id="hero-worlds-label">지금까지 설계한 세계</p>
-                <ul class="hero-worlds" id="hero-worlds" aria-labelledby="hero-worlds-label"></ul>
+            <div class="hero-text">
+                <p class="hero-name">서월빛 <span>VFX 아티스트</span></p>
+                <h1 class="hero-statement" id="hero-statement">그 세계의 규칙을 아는 이펙트를 만듭니다.</h1>
+                <p class="hero-method">
+                    직접 설계한 세계관의 설정에서 출발해 Blender로 이펙트를 만들고,
+                    브라우저에서 돌아가는 게임 체험판에 넣어 타격감과 연출을 확인합니다.
+                    작은 수정에도 버전을 붙여 기록을 남깁니다.
+                </p>
+                <ul class="hero-contact" aria-label="연락처">
+                    <li><a href="mailto:kay20041@naver.com">kay20041@naver.com</a></li>
+                    <li><a href="https://x.com/moonlight_0f" target="_blank" rel="noopener noreferrer">X @moonlight_0f</a></li>
+                    <li><a href="https://blog.naver.com/kay20041" target="_blank" rel="noopener noreferrer">블로그 (나의 작업 공간)</a></li>
+                    <li><a href="https://github.com/hubintelli23" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+                </ul>
+                <p class="hero-actions"><a class="hero-cta" href="#library-section">이펙트 작업 보기</a></p>
             </div>
+            <!-- 대표 이펙트 : 라이브러리에 미리보기 영상이 있으면 가장 최근 것이 여기에 자동으로 나와요 -->
+            <figure class="hero-reel" id="hero-reel" hidden></figure>
         </section>
 
         <main class="app-main">
@@ -68,7 +71,7 @@
             <section class="library-section page-section" id="library-section" aria-labelledby="library-section-title">
                 <div class="library-head">
                     <h2 class="section-title" id="library-section-title">라이브러리</h2>
-                    <p class="section-desc">Blender로 만든 이펙트 영상과 모델링 작업.</p>
+                    <p class="section-desc">Blender로 만든 이펙트와 모델링. 영상에 마우스를 올리면 재생됩니다.</p>
                 </div>
 
                 <div class="library-admin-bar" id="library-admin-bar" hidden>
@@ -133,7 +136,7 @@
             <!-- 2. 게임 플레이 : 아이콘을 누르면 각 게임 페이지로 이동 (data/links.json) -->
             <section class="link-section page-section" id="play-section" aria-labelledby="link-section-title">
                 <h2 class="section-title" id="link-section-title">게임 플레이</h2>
-                <p class="section-desc">브라우저에서 바로 실행되는 체험판과 프로토타입.</p>
+                <p class="section-desc">이펙트를 직접 넣어 확인한 게임 체험판. 브라우저에서 바로 실행됩니다.</p>
                 <div class="link-grid" id="link-grid">
                     <!-- 동적 렌더링 -->
                 </div>
@@ -142,6 +145,7 @@
             <!-- 3. 게임 세계관 정리 : 프로젝트별 개요 (data/projects.json) -->
             <section class="works-section page-section" id="worlds-section" aria-labelledby="worlds-section-title">
                 <h2 class="section-title" id="worlds-section-title">게임 세계관 정리</h2>
+                <p class="section-desc">이펙트가 쓰이는 세계와 그 설정. 대표작 넷을 먼저 보여드리고, 나머지는 아래에 접어 두었습니다.</p>
                 <div class="works-controls">
                     <div class="controls-bar">
                         <div class="search-container">
@@ -194,13 +198,13 @@
             <h2 class="section-title" id="about-title">소개</h2>
             <div class="about-grid">
                 <p class="about-text">
-                    여러 개의 게임 세계관을 직접 설계하고, 기획서와 시나리오를 쓰고,
-                    그 세계를 브라우저에서 돌아가는 전투 체험판으로 만들고 있습니다.
-                    이펙트와 모델링은 Blender로 작업합니다.
+                    Blender로 게임 이펙트를 만드는 VFX 아티스트입니다.
+                    세계관과 시나리오를 직접 쓰기 때문에, 이펙트의 색과 형태가 그 세계의 설정에서 나오도록 만듭니다.
+                    만든 이펙트는 직접 만든 웹 게임 체험판에 넣어 실제 플레이 속에서 확인합니다.
                 </p>
                 <dl class="about-list">
                     <dt>사용 프로그램</dt>
-                    <dd>Blender, Unity, HTML, CSS, JavaScript</dd>
+                    <dd>Blender (이펙트, 모델링)<br>Unity, HTML, CSS, JavaScript (게임 체험판)</dd>
                     <dt>작업 공간</dt>
                     <dd><a href="https://blog.naver.com/kay20041" target="_blank" rel="noopener noreferrer">나의 작업 공간 (네이버 블로그)</a></dd>
                     <dt>코드</dt>
@@ -277,10 +281,10 @@
         </div>
     </div>
 
-    <script src="js/app.js?v=1.13"></script>
+    <script src="js/app.js?v=1.14"></script>
     <!-- 라이브러리 : Supabase 라이브러리 → 설정 → 라이브러리 코드 순서 -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-    <script src="js/library-config.js?v=1.13"></script>
-    <script src="js/library.js?v=1.13"></script>
+    <script src="js/library-config.js?v=1.14"></script>
+    <script src="js/library.js?v=1.14"></script>
 </body>
 </html>

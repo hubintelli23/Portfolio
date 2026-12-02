@@ -1,4 +1,5 @@
-/* Portfolio library.js v1.13 (2026-12-02) : 갤러리형 카드(미리보기 중심), 영상은 마우스를 올리면 재생, 방문자에게는 파일 정보 숨김
+/* Portfolio library.js v1.14 (2026-12-02) : 첫 화면 대표 이펙트 영상(가장 최근 미리보기) 표시
+   v1.13 (2026-12-02) : 갤러리형 카드(미리보기 중심), 영상은 마우스를 올리면 재생, 방문자에게는 파일 정보 숨김
    v1.12 (2026-12-02) : 사용 프로그램(tools) 선택·표시, 확장자로 자동 체크
    v1.11.1 (2026-12-01) : 업로드 실패 원인을 실제 오류로 표시, 같은 이유로 연속 실패하면 중단
    v1.11 (2026-12-01) : 여러 파일 한 번에 올리기 (일괄 업로드)
@@ -174,7 +175,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function loadProjectNames() {
         try {
-            const res = await fetch('data/links.json?v=1.13');
+            const res = await fetch('data/links.json?v=1.14');
             const links = await res.json();
             const seen = new Set();
             const options = '<option value="">프로젝트 없음</option>' + links
@@ -310,8 +311,31 @@ document.addEventListener('DOMContentLoaded', () => {
         return `<div class="library-thumb"><img src="${esc(url)}" alt="${esc(item.title)} 미리보기" loading="lazy"></div>`;
     }
 
+    // 첫 화면 대표 이펙트 : 미리보기 영상 중 가장 최근 것 (없으면 이미지, 둘 다 없으면 숨김)
+    const heroReel = document.getElementById('hero-reel');
+    const heroSection = document.getElementById('top');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let heroReelKey = '';
+    function updateHeroReel() {
+        if (!heroReel || !client) return;
+        const pick = items.find(i => i.preview_path && i.preview_type === 'video')
+                  || items.find(i => i.preview_path && i.preview_type === 'image');
+        const key = pick ? pick.id + pick.preview_path : '';
+        if (key === heroReelKey) return;
+        heroReelKey = key;
+        if (!pick) { heroReel.hidden = true; heroReel.innerHTML = ''; heroSection?.classList.remove('has-reel'); return; }
+        const url = client.storage.from(cfg.PREVIEW_BUCKET).getPublicUrl(pick.preview_path).data.publicUrl;
+        heroReel.innerHTML = (pick.preview_type === 'video'
+            ? `<video src="${esc(url)}" muted loop playsinline ${reduceMotion ? 'controls preload="metadata"' : 'autoplay'} aria-label="${esc(pick.title)} 이펙트 영상"></video>`
+            : `<img src="${esc(url)}" alt="${esc(pick.title)} 이펙트">`)
+            + `<figcaption>${esc(pick.title)}${Array.isArray(pick.tools) && pick.tools.length ? `<span>${pick.tools.map(esc).join(', ')}</span>` : ''}</figcaption>`;
+        heroReel.hidden = false;
+        heroSection?.classList.add('has-reel');
+    }
+
     function renderItems() {
         if (!client) return;
+        updateHeroReel();
         const list = items.filter(i => filter === 'all' || i.category === filter);
         const isAdmin = !!session;
         if (!list.length) {

@@ -1,4 +1,5 @@
-/* Portfolio app.js v1.13 (2026-12-02) : 디자인 개편 — 첫 화면 세계관 제목 목록, 세계관 정리 목록형, 게임 플레이·업데이트 로그 간결화, 작품별 고유 색
+/* Portfolio app.js v1.14 (2026-12-02) : VFX 아티스트 중심 — 대표작(featured)만 크게, 나머지는 「다른 작업」으로 접기, 첫 화면 세계관 목록 제거
+   v1.13 (2026-12-02) : 디자인 개편 — 첫 화면 세계관 제목 목록, 세계관 정리 목록형, 게임 플레이·업데이트 로그 간결화, 작품별 고유 색
    v1.12 (2026-12-02) : 업데이트 로그 처음 표시 개수 5 → 3 (레이아웃 정리)
    v1.11 (2026-12-01) : 변경 없음 (버전 맞춤)
    v1.10 (2026-12-01) : 변경 없음 (버전 맞춤)
@@ -50,7 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 데이터 로딩
     async function fetchProjects() {
         try {
-            const response = await fetch('data/projects.json?v=1.13');
+            const response = await fetch('data/projects.json?v=1.14');
             if (!response.ok) throw new Error('데이터 로드 실패');
             projectsData = await response.json();
             renderHero(projectsData);
@@ -115,7 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function fetchLinks() {
         if (!linkGrid) return;
         try {
-            const response = await fetch('data/links.json?v=1.13');
+            const response = await fetch('data/links.json?v=1.14');
             if (!response.ok) throw new Error('링크 데이터 로드 실패');
             linksData = await response.json();
             renderLinks(linksData);
@@ -131,8 +132,8 @@ document.addEventListener('DOMContentLoaded', () => {
         return link ? link.color : '';
     }
 
-    function renderLinks(links) {
-        linkGrid.innerHTML = links.map(link => `
+    function playTile(link) {
+        return `
             <a class="link-tile play-item" href="${esc(link.url)}" target="_blank" rel="noopener noreferrer"
                data-id="${esc(link.id)}" style="${link.color ? `--world: ${esc(link.color)}` : ''}"
                aria-label="${esc(link.title)} ${esc(link.subtitle || '')} 플레이 (새 창)">
@@ -147,8 +148,21 @@ document.addEventListener('DOMContentLoaded', () => {
                     <span class="link-new" hidden title="최근 7일 안에 업데이트됨"></span>
                     <span class="link-updated" hidden></span>
                 </span>
-            </a>`).join('');
-        if (projectsData.length) { renderHero(projectsData); applyFilters(); }
+            </a>`;
+    }
+
+    // 대표작(featured)은 크게, 나머지는 「다른 프로젝트」 안에 접어 둠
+    function renderLinks(links) {
+        const main = links.filter(l => l.featured);
+        const rest = links.filter(l => !l.featured);
+        linkGrid.innerHTML = `
+            <div class="play-grid is-featured">${(main.length ? main : links).map(playTile).join('')}</div>
+            ${main.length && rest.length ? `
+            <details class="more-block">
+                <summary>다른 프로젝트 ${rest.length}개 보기</summary>
+                <div class="play-grid">${rest.map(playTile).join('')}</div>
+            </details>` : ''}`;
+        if (projectsData.length) applyFilters();
     }
 
     // =========================================================
@@ -305,7 +319,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // 1) 포트폴리오 기록 먼저 표시
         let local = [];
         try {
-            local = (await fetchJson('data/updates.json?v=1.13'))
+            local = (await fetchJson('data/updates.json?v=1.14'))
                 .map(u => ({ ...u, source: 'portfolio' }));
         } catch (error) {
             console.error(error);
@@ -487,7 +501,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 첫 화면 : 세계관 제목 목록 (누르면 해당 세계관 상세 열림)
     const heroWorlds = document.getElementById('hero-worlds');
     function renderHero(items) {
-        if (!heroWorlds) return;
+        if (!heroWorlds) return;   // v1.14부터 첫 화면 세계관 목록은 쓰지 않음 (요소가 없으면 건너뜀)
         heroWorlds.innerHTML = items.map(p => {
             const color = p.color || worldColor(p.code);
             return `<li><button type="button" class="hero-world" data-id="${p.id}" style="${color ? `--world: ${esc(color)}` : ''}">${esc(splitTitle(p.title).ko)}</button></li>`;
@@ -502,17 +516,12 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 세계관 정리 : 목록형
-    function renderProjects(items) {
-        if (items.length === 0) {
-            gridEl.innerHTML = `<p class="world-empty">찾는 작품이 없습니다. 다른 낱말로 검색해 보세요.</p>`;
-            return;
-        }
-        gridEl.innerHTML = items.map(project => {
-            const t = splitTitle(project.title);
-            const color = project.color || worldColor(project.code);
-            return `
-            <article class="project-card world-row" data-id="${project.id}" tabindex="0" role="button"
+    // 세계관 정리 : 대표작은 크게, 나머지는 「다른 작업」으로 접기 (검색·분류 중에는 모두 펼침)
+    function worldRow(project) {
+        const t = splitTitle(project.title);
+        const color = project.color || worldColor(project.code);
+        return `
+            <article class="project-card world-row ${project.featured ? 'is-featured' : ''}" data-id="${project.id}" tabindex="0" role="button"
                      aria-label="${esc(t.ko)} 자세히 보기" style="${color ? `--world: ${esc(color)}` : ''}">
                 <div class="world-mark ${project.thumbnailBg === 'light' ? 'bg-light' : ''}">
                     ${project.thumbnail
@@ -526,7 +535,26 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
                 <p class="world-side"><span>${esc(project.category)}</span>${project.date ? `<span>${esc(project.date)}</span>` : ''}</p>
             </article>`;
-        }).join('');
+    }
+
+    function renderProjects(items) {
+        if (items.length === 0) {
+            gridEl.innerHTML = `<p class="world-empty">찾는 작품이 없습니다. 다른 낱말로 검색해 보세요.</p>`;
+            return;
+        }
+        const filtering = currentCategory !== 'all' || searchQuery.trim() !== '';
+        const main = items.filter(p => p.featured);
+        const rest = items.filter(p => !p.featured);
+        if (filtering || !main.length || !rest.length) {
+            gridEl.innerHTML = `<div class="world-list">${items.map(worldRow).join('')}</div>`;
+            return;
+        }
+        gridEl.innerHTML = `
+            <div class="world-list">${main.map(worldRow).join('')}</div>
+            <details class="more-block">
+                <summary>다른 작업 ${rest.length}개 보기</summary>
+                <div class="world-list">${rest.map(worldRow).join('')}</div>
+            </details>`;
     }
 
     // 검색 및 필터 이벤트
@@ -664,7 +692,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function loadExtras() {
         let extras = {};
         try {
-            const res = await fetch('data/extras.json?v=1.13', { cache: 'no-cache' });
+            const res = await fetch('data/extras.json?v=1.14', { cache: 'no-cache' });
             if (res.ok) extras = await res.json();
         } catch { /* 파일이 없으면 모두 숨김 */ }
 

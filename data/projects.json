@@ -1,5 +1,25 @@
 [
   {
+    "id": 1,
+    "code": "Y",
+    "title": "우리들의 시간 (Our Time)",
+    "category": "Scenario",
+    "summary": "사진과 일상, 인물 사이의 거리와 관계를 중심으로 이야기를 풀어가는 현대 배경의 비주얼 노벨.",
+    "description": "서운대학교를 주요 무대로, 대학 생활 속에서 마주하는 인물들의 관계와 일상적인 사건을 중심으로 이야기를 전개하는 프로젝트입니다. 사진 촬영과 자유 시간, 인물 간의 심리적 거리라는 핵심 소재를 활용하며, 선택과 대화를 통해 등장인물의 관계 및 개별 이야기를 경험하는 구조를 지향합니다.\n공통 루트 『우리들의 시간』과 사진 현상 메커니즘, 20세로 통일된 주요 인물들의 재회 서사를 바탕으로, 히로인별 난이도와 자유 시간 스탯(체력·지식·매력)에 따라 엔딩이 갈리는 구조를 설계했습니다. 휴대폰에서도 플레이할 수 있는 웹 비주얼 노벨로 제작하고 있습니다.",
+    "thumbnail": "images/logos/y.png",
+    "thumbnailFit": "contain",
+    "thumbnailBg": "dark",
+    "youtubeId": "",
+    "gallery": [],
+    "date": "2026.08",
+    "tags": [
+      "Visual Novel",
+      "Scenario",
+      "Stat System"
+    ],
+    "featured": true
+  },
+  {
     "id": 2,
     "code": "ATS",
     "title": "액팅소울 : 0 (ActingSoul : Zero)",
@@ -16,7 +36,8 @@
       "Action RPG",
       "Dark Fantasy",
       "System Design"
-    ]
+    ],
+    "featured": true
   },
   {
     "id": 3,
@@ -36,26 +57,28 @@
       "Dark Fantasy",
       "Combat Design"
     ],
-    "color": "#C9A45C"
+    "color": "#C9A45C",
+    "featured": true
   },
   {
-    "id": 1,
-    "code": "Y",
-    "title": "우리들의 시간 (Our Time)",
-    "category": "Scenario",
-    "summary": "사진과 일상, 인물 사이의 거리와 관계를 중심으로 이야기를 풀어가는 현대 배경의 비주얼 노벨.",
-    "description": "서운대학교를 주요 무대로, 대학 생활 속에서 마주하는 인물들의 관계와 일상적인 사건을 중심으로 이야기를 전개하는 프로젝트입니다. 사진 촬영과 자유 시간, 인물 간의 심리적 거리라는 핵심 소재를 활용하며, 선택과 대화를 통해 등장인물의 관계 및 개별 이야기를 경험하는 구조를 지향합니다.\n공통 루트 『우리들의 시간』과 사진 현상 메커니즘, 20세로 통일된 주요 인물들의 재회 서사를 바탕으로, 히로인별 난이도와 자유 시간 스탯(체력·지식·매력)에 따라 엔딩이 갈리는 구조를 설계했습니다. 휴대폰에서도 플레이할 수 있는 웹 비주얼 노벨로 제작하고 있습니다.",
-    "thumbnail": "images/logos/y.png",
+    "id": 7,
+    "code": "XF",
+    "title": "신스에테르 (Syns Aether)",
+    "category": "Game Design",
+    "summary": "동일한 근원에서 탄생한 인공 생명체 신스와 제로를 중심으로, 문명과 존재의 의미를 탐구하는 SF 판타지 액션 RPG.",
+    "description": "아스트라 오리진과 아스텔리온을 비롯한 주요 세력 및 문명을 중심으로 세계관을 구성합니다. 신스와 제로는 하나의 원본으로부터 복제된 독립적인 인공 존재이며, SE188 실험의 중단과 실종, 기억 제거 등의 사건을 통해 세계관의 핵심 서사를 전개합니다. 생명과 기술, 나노 기술, 에너지 제어 및 재구성 등의 개념을 활용하며, 캐릭터별 고유 무기와 능력, 액티브 스킬 및 궁극기 연출을 설계합니다.\n바디와 스킬을 분리해 엘프·사이보그 기술을 자유롭게 고르는 구조, 오래 유지하면 과열되는 하모닉 싱크로와 버스트 모드를 설계했고, 웹 테스트 버전을 Unity 6로 옮기는 작업을 진행하고 있습니다.",
+    "thumbnail": "images/logos/xf.png",
     "thumbnailFit": "contain",
     "thumbnailBg": "dark",
     "youtubeId": "",
     "gallery": [],
-    "date": "2026.08",
+    "date": "",
     "tags": [
-      "Visual Novel",
-      "Scenario",
-      "Stat System"
-    ]
+      "Action RPG",
+      "SF Fantasy",
+      "Unity 6"
+    ],
+    "featured": true
   },
   {
     "id": 4,
@@ -112,25 +135,6 @@
       "Action RPG",
       "Faction Design",
       "Weapon Design"
-    ]
-  },
-  {
-    "id": 7,
-    "code": "XF",
-    "title": "신스에테르 (Syns Aether)",
-    "category": "Game Design",
-    "summary": "동일한 근원에서 탄생한 인공 생명체 신스와 제로를 중심으로, 문명과 존재의 의미를 탐구하는 SF 판타지 액션 RPG.",
-    "description": "아스트라 오리진과 아스텔리온을 비롯한 주요 세력 및 문명을 중심으로 세계관을 구성합니다. 신스와 제로는 하나의 원본으로부터 복제된 독립적인 인공 존재이며, SE188 실험의 중단과 실종, 기억 제거 등의 사건을 통해 세계관의 핵심 서사를 전개합니다. 생명과 기술, 나노 기술, 에너지 제어 및 재구성 등의 개념을 활용하며, 캐릭터별 고유 무기와 능력, 액티브 스킬 및 궁극기 연출을 설계합니다.\n바디와 스킬을 분리해 엘프·사이보그 기술을 자유롭게 고르는 구조, 오래 유지하면 과열되는 하모닉 싱크로와 버스트 모드를 설계했고, 웹 테스트 버전을 Unity 6로 옮기는 작업을 진행하고 있습니다.",
-    "thumbnail": "images/logos/xf.png",
-    "thumbnailFit": "contain",
-    "thumbnailBg": "dark",
-    "youtubeId": "",
-    "gallery": [],
-    "date": "",
-    "tags": [
-      "Action RPG",
-      "SF Fantasy",
-      "Unity 6"
     ]
   },
   {
