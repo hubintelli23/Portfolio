@@ -1,4 +1,5 @@
-/* Portfolio app.js v1.18 (2026-12-03) : 변경 없음 (버전 맞춤)
+/* Portfolio app.js v1.19 (2026-12-03) : 세계관 상세 창에 「이 세계관의 VFX 작업 보기」 (라이브러리 연동)
+   v1.18 (2026-12-03) : 변경 없음 (버전 맞춤)
    v1.17 (2026-12-02) : 변경 없음 (버전 맞춤)
    v1.16 (2026-12-02) : 변경 없음 (버전 맞춤)
    v1.15 (2026-12-02) : 변경 없음 (버전 맞춤)
@@ -55,7 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 데이터 로딩
     async function fetchProjects() {
         try {
-            const response = await fetch('data/projects.json?v=1.18');
+            const response = await fetch('data/projects.json?v=1.19');
             if (!response.ok) throw new Error('데이터 로드 실패');
             projectsData = await response.json();
             renderHero(projectsData);
@@ -120,7 +121,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function fetchLinks() {
         if (!linkGrid) return;
         try {
-            const response = await fetch('data/links.json?v=1.18');
+            const response = await fetch('data/links.json?v=1.19');
             if (!response.ok) throw new Error('링크 데이터 로드 실패');
             linksData = await response.json();
             renderLinks(linksData);
@@ -323,7 +324,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // 1) 포트폴리오 기록 먼저 표시
         let local = [];
         try {
-            local = (await fetchJson('data/updates.json?v=1.18'))
+            local = (await fetchJson('data/updates.json?v=1.19'))
                 .map(u => ({ ...u, source: 'portfolio' }));
         } catch (error) {
             console.error(error);
@@ -643,6 +644,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const t = splitTitle(project.title);
         const color = project.color || worldColor(project.code);
         const link = linksData.find(l => l.code === project.code);
+        const vfxCount = (window.__libraryWorldCounts || {})[project.code] || 0;   // 라이브러리(library.js)가 알려 준 작업 수
         modalBody.style.setProperty('--world', color || 'currentColor');
         modalBody.innerHTML = `
             <p class="modal-meta"><span>${esc(project.category)}</span>${project.date ? `<span>${esc(project.date)}</span>` : ''}</p>
@@ -652,7 +654,10 @@ document.addEventListener('DOMContentLoaded', () => {
             ${mediaSectionHTML}
             <div class="modal-text">${esc(project.description).split('\n').map(p => `<p>${p}</p>`).join('')}</div>
             ${(project.tags || []).length ? `<p class="world-tags">${project.tags.map(esc).join(', ')}</p>` : ''}
-            ${link ? `<a class="modal-play" href="${esc(link.url)}" target="_blank" rel="noopener noreferrer">플레이 페이지 열기</a>` : ''}
+            <p class="modal-actions">
+                ${vfxCount ? `<button type="button" class="modal-play" data-show-world="${esc(project.code)}">이 세계관의 VFX 작업 보기 (${vfxCount})</button>` : ''}
+                ${link ? `<a class="modal-play ${vfxCount ? 'is-secondary' : ''}" href="${esc(link.url)}" target="_blank" rel="noopener noreferrer">플레이 페이지 열기</a>` : ''}
+            </p>
         `;
         modalBackdrop.classList.add('active');
         modalClose.focus();
@@ -660,6 +665,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 모달 내 갤러리 썸네일 클릭 이벤트 위임
     modalBody.addEventListener('click', (e) => {
+        const worldBtn = e.target.closest('[data-show-world]');
+        if (worldBtn) {
+            closeModal();
+            document.dispatchEvent(new CustomEvent('library:show-world', { detail: worldBtn.dataset.showWorld }));
+            return;
+        }
         const thumbBtn = e.target.closest('.gallery-thumb-btn');
         if (!thumbBtn) return;
 
@@ -696,7 +707,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function loadExtras() {
         let extras = {};
         try {
-            const res = await fetch('data/extras.json?v=1.18', { cache: 'no-cache' });
+            const res = await fetch('data/extras.json?v=1.19', { cache: 'no-cache' });
             if (res.ok) extras = await res.json();
         } catch { /* 파일이 없으면 모두 숨김 */ }
 

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- Portfolio index.html v1.18 (2026-12-03) : 사용 프로그램 이름 수정·모두 빼기 (CSS·JS v1.18로 갱신)
+<!-- Portfolio index.html v1.19 (2026-12-03) : 라이브러리 세계관별 거르기·검색 (CSS·JS v1.19로 갱신)
+     v1.18 (2026-12-03) : 사용 프로그램 이름 수정·모두 빼기 (CSS·JS v1.18로 갱신)
      v1.17 (2026-12-02) : 소개의 사용 프로그램을 라이브러리와 연동, 관리자 직접 추가 칸
      v1.16.1 (2026-12-02) : 제목 화면 연락처를 이름표+값 2×2 칸으로 정리 (가독성)
      v1.16 (2026-12-02) : 라이브러리 크게 보기 (CSS·JS v1.16으로 갱신)
@@ -30,7 +31,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;600;800&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="data/style.css?v=1.18">
+    <link rel="stylesheet" href="data/style.css?v=1.19">
 </head>
 <body>
     <div id="app">
@@ -145,7 +146,17 @@
                     </div>
                 </form>
 
-                <nav class="filter-nav library-filter" id="library-filter" aria-label="라이브러리 분류"></nav>
+                <div class="library-controls">
+                    <input type="search" id="library-search" class="search-input library-search" placeholder="작업 이름, 설명, 프로그램 검색" aria-label="라이브러리 검색">
+                    <div class="library-filter-row">
+                        <span class="filter-label">세계관</span>
+                        <nav class="filter-nav library-world-filter" id="library-world-filter" aria-label="세계관별로 거르기" hidden></nav>
+                    </div>
+                    <div class="library-filter-row">
+                        <span class="filter-label">분류</span>
+                        <nav class="filter-nav library-filter" id="library-filter" aria-label="라이브러리 분류"></nav>
+                    </div>
+                </div>
                 <p class="library-status" id="library-status" aria-live="polite"></p>
                 <div class="library-list" id="library-list"></div>
             </section>
@@ -315,10 +326,10 @@
         </div>
     </div>
 
-    <script src="js/app.js?v=1.18"></script>
+    <script src="js/app.js?v=1.19"></script>
     <!-- 라이브러리 : Supabase 라이브러리 → 설정 → 라이브러리 코드 순서 -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-    <script src="js/library-config.js?v=1.18"></script>
-    <script src="js/library.js?v=1.18"></script>
+    <script src="js/library-config.js?v=1.19"></script>
+    <script src="js/library.js?v=1.19"></script>
 </body>
 </html>

@@ -1,4 +1,5 @@
-/* Portfolio library.js v1.18 (2026-12-03) : 사용 프로그램 이름·설명 수정, 모든 프로그램 빼기 (라이브러리 작업에도 함께 반영)
+/* Portfolio library.js v1.19 (2026-12-03) : 세계관별로 거르기 + 라이브러리 검색, 세계관 상세 창과 연동
+   v1.18 (2026-12-03) : 사용 프로그램 이름·설명 수정, 모든 프로그램 빼기 (라이브러리 작업에도 함께 반영)
    v1.17 (2026-12-02) : 소개의 「사용 프로그램」을 라이브러리와 연동 (자동 집계 + 관리자 직접 추가), 프로그램별로 라이브러리 걸러 보기
    v1.16 (2026-12-02) : 미리보기 크게 보기(뷰어) — 누르면 화면 가득, 좌우로 넘기기
    v1.15 (2026-12-02) : 첫 화면 대표 영상을 관리자가 직접 지정 (「첫 화면에 걸기」)
@@ -187,7 +188,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function loadProjectNames() {
         try {
-            const res = await fetch('data/links.json?v=1.18');
+            const res = await fetch('data/links.json?v=1.19');
             const links = await res.json();
             const seen = new Set();
             const options = '<option value="">프로젝트 없음</option>' + links
@@ -297,8 +298,82 @@ document.addEventListener('DOMContentLoaded', () => {
         renderItems();
     }
 
+    // ---------------------------------------------------------
+    // 거르기 : 세계관 + 분류 + 사용 프로그램 + 검색어 (모두 겹쳐서 적용)
+    // ---------------------------------------------------------
+    const worldFilterEl = $('library-world-filter');
+    const searchEl = $('library-search');
+    let filterWorld = '';      // '' = 전체, '__none' = 세계관 없음, 그 밖에는 코드명 (ATS, Y …)
+    let searchText = '';
+
+    const NO_WORLD = '__none';
+    const worldName = (code) => code ? (projectNames[code] || code) : '세계관 없음';
+
+    function matchesSearch(i) {
+        const q = searchText.trim().toLowerCase();
+        if (!q) return true;
+        const hay = [
+            i.title, i.description, CATEGORIES[i.category], worldName(i.project), i.project,
+            ...(Array.isArray(i.tools) ? i.tools : []),
+            session ? i.file_name : ''
+        ].join(' ').toLowerCase();
+        return q.split(/\s+/).every(word => hay.includes(word));
+    }
+
     const matchesFilter = (i) => (filter === 'all' || i.category === filter)
-        && (!filterTool || (Array.isArray(i.tools) && i.tools.includes(filterTool)));
+        && (!filterTool || (Array.isArray(i.tools) && i.tools.includes(filterTool)))
+        && (!filterWorld || (filterWorld === NO_WORLD ? !i.project : i.project === filterWorld))
+        && matchesSearch(i);
+
+    // 세계관 줄 : 작업이 있는 세계관만, 작품 고유 색 점과 개수 표시
+    function renderWorldFilter() {
+        if (!worldFilterEl) return;
+        const counts = {};
+        items.forEach(i => { const k = i.project || NO_WORLD; counts[k] = (counts[k] || 0) + 1; });
+        const order = Object.keys(projectNames);
+        const keys = Object.keys(counts).sort((a, b) =>
+            (a === NO_WORLD) - (b === NO_WORLD) || (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
+        if (filterWorld && !counts[filterWorld]) filterWorld = '';
+        // 세계관이 하나뿐이면 줄을 숨김
+        worldFilterEl.hidden = keys.length < 2;
+        const row = worldFilterEl.closest('.library-filter-row');
+        if (row) row.hidden = keys.length < 2;
+        worldFilterEl.innerHTML = `<button type="button" class="filter-btn ${!filterWorld ? 'active' : ''}" data-world="">전체 <span class="filter-count">${items.length}</span></button>`
+            + keys.map(k => {
+                const color = k === NO_WORLD ? '' : projectColors[k];
+                return `<button type="button" class="filter-btn world-chip ${filterWorld === k ? 'active' : ''}" data-world="${esc(k)}" style="${color ? `--world: ${esc(color)}` : ''}">${esc(k === NO_WORLD ? '세계관 없음' : worldName(k))} <span class="filter-count">${counts[k]}</span></button>`;
+            }).join('');
+        // 세계관 정리(app.js)에서 쓸 수 있도록 세계관별 작업 수를 알려 줌
+        window.__libraryWorldCounts = counts;
+        document.dispatchEvent(new CustomEvent('library:counts', { detail: counts }));
+    }
+
+    if (worldFilterEl) {
+        worldFilterEl.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-world]');
+            if (!btn) return;
+            filterWorld = btn.dataset.world;
+            renderItems();
+        });
+    }
+    if (searchEl) {
+        searchEl.addEventListener('input', () => {
+            searchText = searchEl.value;
+            renderItems();
+        });
+    }
+
+    // 다른 곳(세계관 상세 창)에서 "이 세계관의 VFX 작업 보기"를 눌렀을 때
+    document.addEventListener('library:show-world', (e) => {
+        filterWorld = e.detail || '';
+        filter = 'all';
+        filterTool = '';
+        searchText = '';
+        if (searchEl) searchEl.value = '';
+        renderFilter();
+        renderItems();
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
 
     function renderFilter() {
         const tabs = [['all', '전체'], ...Object.entries(CATEGORIES)];
@@ -363,10 +438,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!client) return;
         updateHeroReel();
         renderAboutTools();
+        renderWorldFilter();
         const list = items.filter(matchesFilter);
         const isAdmin = !!session;
         if (!list.length) {
-            listEl.innerHTML = `<p class="library-empty">${items.length ? '조건에 맞는 작업이 없습니다.'
+            listEl.innerHTML = `<p class="library-empty">${items.length
+                ? (searchText.trim() ? `「${esc(searchText.trim())}」에 맞는 작업이 없습니다. 다른 낱말로 찾거나 세계관·분류를 「전체」로 바꿔 보세요.` : '조건에 맞는 작업이 없습니다.')
                 : isAdmin ? '위의 파일 올리기에서 첫 작업을 올려 보세요.' : '공개된 작업이 아직 없습니다.'}</p>`;
             return;
         }

@@ -1,4 +1,5 @@
-/* Portfolio style.css v1.18 (2026-12-03) : 사용 프로그램 수정·빼기 버튼, 고치기 칸
+/* Portfolio style.css v1.19 (2026-12-03) : 라이브러리 세계관 거르기·검색, 세계관 상세 창 버튼
+   v1.18 (2026-12-03) : 사용 프로그램 수정·빼기 버튼, 고치기 칸
    v1.17 (2026-12-02) : 소개 사용 프로그램 목록·추가 칸, 라이브러리 프로그램 거르기 표시
    v1.16.1 (2026-12-02) : 제목 화면 연락처 2×2 정리, 대표 영상 설명 글자 키움
    v1.16 (2026-12-02) : 라이브러리 크게 보기(뷰어)
@@ -648,6 +649,29 @@ body.is-admin .private-section:not(.is-on) { opacity: 0.85; }
 .library-login-actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
 .library-edit { width: min(560px, 94vw); }
 
+/* ---------- 라이브러리 : 검색 · 세계관 · 분류 ---------- */
+.library-controls { display: flex; flex-direction: column; gap: 0.9rem; margin: 0 0 2rem; }
+.library-search { max-width: 26rem; }
+.library-filter-row { display: flex; align-items: baseline; gap: 1.25rem; }
+.filter-label { flex-shrink: 0; width: 3.5rem; color: var(--muted); font-size: 0.9rem; }
+.library-filter-row .filter-nav { margin: 0; }
+.filter-count { margin-left: 0.2rem; color: var(--faint); font-size: 0.85rem; }
+.filter-btn.active .filter-count { color: var(--muted); }
+.world-chip::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 0.4rem;
+    border-radius: 2px;
+    background: var(--world, var(--faint));
+    vertical-align: 0.1em;
+}
+.world-chip[data-world="__none"]::before { background: transparent; border: 1px solid var(--faint); }
+.modal-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.5rem 0 0; }
+.modal-actions .modal-play { margin-top: 0; border: 0; cursor: pointer; font: inherit; font-weight: 600; font-size: 0.9rem; }
+.modal-play.is-secondary { background: none; color: var(--ink); border: 1px solid var(--rule) !important; }
+
 /* ---------- 라이브러리 크게 보기 ---------- */
 .library-thumb.is-video, .library-thumb.is-image { cursor: zoom-in; }
 .library-thumb:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
@@ -971,6 +995,7 @@ body.viewer-open { overflow: hidden; }
     .section-nav { order: 3; width: 100%; gap: 1.25rem; }
     .hero, .hero.has-reel { grid-template-columns: 1fr; min-height: auto; padding: 2.5rem 0 3rem; gap: 2rem; }
     .hero-contact { grid-template-columns: 1fr 1fr; gap: 0.9rem 1.25rem; }
+    .library-filter-row { flex-direction: column; gap: 0.35rem; }
     .hero-contact a { font-size: 0.95rem; word-break: break-all; }
     .page-section { padding-top: 4rem; }
     .world-row.is-featured { grid-template-columns: 6rem minmax(0, 1fr); }
