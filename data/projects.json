@@ -37,8 +37,7 @@
       "Dark Fantasy",
       "System Design"
     ],
-    "featured": true,
-    "linkId": "ATS-0"
+    "featured": true
   },
   {
     "id": 3,
@@ -59,8 +58,7 @@
       "Combat Design"
     ],
     "color": "#C9A45C",
-    "featured": true,
-    "linkId": "ATS-2"
+    "featured": true
   },
   {
     "id": 7,

@@ -1,5 +1,4 @@
-/* Portfolio style.css v1.20 (2026-12-03) : 닫힌 프로젝트 링크(준비 중), 관리자 링크 열기·닫기 버튼
-   v1.19 (2026-12-03) : 라이브러리 세계관 거르기·검색, 세계관 상세 창 버튼
+/* Portfolio style.css v1.19 (2026-12-03) : 라이브러리 세계관 거르기·검색, 세계관 상세 창 버튼
    v1.18 (2026-12-03) : 사용 프로그램 수정·빼기 버튼, 고치기 칸
    v1.17 (2026-12-02) : 소개 사용 프로그램 목록·추가 칸, 라이브러리 프로그램 거르기 표시
    v1.16.1 (2026-12-02) : 제목 화면 연락처 2×2 정리, 대표 영상 설명 글자 키움
@@ -369,34 +368,6 @@ img, video { max-width: 100%; }
     background: var(--world);
 }
 .link-error { color: var(--danger); }
-
-/* 링크 열림/닫힘 */
-.play-cell { display: flex; flex-direction: column; gap: 0.6rem; }
-.play-item.is-closed { cursor: default; }
-.play-item.is-closed .play-logo { opacity: 0.45; filter: grayscale(0.6); }
-.play-item.is-closed .play-name, .play-item.is-closed .play-sub { color: var(--muted); }
-.play-item.is-closed:hover .play-logo { outline-color: transparent; }
-.play-closed {
-    padding: 0.05rem 0.45rem;
-    border: 1px solid var(--rule);
-    border-radius: 4px;
-    color: var(--muted);
-    font-size: 0.8125rem;
-}
-.play-toggle {
-    align-self: flex-start;
-    padding: 0.3rem 0.7rem;
-    border: 1px dashed var(--muted);
-    border-radius: 4px;
-    background: none;
-    color: var(--muted);
-    font-size: 0.85rem;
-    cursor: pointer;
-}
-.play-toggle.is-open { border-style: solid; border-color: var(--ink); color: var(--ink); }
-.play-toggle:disabled { opacity: 0.5; cursor: wait; }
-.play-msg { margin: 1rem 0 0; color: var(--danger); font-size: 0.9rem; }
-.play-msg:empty { display: none; }
 
 /* ---------- 게임 세계관 정리 : 목록 ---------- */
 .world-list { border-top: 1px solid var(--rule); }
