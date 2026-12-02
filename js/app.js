@@ -1,4 +1,5 @@
-/* Portfolio app.js v1.19 (2026-12-03) : 세계관 상세 창에 「이 세계관의 VFX 작업 보기」 (라이브러리 연동)
+/* Portfolio app.js v1.20 (2026-12-03) : 프로젝트 링크 열림/닫힘 (닫힌 링크는 누를 수 없음, 관리자 모드에서 켜고 끔)
+   v1.19 (2026-12-03) : 세계관 상세 창에 「이 세계관의 VFX 작업 보기」 (라이브러리 연동)
    v1.18 (2026-12-03) : 변경 없음 (버전 맞춤)
    v1.17 (2026-12-02) : 변경 없음 (버전 맞춤)
    v1.16 (2026-12-02) : 변경 없음 (버전 맞춤)
@@ -56,7 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 데이터 로딩
     async function fetchProjects() {
         try {
-            const response = await fetch('data/projects.json?v=1.19');
+            const response = await fetch('data/projects.json?v=1.20');
             if (!response.ok) throw new Error('데이터 로드 실패');
             projectsData = await response.json();
             renderHero(projectsData);
@@ -121,7 +122,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function fetchLinks() {
         if (!linkGrid) return;
         try {
-            const response = await fetch('data/links.json?v=1.19');
+            const response = await fetch('data/links.json?v=1.20');
             if (!response.ok) throw new Error('링크 데이터 로드 실패');
             linksData = await response.json();
             renderLinks(linksData);
@@ -137,11 +138,20 @@ document.addEventListener('DOMContentLoaded', () => {
         return link ? link.color : '';
     }
 
+    // ---------------------------------------------------------
+    // 링크 열림/닫힘
+    // - 기본값 : links.json의 "open" (false면 닫힘, 없으면 열림)
+    // - 관리자 모드에서 바꾼 값은 Supabase(library_settings 'links')에 저장되고 library.js가 알려 줌
+    // ---------------------------------------------------------
+    let linkOverrides = {};   // { 링크 id: true/false }
+    let adminMode = false;
+    const isLinkOpen = (link) => link
+        ? (Object.prototype.hasOwnProperty.call(linkOverrides, link.id) ? linkOverrides[link.id] === true : link.open !== false)
+        : false;
+
     function playTile(link) {
-        return `
-            <a class="link-tile play-item" href="${esc(link.url)}" target="_blank" rel="noopener noreferrer"
-               data-id="${esc(link.id)}" style="${link.color ? `--world: ${esc(link.color)}` : ''}"
-               aria-label="${esc(link.title)} ${esc(link.subtitle || '')} 플레이 (새 창)">
+        const open = isLinkOpen(link);
+        const inner = `
                 <span class="play-logo ${link.logo ? 'has-logo' : ''} ${link.logo && link.logoBg ? 'logo-bg-' + esc(link.logoBg) : ''}">
                     <span class="play-code">${esc(link.code)}</span>
                     ${link.logo ? `<img src="${esc(link.logo)}" alt="" loading="lazy"
@@ -150,25 +160,59 @@ document.addEventListener('DOMContentLoaded', () => {
                 <span class="play-name">${esc(link.title)}</span>
                 ${link.subtitle ? `<span class="play-sub">${esc(link.subtitle)}</span>` : ''}
                 <span class="play-meta">
+                    ${open ? '' : '<span class="play-closed">준비 중</span>'}
                     <span class="link-new" hidden title="최근 7일 안에 업데이트됨"></span>
                     <span class="link-updated" hidden></span>
-                </span>
-            </a>`;
+                </span>`;
+        const style = link.color ? `--world: ${esc(link.color)}` : '';
+        const tile = open
+            ? `<a class="link-tile play-item" href="${esc(link.url)}" target="_blank" rel="noopener noreferrer"
+                  data-id="${esc(link.id)}" style="${style}" aria-label="${esc(link.title)} ${esc(link.subtitle || '')} 플레이 (새 창)">${inner}</a>`
+            : `<div class="link-tile play-item is-closed" data-id="${esc(link.id)}" style="${style}" aria-disabled="true">${inner}</div>`;
+        const toggle = adminMode
+            ? `<button type="button" class="play-toggle ${open ? 'is-open' : ''}" data-link-toggle="${esc(link.id)}" aria-pressed="${open}">
+                   ${open ? '링크 닫기' : '링크 열기'}</button>`
+            : '';
+        return `<div class="play-cell">${tile}${toggle}</div>`;
     }
 
     // 대표작(featured)은 크게, 나머지는 「다른 프로젝트」 안에 접어 둠
     function renderLinks(links) {
         const main = links.filter(l => l.featured);
         const rest = links.filter(l => !l.featured);
+        const wasOpen = linkGrid.querySelector('details.more-block')?.open;
         linkGrid.innerHTML = `
             <div class="play-grid is-featured">${(main.length ? main : links).map(playTile).join('')}</div>
             ${main.length && rest.length ? `
-            <details class="more-block">
+            <details class="more-block" ${wasOpen || (adminMode && rest.some(l => !isLinkOpen(l))) ? 'open' : ''}>
                 <summary>다른 프로젝트 ${rest.length}개 보기</summary>
                 <div class="play-grid">${rest.map(playTile).join('')}</div>
-            </details>` : ''}`;
+            </details>` : ''}
+            <p class="play-msg" id="play-msg" aria-live="polite"></p>`;
         if (projectsData.length) applyFilters();
     }
+
+    // library.js → 저장된 열림/닫힘 상태와 관리자 여부
+    document.addEventListener('library:links-state', (e) => {
+        linkOverrides = e.detail?.links || {};
+        adminMode = !!e.detail?.isAdmin;
+        if (!linksData.length) return;
+        renderLinks(linksData);
+        decorateLinkTiles();
+        if (updatesData.length) renderUpdates();
+    });
+    document.addEventListener('library:link-error', (e) => {
+        const msg = document.getElementById('play-msg');
+        if (msg) msg.textContent = e.detail || '';
+    });
+    linkGrid?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-link-toggle]');
+        if (!btn) return;
+        const link = linksData.find(l => l.id === btn.dataset.linkToggle);
+        if (!link) return;
+        btn.disabled = true;
+        document.dispatchEvent(new CustomEvent('library:set-link', { detail: { id: link.id, open: !isLinkOpen(link) } }));
+    });
 
     // =========================================================
     // 업데이트 로그
@@ -324,7 +368,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // 1) 포트폴리오 기록 먼저 표시
         let local = [];
         try {
-            local = (await fetchJson('data/updates.json?v=1.19'))
+            local = (await fetchJson('data/updates.json?v=1.20'))
                 .map(u => ({ ...u, source: 'portfolio' }));
         } catch (error) {
             console.error(error);
@@ -375,7 +419,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return {
             code: link.code,
             name: link.title + (link.subtitle ? ` ${link.subtitle}` : ''),
-            url: link.url
+            url: isLinkOpen(link) ? link.url : ''   // 닫힌 링크는 업데이트 로그에서도 누를 수 없음
         };
     }
 
@@ -643,7 +687,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const t = splitTitle(project.title);
         const color = project.color || worldColor(project.code);
-        const link = linksData.find(l => l.code === project.code);
+        // 같은 코드의 링크 중 열린 것 (액팅소울처럼 시즌이 여러 개면 첫 번째 열린 링크)
+        const link = project.linkId
+            ? [linksData.find(l => l.id === project.linkId)].find(l => l && isLinkOpen(l))
+            : linksData.find(l => l.code === project.code && isLinkOpen(l));
         const vfxCount = (window.__libraryWorldCounts || {})[project.code] || 0;   // 라이브러리(library.js)가 알려 준 작업 수
         modalBody.style.setProperty('--world', color || 'currentColor');
         modalBody.innerHTML = `
@@ -707,7 +754,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function loadExtras() {
         let extras = {};
         try {
-            const res = await fetch('data/extras.json?v=1.19', { cache: 'no-cache' });
+            const res = await fetch('data/extras.json?v=1.20', { cache: 'no-cache' });
             if (res.ok) extras = await res.json();
         } catch { /* 파일이 없으면 모두 숨김 */ }
 

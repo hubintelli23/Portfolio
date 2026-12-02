@@ -1,4 +1,5 @@
-/* Portfolio library.js v1.19 (2026-12-03) : 세계관별로 거르기 + 라이브러리 검색, 세계관 상세 창과 연동
+/* Portfolio library.js v1.20 (2026-12-03) : 프로젝트 링크 열림/닫힘 저장 (library_settings 'links'), 관리자 모드에서만 바꾸기
+   v1.19 (2026-12-03) : 세계관별로 거르기 + 라이브러리 검색, 세계관 상세 창과 연동
    v1.18 (2026-12-03) : 사용 프로그램 이름·설명 수정, 모든 프로그램 빼기 (라이브러리 작업에도 함께 반영)
    v1.17 (2026-12-02) : 소개의 「사용 프로그램」을 라이브러리와 연동 (자동 집계 + 관리자 직접 추가), 프로그램별로 라이브러리 걸러 보기
    v1.16 (2026-12-02) : 미리보기 크게 보기(뷰어) — 누르면 화면 가득, 좌우로 넘기기
@@ -180,6 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         client = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_KEY);
+        loadLinkStates();
         const { data } = await client.auth.getSession();
         setSession(data?.session || null);
         client.auth.onAuthStateChange((_event, s) => setSession(s));
@@ -188,7 +190,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function loadProjectNames() {
         try {
-            const res = await fetch('data/links.json?v=1.19');
+            const res = await fetch('data/links.json?v=1.20');
             const links = await res.json();
             const seen = new Set();
             const options = '<option value="">프로젝트 없음</option>' + links
@@ -217,7 +219,42 @@ document.addEventListener('DOMContentLoaded', () => {
         uploadForm.hidden = !isAdmin;
         if (adminEmailEl) adminEmailEl.textContent = '';
         renderItems();
+        emitLinkState();
     }
+
+    // ---------------------------------------------------------
+    // 프로젝트 링크 열림/닫힘 (게임 플레이 섹션, app.js와 이벤트로 주고받음)
+    // ---------------------------------------------------------
+    let linkStates = {};   // { 링크 id: true(열림) / false(닫힘) } — 저장된 것만, 나머지는 links.json 기본값
+
+    function emitLinkState() {
+        document.dispatchEvent(new CustomEvent('library:links-state', { detail: { links: linkStates, isAdmin: !!session } }));
+    }
+
+    async function loadLinkStates() {
+        const { data, error } = await client.from('library_settings').select('value').eq('key', 'links').maybeSingle();
+        if (!error && data?.value && typeof data.value === 'object' && !Array.isArray(data.value)) linkStates = data.value;
+        emitLinkState();
+    }
+
+    document.addEventListener('library:set-link', async (e) => {
+        const { id, open } = e.detail || {};
+        if (!client || !session || !id) return;
+        const next = { ...linkStates, [id]: !!open };
+        const { error } = await client.from('library_settings').upsert({ key: 'links', value: next });
+        if (error) {
+            console.error(error);
+            document.dispatchEvent(new CustomEvent('library:link-error', {
+                detail: /library_settings|relation|schema cache/i.test(error.message || '')
+                    ? '링크 열림/닫힘을 저장하려면 Supabase에 library_settings 표가 필요해요. supabase-setup.sql을 다시 실행해 주세요.'
+                    : '링크 상태를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.'
+            }));
+            emitLinkState();
+            return;
+        }
+        linkStates = next;
+        emitLinkState();
+    });
 
     // 관리자 모드 열기 : 이미 관리자면 나갈지 물어봄
     async function toggleAdmin() {
