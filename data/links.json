@@ -9,7 +9,8 @@
     "logo": "images/logos/y.png",
     "logoBg": "dark",
     "color": "#F4A988",
-    "featured": true
+    "featured": true,
+    "open": true
   },
   {
     "id": "ATS-0",
@@ -21,7 +22,8 @@
     "logo": "images/logos/ats-s1.png",
     "logoBg": "dark",
     "color": "#9C8CFF",
-    "featured": true
+    "featured": true,
+    "open": true
   },
   {
     "id": "ATS-2",
@@ -33,7 +35,8 @@
     "logo": "images/logos/ats-s2.png",
     "logoBg": "dark",
     "color": "#C9A45C",
-    "featured": true
+    "featured": true,
+    "open": true
   },
   {
     "id": "XF",
@@ -45,7 +48,8 @@
     "logo": "images/logos/xf.png",
     "logoBg": "dark",
     "color": "#5EF2C1",
-    "featured": true
+    "featured": true,
+    "open": true
   },
   {
     "id": "OO",
@@ -56,7 +60,8 @@
     "url": "https://hubintelli23.github.io/project-OO/",
     "logo": "images/logos/oo.png",
     "logoBg": "dark",
-    "color": "#22D3EE"
+    "color": "#22D3EE",
+    "open": true
   },
   {
     "id": "KL",
@@ -67,7 +72,8 @@
     "url": "https://hubintelli23.github.io/Project-KL/",
     "logo": "",
     "logoBg": "",
-    "color": "#B9A6FF"
+    "color": "#B9A6FF",
+    "open": true
   },
   {
     "id": "GL",
@@ -78,7 +84,8 @@
     "url": "https://hubintelli23.github.io/project-GL/",
     "logo": "images/logos/gl.png",
     "logoBg": "dark",
-    "color": "#F2C14E"
+    "color": "#F2C14E",
+    "open": true
   },
   {
     "id": "MFT",
@@ -89,7 +96,8 @@
     "url": "https://hubintelli23.github.io/project-MFT/",
     "logo": "images/logos/mft.png",
     "logoBg": "light",
-    "color": "#8EC1E0"
+    "color": "#8EC1E0",
+    "open": true
   },
   {
     "id": "KC",
@@ -100,7 +108,8 @@
     "url": "https://hubintelli23.github.io/Project-KC/",
     "logo": "",
     "logoBg": "",
-    "color": "#D9583B"
+    "color": "#D9583B",
+    "open": false
   },
   {
     "id": "AOM",
@@ -111,7 +120,8 @@
     "url": "https://hubintelli23.github.io/project-AOM/",
     "logo": "",
     "logoBg": "",
-    "color": "#7FB38F"
+    "color": "#7FB38F",
+    "open": false
   },
   {
     "id": "FD",
@@ -122,6 +132,7 @@
     "url": "https://hubintelli23.github.io/Fade-Days/",
     "logo": "images/logos/fd.png",
     "logoBg": "light",
-    "color": "#D9A5A0"
+    "color": "#D9A5A0",
+    "open": true
   }
 ]

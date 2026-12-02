@@ -1,192 +1,337 @@
 <!DOCTYPE html>
-<!-- 액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.0 · 3D -->
+<!-- Portfolio index.html v1.21 (2026-12-03) : 링크 열기/닫기 수정 (CSS·JS v1.21로 갱신)
+     v1.20 : 프로젝트 링크 열림/닫힘 (CSS·JS v1.20으로 갱신)
+     v1.19 (2026-12-03) : 라이브러리 세계관별 거르기·검색 (CSS·JS v1.19로 갱신)
+     v1.18 (2026-12-03) : 사용 프로그램 이름 수정·모두 빼기 (CSS·JS v1.18로 갱신)
+     v1.17 (2026-12-02) : 소개의 사용 프로그램을 라이브러리와 연동, 관리자 직접 추가 칸
+     v1.16.1 (2026-12-02) : 제목 화면 연락처를 이름표+값 2×2 칸으로 정리 (가독성)
+     v1.16 (2026-12-02) : 라이브러리 크게 보기 (CSS·JS v1.16으로 갱신)
+     v1.15 (2026-12-02) : 첫 화면 대표 영상을 라이브러리에서 직접 지정 (CSS·JS v1.15로 갱신)
+     v1.14 (2026-12-02) : VFX 아티스트 중심 제목 화면(대표 이펙트 영상 자리), 세계관 목록 제거, 대표작 강조, 가독성 개선
+     v1.13 (2026-12-02) : 디자인 개편 — 첫 화면 세계관 제목, 작품별 고유 색, 카드·장식 문구 정리, 소개·연락처 추가
+     v1.12 (2026-12-02) : 레이아웃 정리 — 라이브러리 → 게임 플레이 → 게임 세계관 정리 → 업데이트 로그 순서, 상단 섹션 메뉴, 라이브러리 사용 프로그램 표시
+     v1.11.1 (2026-12-01) : 업로드 실패 원인 표시 (library.js 새로 불러오기)
+     v1.11 (2026-12-01) : 라이브러리 여러 파일 한 번에 올리기
+     v1.10.1 (2026-12-01) : 라이브러리 파일 새로 불러오기(캐시 갱신)
+     v1.10 (2026-12-01) : 관리자 버튼 숨김 — 단축키(` 또는 F2)로 관리자 모드 진입
+     v1.9.1 (2026-12-01) : 폴더 정리에 맞춰 경로 수정 (CSS → data/, JS → js/)
+     v1.9 : 라이브러리 파일 수정 창, 관리자 모드 비밀번호만 입력 (CSS·JS v1.9로 갱신)
+     v1.8 : LIBRARY(라이브러리·관리자 모드) 섹션, App & Web 분류, Project KC 추가
+     v1.7 : 업데이트 로그 즉시 갱신
+     v1.6 : 업데이트 시간 표시
+     v1.5 : 프로젝트 업데이트 자동 수집 안내 문구 영역 추가
+     v1.4 : 업데이트 로그(UPDATES) 섹션 추가
+     v1.3 : 작업물 아카이브 썸네일 수정
+     v1.2 : 임시 로고 6종 반영
+     v1.1 : 프로젝트 바로가기(PLAY) 섹션 추가 -->
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#07060d">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<title>액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판 v0.9.0)</title>
-<link rel="stylesheet" href="css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>서월빛 | VFX 아티스트 포트폴리오</title>
+    <meta name="description" content="Blender로 게임 이펙트를 만드는 VFX 아티스트 서월빛의 포트폴리오">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;600;800&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="data/style.css?v=1.21">
 </head>
 <body>
-<canvas id="gl"></canvas>
-<canvas id="ov"></canvas>
-<div id="ui">
-  <div id="title">
-    <img id="logo" alt="ACTING SOUL : 0" src="assets/img/logo.webp">
-    <div class="sub"><b>신들의 종언</b>SEASON 2 · 체험판 (0막 ~ 2막)</div>
-    <div class="menu">
-      <button class="btn" id="mNew">처음부터</button>
-      <button class="btn" id="mChap">막 선택</button>
-      <button class="btn" id="mPrac">연습장</button>
-      <button class="btn" id="mGal">도감</button>
-      <button class="btn master hide" id="mMaster">마스터 모드</button>
+    <div id="app">
+        <!-- 상단 : 이름 + 섹션 메뉴 -->
+        <header class="app-header">
+            <a class="brand" href="#top">서월빛</a>
+            <nav class="section-nav" aria-label="섹션 이동">
+                <a href="#library-section">라이브러리</a>
+                <a href="#play-section">게임 플레이</a>
+                <a href="#worlds-section">세계관</a>
+                <a href="#live2d-section" class="private-link" data-extra="live2d">Live2D</a>
+                <a href="#shop-section" class="private-link" data-extra="shop">에셋 판매</a>
+                <a href="#update-section">업데이트</a>
+                <a href="#about">소개</a>
+            </nav>
+            <button id="theme-toggle" class="theme-toggle" type="button">밝게 보기</button>
+        </header>
+
+        <!-- 제목 화면 : 이름, 한마디, 작업 방식, 연락처 + 대표 이펙트 영상 (글은 자유롭게 고치세요) -->
+        <section class="hero" id="top" aria-labelledby="hero-statement">
+            <div class="hero-text">
+                <p class="hero-name">서월빛 <span>VFX 아티스트</span></p>
+                <h1 class="hero-statement" id="hero-statement">그 세계의 규칙을 아는 이펙트를 만듭니다.</h1>
+                <p class="hero-method">
+                    직접 설계한 세계관의 설정에서 출발해 Blender로 이펙트를 만들고,
+                    브라우저에서 돌아가는 게임 체험판에 넣어 타격감과 연출을 확인합니다.
+                    작은 수정에도 버전을 붙여 기록을 남깁니다.
+                </p>
+                <dl class="hero-contact" aria-label="연락처">
+                    <div>
+                        <dt>이메일</dt>
+                        <dd><a href="mailto:kay20041@naver.com">kay20041@naver.com</a></dd>
+                    </div>
+                    <div>
+                        <dt>X</dt>
+                        <dd><a href="https://x.com/moonlight_0f" target="_blank" rel="noopener noreferrer">@moonlight_0f</a></dd>
+                    </div>
+                    <div>
+                        <dt>블로그</dt>
+                        <dd><a href="https://blog.naver.com/kay20041" target="_blank" rel="noopener noreferrer">나의 작업 공간</a></dd>
+                    </div>
+                    <div>
+                        <dt>GitHub</dt>
+                        <dd><a href="https://github.com/hubintelli23" target="_blank" rel="noopener noreferrer">hubintelli23</a></dd>
+                    </div>
+                </dl>
+                <p class="hero-actions"><a class="hero-cta" href="#library-section">이펙트 작업 보기</a></p>
+            </div>
+            <!-- 대표 이펙트 : 라이브러리에 미리보기 영상이 있으면 가장 최근 것이 여기에 자동으로 나와요 -->
+            <figure class="hero-reel" id="hero-reel" hidden></figure>
+        </section>
+
+        <main class="app-main">
+            <!-- 1. 라이브러리 : 모델링·이펙트 영상·블렌더 파일 (library.js) -->
+            <section class="library-section page-section" id="library-section" aria-labelledby="library-section-title">
+                <div class="library-head">
+                    <h2 class="section-title" id="library-section-title">라이브러리</h2>
+                    <p class="section-desc">Blender로 만든 이펙트와 모델링. 영상에 마우스를 올리면 재생됩니다.</p>
+                </div>
+
+                <div class="library-admin-bar" id="library-admin-bar" hidden>
+                    <span><strong>관리자 모드</strong> — 나가려면 로그아웃하거나 ` 또는 F2를 누르세요.</span>
+                    <button type="button" class="library-btn" id="library-logout-btn">로그아웃</button>
+                </div>
+
+                <!-- 업로드 (관리자만 보임) -->
+                <form class="library-upload" id="library-upload-form" hidden>
+                    <h3>파일 올리기</h3>
+                    <div class="library-grid-2">
+                        <label>원본 파일 <small>(.blend, .fbx, .glb, 영상 등 · 여러 개 선택 가능)</small>
+                            <input type="file" id="library-file" name="file" multiple required>
+                        </label>
+                        <label id="library-preview-wrap">미리보기 <small>(선택 · 이미지나 영상)</small>
+                            <input type="file" id="library-preview" name="preview" accept="image/*,video/*">
+                        </label>
+                    </div>
+                    <label class="library-check" id="library-same-preview-wrap" hidden>
+                        <input type="checkbox" id="library-same-preview" name="samePreview">
+                        <span id="library-same-preview-text">이 파일을 미리보기로도 공개 (방문자가 재생·감상 가능)</span>
+                    </label>
+                    <div class="library-grid-3">
+                        <label id="library-title-wrap">제목
+                            <input type="text" id="library-title" name="title" maxlength="80" placeholder="예: 우니타스 베기 이펙트" required>
+                        </label>
+                        <label>분류
+                            <select id="library-category" name="category">
+                                <option value="model">모델링</option>
+                                <option value="effect">이펙트 영상</option>
+                                <option value="blend">블렌더 파일</option>
+                                <option value="etc">기타</option>
+                                <option value="auto" hidden>자동 (확장자로)</option>
+                            </select>
+                        </label>
+                        <label>프로젝트
+                            <select id="library-project" name="project">
+                                <option value="">프로젝트 없음</option>
+                            </select>
+                        </label>
+                    </div>
+                    <p class="library-multi-note" id="library-multi-note" hidden></p>
+                    <div class="library-tools-field">
+                        <span class="library-field-label">사용 프로그램 <small>(여러 개 선택 가능 · 확장자로 자동 체크)</small></span>
+                        <div class="tool-picker" id="library-tools"></div>
+                        <input type="text" id="library-tools-other" name="toolsOther" maxlength="100" placeholder="목록에 없는 프로그램 (쉼표로 구분, 예: Marvelous Designer, Krita)">
+                    </div>
+                    <label>설명 <small>(선택 · 여러 개면 모두 같은 설명)</small>
+                        <textarea name="description" rows="2" maxlength="500" placeholder="사용한 기법, 버전, 참고 사항 등"></textarea>
+                    </label>
+                    <div class="library-upload-foot">
+                        <button type="submit" class="library-btn primary">올리기</button>
+                        <p class="library-upload-msg" id="library-upload-msg" aria-live="polite"></p>
+                    </div>
+                </form>
+
+                <div class="library-controls">
+                    <input type="search" id="library-search" class="search-input library-search" placeholder="작업 이름, 설명, 프로그램 검색" aria-label="라이브러리 검색">
+                    <div class="library-filter-row">
+                        <span class="filter-label">세계관</span>
+                        <nav class="filter-nav library-world-filter" id="library-world-filter" aria-label="세계관별로 거르기" hidden></nav>
+                    </div>
+                    <div class="library-filter-row">
+                        <span class="filter-label">분류</span>
+                        <nav class="filter-nav library-filter" id="library-filter" aria-label="라이브러리 분류"></nav>
+                    </div>
+                </div>
+                <p class="library-status" id="library-status" aria-live="polite"></p>
+                <div class="library-list" id="library-list"></div>
+            </section>
+
+            <!-- 2. 게임 플레이 : 아이콘을 누르면 각 게임 페이지로 이동 (data/links.json) -->
+            <section class="link-section page-section" id="play-section" aria-labelledby="link-section-title">
+                <h2 class="section-title" id="link-section-title">게임 플레이</h2>
+                <p class="section-desc">이펙트를 직접 넣어 확인한 게임 체험판. 브라우저에서 바로 실행됩니다.</p>
+                <div class="link-grid" id="link-grid">
+                    <!-- 동적 렌더링 -->
+                </div>
+            </section>
+
+            <!-- 3. 게임 세계관 정리 : 프로젝트별 개요 (data/projects.json) -->
+            <section class="works-section page-section" id="worlds-section" aria-labelledby="worlds-section-title">
+                <h2 class="section-title" id="worlds-section-title">게임 세계관 정리</h2>
+                <p class="section-desc">이펙트가 쓰이는 세계와 그 설정. 대표작 넷을 먼저 보여드리고, 나머지는 아래에 접어 두었습니다.</p>
+                <div class="works-controls">
+                    <div class="controls-bar">
+                        <div class="search-container">
+                            <input type="text" id="search-input" class="search-input" placeholder="작품명, 키워드, 시스템 검색...">
+                            <button id="search-clear" class="search-clear">&times;</button>
+                        </div>
+                    </div>
+                    <nav class="filter-nav" id="filter-nav">
+                        <button class="filter-btn active" data-filter="all">전체</button>
+                        <button class="filter-btn" data-filter="Game Design">Game Design</button>
+                        <button class="filter-btn" data-filter="Scenario">Scenario</button>
+                        <button class="filter-btn" data-filter="VFX & Art">VFX & Art</button>
+                        <button class="filter-btn" data-filter="App & Web">App & Web</button>
+                    </nav>
+                </div>
+                <div class="project-grid" id="project-grid">
+                    <!-- 동적 렌더링 -->
+                </div>
+            </section>
+
+            <!-- 숨김 섹션 : data/extras.json에서 "enabled": true로 바꿔야 방문자에게 보임 (관리자 모드에서는 미리 보기) -->
+            <section class="page-section private-section" id="live2d-section" data-extra="live2d" aria-labelledby="live2d-title">
+                <p class="private-badge">비공개 · 관리자에게만 보임</p>
+                <h2 class="section-title" id="live2d-title">버추얼 Live2D</h2>
+                <p class="section-desc" data-extra-desc></p>
+                <div class="extra-list" data-extra-list></div>
+            </section>
+
+            <section class="page-section private-section" id="shop-section" data-extra="shop" aria-labelledby="shop-title">
+                <p class="private-badge">비공개 · 관리자에게만 보임</p>
+                <h2 class="section-title" id="shop-title">에셋 판매</h2>
+                <p class="section-desc" data-extra-desc></p>
+                <div class="extra-list" data-extra-list></div>
+            </section>
+
+            <!-- 4. 업데이트 로그 (data/updates.json + 각 프로젝트 기록) -->
+            <section class="update-section page-section" id="update-section" aria-labelledby="update-section-title">
+                <h2 class="section-title" id="update-section-title">업데이트 로그</h2>
+                <nav class="filter-nav update-filter" id="update-filter" aria-label="프로젝트별 업데이트 필터"></nav>
+                <ol class="update-list" id="update-list">
+                    <!-- 동적 렌더링 -->
+                </ol>
+                <button type="button" class="update-more" id="update-more" hidden>더 보기</button>
+                <p class="update-status" id="update-status" aria-live="polite"></p>
+            </section>
+        </main>
+
+        <!-- 소개 · 연락처 (글은 자유롭게 고치세요) -->
+        <footer class="about" id="about" aria-labelledby="about-title">
+            <h2 class="section-title" id="about-title">소개</h2>
+            <div class="about-grid">
+                <div class="about-main">
+                    <p class="about-text">
+                        Blender로 게임 이펙트를 만드는 VFX 아티스트입니다.
+                        세계관과 시나리오를 직접 쓰기 때문에, 이펙트의 색과 형태가 그 세계의 설정에서 나오도록 만듭니다.
+                        만든 이펙트는 직접 만든 웹 게임 체험판에 넣어 실제 플레이 속에서 확인합니다.
+                    </p>
+
+                    <!-- 사용 프로그램 : 라이브러리에 올린 작업에서 자동으로 모이고, 관리자 모드에서 직접 추가할 수 있어요 -->
+                    <div class="about-tools">
+                        <h3 class="about-sub">사용 프로그램</h3>
+                        <ul class="about-tools-list" id="about-tools-list">
+                            <!-- 라이브러리에 연결되기 전에 보이는 기본 내용 -->
+                            <li><span class="about-tool"><span class="about-tool-name">Blender</span><span class="about-tool-use">이펙트, 모델링</span></span></li>
+                            <li><span class="about-tool"><span class="about-tool-name">Unity</span><span class="about-tool-use">게임 체험판</span></span></li>
+                            <li><span class="about-tool"><span class="about-tool-name">HTML, CSS, JavaScript</span><span class="about-tool-use">게임 체험판</span></span></li>
+                        </ul>
+                        <form class="about-tools-form" id="about-tools-form" hidden>
+                            <input type="text" name="toolName" maxlength="40" placeholder="프로그램 이름 (예: Unity)" required aria-label="프로그램 이름">
+                            <input type="text" name="toolNote" maxlength="60" placeholder="어디에 쓰는지 (예: 게임 체험판)" aria-label="쓰는 곳">
+                            <button type="submit" class="library-btn">추가</button>
+                            <p class="about-tools-msg" id="about-tools-msg" aria-live="polite"></p>
+                        </form>
+                    </div>
+                </div>
+                <dl class="about-list">
+                    <dt>이메일</dt>
+                    <dd><a href="mailto:kay20041@naver.com">kay20041@naver.com</a></dd>
+                    <dt>X</dt>
+                    <dd><a href="https://x.com/moonlight_0f" target="_blank" rel="noopener noreferrer">@moonlight_0f</a></dd>
+                    <dt>작업 공간</dt>
+                    <dd><a href="https://blog.naver.com/kay20041" target="_blank" rel="noopener noreferrer">나의 작업 공간 (네이버 블로그)</a></dd>
+                    <dt>코드</dt>
+                    <dd><a href="https://github.com/hubintelli23" target="_blank" rel="noopener noreferrer">GitHub</a></dd>
+                </dl>
+            </div>
+        </footer>
     </div>
-    <div class="hint" id="tHint">PC: 키보드 + 마우스 · 휴대폰: 가로 화면 터치 · 이어폰을 추천해요</div>
-    <div class="ver" id="verT"></div>
-  </div>
 
-  <div id="chap" class="hide">
-    <h2>막 선택</h2>
-    <div class="list" id="chapList"></div>
-    <button class="sbtn" id="chapBack">돌아가기</button>
-  </div>
+    <!-- 관리자 로그인 -->
+    <dialog class="library-login" id="library-login">
+        <form id="library-login-form">
+            <h3>관리자 로그인</h3>
+            <input type="text" name="username" value="portfolio-admin" autocomplete="username" hidden>
+            <label>관리자 비밀번호 <input type="password" name="password" autocomplete="current-password" required></label>
+            <p class="library-login-msg" id="library-login-msg" aria-live="polite"></p>
+            <div class="library-login-actions">
+                <button type="button" class="library-btn" id="library-login-cancel">취소</button>
+                <button type="submit" class="library-btn primary">로그인</button>
+            </div>
+        </form>
+    </dialog>
 
-  <div id="card" class="hide"><div class="n" id="cardN"></div><div class="t" id="cardT"></div><div class="line"></div></div>
+    <!-- 라이브러리 파일 수정 -->
+    <dialog class="library-login library-edit" id="library-edit">
+        <form id="library-edit-form">
+            <h3>파일 정보 수정</h3>
+            <label>제목 <input type="text" name="title" maxlength="80" required></label>
+            <div class="library-grid-2">
+                <label>분류
+                    <select name="category">
+                        <option value="model">모델링</option>
+                        <option value="effect">이펙트 영상</option>
+                        <option value="blend">블렌더 파일</option>
+                        <option value="etc">기타</option>
+                    </select>
+                </label>
+                <label>프로젝트
+                    <select name="project"><option value="">프로젝트 없음</option></select>
+                </label>
+            </div>
+            <label>설명 <textarea name="description" rows="3" maxlength="500"></textarea></label>
+            <div class="library-tools-field">
+                <span class="library-field-label">사용 프로그램</span>
+                <div class="tool-picker" id="library-edit-tools"></div>
+                <input type="text" name="toolsOther" maxlength="100" placeholder="목록에 없는 프로그램 (쉼표로 구분)">
+            </div>
+            <label>원본 파일 교체 <small id="library-edit-file-info"></small>
+                <input type="file" name="file">
+            </label>
+            <label>미리보기 교체 <small id="library-edit-preview-info"></small>
+                <input type="file" name="preview" accept="image/*,video/*">
+            </label>
+            <label class="library-check" id="library-edit-remove-preview-wrap">
+                <input type="checkbox" name="removePreview"> 미리보기 지우기
+            </label>
+            <p class="library-login-msg" id="library-edit-msg" aria-live="polite"></p>
+            <div class="library-login-actions">
+                <button type="button" class="library-btn" id="library-edit-cancel">취소</button>
+                <button type="submit" class="library-btn primary">저장</button>
+            </div>
+        </form>
+    </dialog>
 
-  <div id="cg" class="hide"><img alt=""></div>
-  <div id="stand" class="hide"><div class="st hide" id="stL"><img alt=""></div><div class="st hide" id="stR"><img alt=""></div></div>
-  <div id="dlg" class="hide">
-    <div class="por" id="dPor"></div>
-    <div class="box"><div class="nm" id="dNm"></div><div class="tx" id="dTx"></div><div class="nx">▼</div></div>
-  </div>
-  <div id="dlgbar" class="hide"><button class="sbtn" id="bAuto">AUTO</button><button class="sbtn" id="bSkip">SKIP ▶▶</button><button class="sbtn mst hide" id="bChapSkip">막 건너뛰기 ⏭</button></div>
-
-  <div id="hud" class="hide">
-    <div id="pl">
-      <div class="pname" id="pnA"></div><div class="bar" id="hpA"><i></i></div>
-      <div class="mini"><div class="pname" id="pnB"></div><div class="bar" id="hpB"><i></i></div></div>
-      <div class="pname"><span style="color:#ffd27a;font-weight:800" id="ulN">궁극기</span><span id="ulT">0%</span></div><div class="bar" id="ul"><i></i></div>
-      <div class="pname"><span style="color:#c9b6ff;font-weight:800">LINK 0</span><span id="lkT">0%</span></div><div class="bar" id="lk"><i></i></div>
+    <!-- 상세 보기 모달 -->
+    <div class="modal-backdrop" id="modal-backdrop">
+        <div class="modal-content" id="modal-content">
+            <button class="modal-close" id="modal-close">&times;</button>
+            <div id="modal-body"></div>
+        </div>
     </div>
-    <div id="boss"></div>
-    <div id="db" class="hide"><div class="dbn"></div><div class="dbbar"><i class="dbw"></i><i class="dbp"></i></div><div class="dbh"></div></div>
-    <div id="obj"></div>
-    <div id="banner"></div>
-    <div id="barks"></div>
-    <div id="combo"></div>
-    <div id="rot" class="hide">가로로 돌리면 더 넓게 보여요</div>
-    <canvas id="mini"></canvas>
-    <div id="interact" class="hide"></div>
-    <!-- PC 전용 HUD -->
-    <div id="party" class="pconly">
-      <div class="pt" id="pt_eden"><b>이든</b><span>대행자</span><div class="pbar"><i></i></div></div>
-      <div class="pt" id="pt_nesis"><b>네시스</b><span>집행자</span><div class="pbar"><i></i></div></div>
-      <div class="ptk"><span class="key">Tab</span> 전환</div>
-    </div>
-    <div id="ksbar" class="pconly">
-      <div class="ks" id="ksX"><span class="key">X</span><em id="ksXn"></em><small class="ksl">무기</small></div>
-      <div class="ks" id="ksZ"><span class="key">Z</span><em id="ksZn"></em><div class="cd hide" id="ksZc"></div></div>
-      <div class="ks" id="ksQ"><span class="key">Q</span><em id="ksQn"></em><div class="cd hide" id="ksQc"></div></div>
-      <div class="ks" id="ksE"><span class="key">E</span><em id="ksEn"></em><div class="cd hide" id="ksEc"></div></div>
-      <div class="ks big" id="ksR"><div class="rg" id="ksRg"></div><span class="key">R</span><em id="ksRn">궁극기</em><small id="ksRp">0%</small><small class="ksl2" id="ksL"></small></div>
-    </div>
-    <div id="pchint" class="pconly">
-      <div><span class="key">좌클릭</span> 공격 · <span class="key">홀딩 0.5초</span> 강공격</div>
-      <div><span class="key">우클릭</span> 대쉬 · <span class="key">Shift</span> 회피</div>
-      <div><span class="key">Space</span> 점프 → <span class="key">좌클릭</span> 점프 공격 · <span class="key">Ctrl+좌클릭</span> 점프 강공격</div>
-      <div><span class="key">R</span> 궁극기 · <span class="key">R 홀딩 0.5초</span> 링크 0</div>
-      <div><span class="key">X</span>·<span class="key">휠</span> 무기 전환 · <span class="key">Z</span> 호출 · <span class="key">Tab</span> 캐릭터 전환</div>
-      <div><span class="key">F</span> 줍기 · <span class="key">M</span> 지도 · <span class="key">Esc</span> 설정 · <span class="key">F2</span> 마스터 <b id="ksH"></b></div>
-    </div>
-  </div>
-  <button id="pauseB" class="hide">❚❚</button>
-  <div id="mBadge" class="hide">MASTER</div>
-  <button class="sbtn mst hide" id="bWin">전투 건너뛰기 ⏭</button>
 
-  <div id="ctrl" class="hide">
-    <div id="look"></div>
-    <div id="joy"><div id="joyB"></div><div id="joyK"></div></div>
-    <div id="joyHint">이동</div>
-    <div id="btns">
-      <div class="cb" id="bAtk" data-a="atk">공격<small>길게: 강공격</small></div>
-      <div class="cb" id="bDodge" data-a="dodge">회피<small>Shift</small></div>
-      <div class="cb" id="bDash" data-a="dash">대쉬</div>
-      <div class="cb" id="bQ" data-a="q"><span id="skQ">공허</span><small>Q</small><div class="cd hide" id="cdQ"></div></div>
-      <div class="cb" id="bE" data-a="e"><span id="skE">뇌격</span><small>E</small><div class="cd hide" id="cdE"></div></div>
-      <div class="cb" id="bR" data-a="r">궁극기<small>길게: 링크</small></div>
-      <div class="cb" id="bTag" data-a="tag"><span id="tgN">교대</span><div class="cd hide" id="cdT"></div></div>
-      <div class="cb" id="bJump" data-a="jump">점프</div>
-      <div class="cb" id="bSwap" data-a="swap"><span id="swN">무기</span><small>무기 전환</small></div>
-      <div class="cb" id="bCall" data-a="call"><span id="clN">호출</span><small>호출</small><div class="cd hide" id="cdZ"></div></div>
-      <div class="cb hide" id="bF" data-a="f">줍기</div>
-    </div>
-    <button class="sbtn" id="bMap">지도</button>
-  </div>
-
-  <div id="pause" class="ov hide">
-    <h2>설정</h2>
-    <button class="btn" id="pRes">계속하기</button>
-    <button class="btn" id="pRetry">전투 다시 시작</button>
-    <button class="btn" id="pSnd">효과음: 켜짐</button>
-    <button class="btn" id="pSens">카메라 감도: 보통</button>
-    <button class="btn" id="pUI">조작 UI: 자동</button>
-    <button class="btn" id="pGfx">그래픽: 자동</button>
-    <button class="btn master" id="pMaster">마스터 모드</button>
-    <button class="btn" id="pTitle">타이틀로</button>
-  </div>
-  <div id="map" class="ov hide">
-    <div class="mapt" id="mapT"></div>
-    <canvas id="mapC"></canvas>
-    <div class="hint">M · Esc · 화면 터치로 닫기</div>
-  </div>
-  <div id="master" class="ov hide">
-    <h2>마스터 모드</h2>
-    <div class="hint">스토리를 건너뛰고 쿨타임 없이 자유롭게 테스트하는 모드예요. 저장되며 언제든 끌 수 있어요.<br><span class="key">F2</span> 또는 <span class="key">`</span> 키로 어디서든 켜고 끌 수 있어요.</div>
-    <button class="btn" id="mOn">마스터 모드: 꺼짐</button>
-    <div class="mgrid" id="mOpts"></div>
-    <div class="hint" style="margin-top:4px">전투 바로가기 (끝나면 그 다음 이야기로 이어져요)</div>
-    <div class="mrow" id="mJump"></div>
-    <button class="sbtn mst" id="mHalo">헤일로 보기 (이든 · 네시스 · 공명)</button>
-    <button class="sbtn" id="mClose">닫기</button>
-  </div>
-  <div id="result" class="ov hide">
-    <h2>전투 승리</h2>
-    <div class="rank" id="rRank">S</div>
-    <div class="stats" id="rStats"></div>
-    <button class="btn gold" id="rNext">계속</button>
-  </div>
-  <div id="over" class="ov hide">
-    <h2 style="color:#ff8fa3">전투 불능</h2>
-    <div class="hint" id="oMsg">두 사람 모두 쓰러졌습니다.</div>
-    <button class="btn" id="oRetry">다시 도전</button>
-    <button class="btn" id="oTitle">타이틀로</button>
-  </div>
-  <div id="fin" class="ov hide">
-    <div class="n" style="letter-spacing:.5em;color:#a99be8;font-size:13px">ACTING SOUL : 0 — SEASON 2</div>
-    <h2>체험판 종료</h2>
-    <div class="hint" style="font-size:14px">플레이해 주셔서 감사합니다.<br>이야기는 <b style="color:#d7c9ff">제 3막 「추락의 끝 심연의 포식자」</b>로 이어집니다.</div>
-    <button class="btn" id="fTitle">타이틀로</button>
-    <div class="ver" id="verF"></div>
-  </div>
-  <div id="haloV" class="hide">
-    <div class="hvt">헤일로 문양 미리보기 <small>assets/halos.js 에서 수정</small></div>
-    <div class="hvl"><div><b style="color:#c9a0ff">이든의 헤일로</b><span>분열된 궤도형 + 공허의 중심형 · 고리 5</span></div><div><b style="color:#f0e6ff">공명 헤일로</b><span>공허 중심 + 융합 고리 + 파편 궤도 · 고리 7</span></div><div><b style="color:#9fdcff">네시스의 헤일로</b><span>수렴 나선형 + 융합 고리형 · 고리 5</span></div></div>
-    <button class="btn" id="hvClose">닫기</button>
-  </div>
-  <div id="cutin"></div>
-  <div id="prac" class="hide"><div class="ph" id="pracT"><b>연습장 시스템</b><small>P 키 · 눌러서 접기/펼치기</small><button id="pracB" aria-label="연습장 창">⚙</button></div><div id="pracBody"></div></div>
-  <div id="bossSel" class="ov hide"><div class="ovbox"><h2>최상위 보스전</h2><p class="bsd">신들의 화신체 · 즉사기 파훼 시험 (본편 33~34막 미리보기)</p><div id="bsList"></div><button class="sbtn" id="bsClose">닫기</button></div></div>
-  <div id="gallery" class="ov hide">
-    <h2>도감</h2>
-    <div class="gtabs"><button class="sbtn on" data-g="chars">인물</button><button class="sbtn" data-g="weapons">무기</button><button class="sbtn" data-g="icons">문양</button></div>
-    <div class="ggrid" id="gGrid"></div>
-    <button class="sbtn" id="gClose">닫기</button>
-    <div id="gView" class="hide"><img alt=""><div class="gvn"></div><button id="gvPw" class="sbtn hide">권능 집중 모습</button></div>
-  </div>
-  <div id="toast"></div>
-  <div id="flash"></div>
-</div>
-<div id="nogl" class="hide">이 브라우저는 3D(WebGL2)를 지원하지 않아요.<br>최신 Chrome · Safari · Edge에서 열어 주세요.</div>
-
-<!-- 1) 엔진 -->
-<script src="js/engine.js"></script>
-<!-- 2) 분리 에셋: 이미지 목록 → 무기 아티팩트 → 아바타 캐릭터 → 이펙트 → 헤일로 → 아이템 → 배경 -->
-<script src="assets/images.js"></script>
-<script src="assets/weapons.js"></script>
-<script src="assets/avatars.js"></script>
-<script src="assets/effects.js"></script>
-<script src="assets/halos.js"></script>
-<script src="assets/items.js"></script>
-<script src="assets/backgrounds.js"></script>
-<!-- 3) 게임 -->
-<script src="js/core.js"></script>
-<script src="js/story.js"></script>
-<script src="js/battle.js"></script>
-<script src="js/bosses.js"></script>
-<script src="js/practice.js"></script>
-<script src="js/main.js"></script>
+    <script src="js/app.js?v=1.21"></script>
+    <!-- 라이브러리 : Supabase 라이브러리 → 설정 → 라이브러리 코드 순서 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <script src="js/library-config.js?v=1.21"></script>
+    <script src="js/library.js?v=1.21"></script>
 </body>
 </html>
