@@ -1,6 +1,6 @@
 # 서월빛 포트폴리오
 
-> README v1.14 (2026-12-02)
+> README v1.15 (2026-12-02)
 
 게임 디자인 · 시나리오 · VFX 작업물을 모아 둔 개인 포트폴리오 사이트예요.
 GitHub Pages로 배포하며, 각 프로젝트 페이지(hubintelli23.github.io)로 바로 이동할 수 있어요.
@@ -157,6 +157,9 @@ images/
 - 올릴 때 **사용 프로그램**을 고를 수 있어요(Blender, Unity, Maya, After Effects 등). 목록에 없는 건 직접 입력하고, .blend · .psd · .aep처럼 확장자로 알 수 있는 건 자동으로 체크돼요.
   - 이 기능은 Supabase에 `tools` 칸이 있어야 저장돼요. `supabase-setup.sql`을 다시 실행하거나 아래 한 줄을 SQL Editor에서 실행하세요.
     `alter table public.library_items add column if not exists tools text[] not null default '{}';`
+- **첫 화면 대표 영상 바꾸기:** 관리자 모드에서 원하는 작업의 「첫 화면에 걸기」를 누르면 첫 화면 영상이 그걸로 바뀌어요(한 번에 하나). 「첫 화면에서 내리기」를 누르면 가장 최근 미리보기 영상으로 돌아가요. 미리보기(영상·이미지)가 있는 작업만 걸 수 있어요.
+  - 이 기능은 Supabase에 `hero` 칸이 있어야 해요. SQL Editor에서 아래 한 줄을 실행하세요.
+    `alter table public.library_items add column if not exists hero boolean not null default false;`
 - 파일을 **여러 개 한 번에** 고르면 파일마다 따로 등록돼요. 제목은 파일 이름, 분류는 확장자로 자동으로 정해지고, 프로젝트·설명은 모두에 똑같이 들어가요.
 - Supabase 무료 플랜은 파일당 50MB, 전체 1GB까지예요.
 - `js/library-config.js`에는 공개용 키만 넣어요. service_role / Secret 키는 절대 넣지 마세요.
@@ -165,6 +168,7 @@ images/
 
 | 버전 | 날짜 | 내용 |
 | --- | --- | --- |
+| v1.15 | 2026-12-02 | 첫 화면 대표 영상을 라이브러리에서 직접 지정 |
 | v1.14 | 2026-12-02 | VFX 아티스트 중심 재정리(대표 이펙트 영상, 대표작 강조·나머지 접기), 가독성 개선 |
 | v1.13 | 2026-12-02 | 디자인 개편(제목 화면, 작품별 색, 목록·갤러리형), 소개·연락처, 숨김 섹션(Live2D · 에셋 판매) |
 | v1.12 | 2026-12-02 | 레이아웃 정리(라이브러리 → 게임 플레이 → 세계관 → 업데이트 로그), 섹션 메뉴, 사용 프로그램 표시 |

@@ -1,4 +1,5 @@
-/* Portfolio library.js v1.14 (2026-12-02) : 첫 화면 대표 이펙트 영상(가장 최근 미리보기) 표시
+/* Portfolio library.js v1.15 (2026-12-02) : 첫 화면 대표 영상을 관리자가 직접 지정 (「첫 화면에 걸기」)
+   v1.14 (2026-12-02) : 첫 화면 대표 이펙트 영상(가장 최근 미리보기) 표시
    v1.13 (2026-12-02) : 갤러리형 카드(미리보기 중심), 영상은 마우스를 올리면 재생, 방문자에게는 파일 정보 숨김
    v1.12 (2026-12-02) : 사용 프로그램(tools) 선택·표시, 확장자로 자동 체크
    v1.11.1 (2026-12-01) : 업로드 실패 원인을 실제 오류로 표시, 같은 이유로 연속 실패하면 중단
@@ -175,7 +176,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function loadProjectNames() {
         try {
-            const res = await fetch('data/links.json?v=1.14');
+            const res = await fetch('data/links.json?v=1.15');
             const links = await res.json();
             const seen = new Set();
             const options = '<option value="">프로젝트 없음</option>' + links
@@ -311,14 +312,16 @@ document.addEventListener('DOMContentLoaded', () => {
         return `<div class="library-thumb"><img src="${esc(url)}" alt="${esc(item.title)} 미리보기" loading="lazy"></div>`;
     }
 
-    // 첫 화면 대표 이펙트 : 미리보기 영상 중 가장 최근 것 (없으면 이미지, 둘 다 없으면 숨김)
+    // 첫 화면 대표 이펙트 : 관리자가 「첫 화면에 걸기」로 고른 작업
+    //   → 고른 게 없으면 미리보기 영상 중 가장 최근 것 → 없으면 이미지 → 둘 다 없으면 숨김
     const heroReel = document.getElementById('hero-reel');
     const heroSection = document.getElementById('top');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let heroReelKey = '';
     function updateHeroReel() {
         if (!heroReel || !client) return;
-        const pick = items.find(i => i.preview_path && i.preview_type === 'video')
+        const pick = items.find(i => i.hero && i.preview_path)
+                  || items.find(i => i.preview_path && i.preview_type === 'video')
                   || items.find(i => i.preview_path && i.preview_type === 'image');
         const key = pick ? pick.id + pick.preview_path : '';
         if (key === heroReelKey) return;
@@ -350,7 +353,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <article class="library-card" data-id="${esc(item.id)}" style="${color ? `--world: ${esc(color)}` : ''}">
                 ${previewHTML(item)}
                 <div class="library-info">
-                    <h3 class="library-title">${esc(item.title)}</h3>
+                    <h3 class="library-title">${esc(item.title)}${isAdmin && item.hero ? ' <span class="library-hero-badge">첫 화면</span>' : ''}</h3>
                     <p class="library-meta">
                         <span>${esc(CATEGORIES[item.category] || '기타')}</span>
                         ${item.project ? `<span class="library-project">${esc(projectNames[item.project] || item.project)}</span>` : ''}
@@ -365,6 +368,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     </p>
                     <div class="library-actions">
                         <button type="button" class="library-btn primary" data-action="download">다운로드</button>
+                        <button type="button" class="library-btn ${item.hero ? 'is-hero' : ''}" data-action="hero"
+                                title="${item.preview_path ? '첫 화면 대표 영상으로 지정' : '미리보기 영상이나 이미지가 있어야 지정할 수 있어요'}">${item.hero ? '첫 화면에서 내리기' : '첫 화면에 걸기'}</button>
                         <button type="button" class="library-btn" data-action="edit">수정</button>
                         <button type="button" class="library-btn danger" data-action="delete">삭제</button>
                     </div>` : ''}
@@ -424,6 +429,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (btn.dataset.action === 'edit') {
             openEdit(item);
+        }
+
+        // 첫 화면 대표 영상 지정 / 해제 (한 번에 하나만)
+        if (btn.dataset.action === 'hero') {
+            if (!item.preview_path) {
+                alertInline(btn, '미리보기 영상이나 이미지가 있어야 첫 화면에 걸 수 있어요. 「수정」에서 미리보기를 추가해 주세요.');
+                return;
+            }
+            const turnOn = !item.hero;
+            btn.disabled = true;
+            let error = null;
+            if (turnOn) {
+                ({ error } = await client.from(cfg.TABLE).update({ hero: false }).eq('hero', true));
+            }
+            if (!error) ({ error } = await client.from(cfg.TABLE).update({ hero: turnOn }).eq('id', item.id));
+            btn.disabled = false;
+            if (error) {
+                console.error(error);
+                alertInline(btn, /hero/i.test(String(error.message || ''))
+                    ? 'Supabase에 첫 화면 칸(hero)이 아직 없어요. SQL Editor에서 한 줄을 실행해 주세요 (README 참고).'
+                    : '첫 화면 설정을 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.');
+                return;
+            }
+            items.forEach(i => { i.hero = turnOn && i.id === item.id; });
+            renderItems();
         }
 
         if (btn.dataset.action === 'delete') {
