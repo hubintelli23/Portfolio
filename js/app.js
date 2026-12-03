@@ -1,4 +1,6 @@
-/* Portfolio app.js v1.21 (2026-12-03) : 링크 열기/닫기 즉시 반영·저장 결과 안내, 닫힌 링크는 어디서든 클릭 차단, 마지막 상태 기억
+/* Portfolio app.js v1.23 (2026-12-03) : 게임 플레이 「위에 보이기 / 접어 두기」 (관리자 모드, Supabase 저장)
+   v1.22 (2026-12-03) : 변경 없음 (버전 맞춤)
+   v1.21 (2026-12-03) : 링크 열기/닫기 즉시 반영·저장 결과 안내, 닫힌 링크는 어디서든 클릭 차단, 마지막 상태 기억
    v1.20 (2026-12-03) : 프로젝트 링크 열림/닫힘 (닫힌 링크는 누를 수 없음, 관리자 모드에서 켜고 끔)
    v1.19 (2026-12-03) : 세계관 상세 창에 「이 세계관의 VFX 작업 보기」 (라이브러리 연동)
    v1.18 (2026-12-03) : 변경 없음 (버전 맞춤)
@@ -58,7 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 데이터 로딩
     async function fetchProjects() {
         try {
-            const response = await fetch('data/projects.json?v=1.21');
+            const response = await fetch('data/projects.json?v=1.23');
             if (!response.ok) throw new Error('데이터 로드 실패');
             projectsData = await response.json();
             renderHero(projectsData);
@@ -123,7 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function fetchLinks() {
         if (!linkGrid) return;
         try {
-            const response = await fetch('data/links.json?v=1.21');
+            const response = await fetch('data/links.json?v=1.23');
             if (!response.ok) throw new Error('링크 데이터 로드 실패');
             linksData = await response.json();
             renderLinks(linksData);
@@ -147,15 +149,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const LINK_CACHE = 'portfolio-link-states';
     let linkOverrides = {};   // { 링크 id: true/false }
     try { linkOverrides = JSON.parse(localStorage.getItem(LINK_CACHE) || '{}') || {}; } catch (_) { linkOverrides = {}; }
-    let pendingLinks = {};    // 저장 중인 링크 { id: 바꾸려는 값 }
+    const FEATURED_CACHE = 'portfolio-link-featured';
+    let featuredOverrides = {};   // { 링크 id: true(위에 크게) / false(접어 둠) }
+    try { featuredOverrides = JSON.parse(localStorage.getItem(FEATURED_CACHE) || '{}') || {}; } catch (_) { featuredOverrides = {}; }
+    let pending = {};         // 저장 중인 값 { 'links:Y': true, 'featured:OO': true … }
+    const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+    const isPending = (kind, id) => own(pending, `${kind}:${id}`);
     let playMsgText = '';
     let playMsgOk = false;   // 안내(초록 아님, 기본 글자색) / 오류(빨강)
     let adminMode = false;
     const isLinkOpen = (link) => link
-        ? (Object.prototype.hasOwnProperty.call(pendingLinks, link.id) ? pendingLinks[link.id] === true
-           : Object.prototype.hasOwnProperty.call(linkOverrides, link.id) ? linkOverrides[link.id] === true
+        ? (isPending('links', link.id) ? pending[`links:${link.id}`] === true
+           : own(linkOverrides, link.id) ? linkOverrides[link.id] === true
            : link.open !== false)
         : false;
+    // 게임 플레이 위에 크게 보일지 (기본값 : links.json의 "featured")
+    const isFeatured = (link) => isPending('featured', link.id) ? pending[`featured:${link.id}`] === true
+        : own(featuredOverrides, link.id) ? featuredOverrides[link.id] === true
+        : !!link.featured;
 
     function playTile(link) {
         const open = isLinkOpen(link);
@@ -177,24 +188,32 @@ document.addEventListener('DOMContentLoaded', () => {
             ? `<a class="link-tile play-item" href="${esc(link.url)}" target="_blank" rel="noopener noreferrer"
                   data-id="${esc(link.id)}" data-link-id="${esc(link.id)}" style="${style}" aria-label="${esc(link.title)} ${esc(link.subtitle || '')} 플레이 (새 창)">${inner}</a>`
             : `<div class="link-tile play-item is-closed" data-id="${esc(link.id)}" style="${style}" aria-disabled="true">${inner}</div>`;
+        const featured = isFeatured(link);
         const toggle = adminMode
-            ? `<button type="button" class="play-toggle ${open ? 'is-open' : ''}" data-link-toggle="${esc(link.id)}" aria-pressed="${open}"
-                   ${link.id in pendingLinks ? 'disabled' : ''}>
-                   ${link.id in pendingLinks ? '저장 중…' : open ? '링크 닫기' : '링크 열기'}</button>`
+            ? `<div class="play-toggles">
+                   <button type="button" class="play-toggle ${open ? 'is-open' : ''}" data-link-toggle="${esc(link.id)}" aria-pressed="${open}"
+                       ${isPending('links', link.id) ? 'disabled' : ''}>
+                       ${isPending('links', link.id) ? '저장 중…' : open ? '링크 닫기' : '링크 열기'}</button>
+                   <button type="button" class="play-toggle" data-feature-toggle="${esc(link.id)}" aria-pressed="${featured}"
+                       title="${featured ? '「다른 프로젝트」 안에 접어 둡니다' : '게임 플레이 맨 위에 크게 보이게 합니다'}"
+                       ${isPending('featured', link.id) ? 'disabled' : ''}>
+                       ${isPending('featured', link.id) ? '저장 중…' : featured ? '접어 두기' : '위에 보이기'}</button>
+               </div>`
             : '';
         return `<div class="play-cell">${tile}${toggle}</div>`;
     }
 
-    // 대표작(featured)은 크게, 나머지는 「다른 프로젝트」 안에 접어 둠
+    // 위에 보이기로 정한 프로젝트는 크게, 나머지는 「다른 프로젝트」 안에 접어 둠
+    // (관리자 모드에서 바꾼 값이 links.json의 featured보다 우선)
     function renderLinks(links) {
-        const main = links.filter(l => l.featured);
-        const rest = links.filter(l => !l.featured);
+        const main = links.filter(isFeatured);
+        const rest = links.filter(l => !isFeatured(l));
         const wasOpen = linkGrid.querySelector('details.more-block')?.open;
         linkGrid.innerHTML = `
             <p class="play-msg ${playMsgOk ? 'is-ok' : ''}" id="play-msg" aria-live="polite" ${playMsgText ? '' : 'hidden'}>${esc(playMsgText)}</p>
             <div class="play-grid is-featured">${(main.length ? main : links).map(playTile).join('')}</div>
             ${main.length && rest.length ? `
-            <details class="more-block" ${wasOpen || (adminMode && rest.some(l => !isLinkOpen(l))) ? 'open' : ''}>
+            <details class="more-block" ${wasOpen || adminMode ? 'open' : ''}>
                 <summary>다른 프로젝트 ${rest.length}개 보기</summary>
                 <div class="play-grid">${rest.map(playTile).join('')}</div>
             </details>` : ''}
@@ -223,48 +242,67 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const linkName = (id) => { const l = linksData.find(x => x.id === id); return l ? l.title : id; };
 
-    // library.js → 저장된 열림/닫힘 상태와 관리자 여부
+    // library.js → 저장된 열림/닫힘·위에 보이기 상태와 관리자 여부
     document.addEventListener('library:links-state', (e) => {
         const d = e.detail || {};
         if (d.ready) {   // 서버에서 받은 값일 때만 덮어쓰고 이 브라우저에도 기억 (다음 방문 때 바로 적용)
             linkOverrides = d.links || {};
-            try { localStorage.setItem(LINK_CACHE, JSON.stringify(linkOverrides)); } catch (_) {}
+            featuredOverrides = d.featured || {};
+            try {
+                localStorage.setItem(LINK_CACHE, JSON.stringify(linkOverrides));
+                localStorage.setItem(FEATURED_CACHE, JSON.stringify(featuredOverrides));
+            } catch (_) {}
         }
         const wasAdmin = adminMode;
         adminMode = !!d.isAdmin;
-        if (wasAdmin && !adminMode) { pendingLinks = {}; setPlayMsg(''); }
+        if (wasAdmin && !adminMode) { pending = {}; setPlayMsg(''); }
         refreshLinks();
     });
     document.addEventListener('library:link-saved', (e) => {
-        const { id, open } = e.detail || {};
-        delete pendingLinks[id];
-        setPlayMsg(`${linkName(id)} 링크를 ${open ? '열었어요. 방문자도 들어갈 수 있어요.' : '닫았어요. 방문자는 이제 들어갈 수 없어요.'}`, true);
+        const { id, kind = 'links', value } = e.detail || {};
+        delete pending[`${kind}:${id}`];
+        setPlayMsg(kind === 'featured'
+            ? `${linkName(id)}을(를) ${value ? '게임 플레이 위에 크게 보이게 했어요.' : '「다른 프로젝트」 안에 접어 뒀어요.'}`
+            : `${linkName(id)} 링크를 ${value ? '열었어요. 방문자도 들어갈 수 있어요.' : '닫았어요. 방문자는 이제 들어갈 수 없어요.'}`, true);
         refreshLinks();
     });
     document.addEventListener('library:link-error', (e) => {
         const d = e.detail || {};
         const id = typeof d === 'object' ? d.id : null;
-        if (id) delete pendingLinks[id]; else pendingLinks = {};
+        if (id) { delete pending[`links:${id}`]; delete pending[`featured:${id}`]; } else pending = {};
         setPlayMsg(typeof d === 'string' ? d : d.message);
         refreshLinks();
     });
-    linkGrid?.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-link-toggle]');
-        if (!btn) return;
-        const link = linksData.find(l => l.id === btn.dataset.linkToggle);
-        if (!link || link.id in pendingLinks) return;
-        const open = !isLinkOpen(link);
-        pendingLinks[link.id] = open;           // 화면에는 바로 반영, 저장 실패하면 되돌림
-        setPlayMsg(`${link.title} 링크를 ${open ? '여는' : '닫는'} 중…`, true);
+
+    function requestSave(kind, link, value, doingText) {
+        const key = `${kind}:${link.id}`;
+        if (own(pending, key)) return;
+        pending[key] = value;           // 화면에는 바로 반영, 저장 실패하면 되돌림
+        setPlayMsg(doingText, true);
         refreshLinks();
         // library.js가 응답하지 않으면 (파일이 예전 버전이거나 불러오지 못함) 되돌리고 알려 줌
         setTimeout(() => {
-            if (!(link.id in pendingLinks)) return;
-            delete pendingLinks[link.id];
-            setPlayMsg('저장 응답이 없어요. js/library.js가 최신(v1.21)으로 올라가 있는지 확인하고 새로고침(Ctrl+F5)해 주세요.');
+            if (!own(pending, key)) return;
+            delete pending[key];
+            setPlayMsg('저장 응답이 없어요. js/library.js가 최신(v1.23)으로 올라가 있는지 확인하고 새로고침(Ctrl+F5)해 주세요.');
             refreshLinks();
         }, 10000);
-        document.dispatchEvent(new CustomEvent('library:set-link', { detail: { id: link.id, open } }));
+        document.dispatchEvent(new CustomEvent('library:set-link', { detail: { id: link.id, kind, value } }));
+    }
+
+    linkGrid?.addEventListener('click', (e) => {
+        const openBtn = e.target.closest('[data-link-toggle]');
+        const featBtn = e.target.closest('[data-feature-toggle]');
+        const id = openBtn?.dataset.linkToggle || featBtn?.dataset.featureToggle;
+        const link = id && linksData.find(l => l.id === id);
+        if (!link) return;
+        if (openBtn) {
+            const open = !isLinkOpen(link);
+            requestSave('links', link, open, `${link.title} 링크를 ${open ? '여는' : '닫는'} 중…`);
+        } else {
+            const featured = !isFeatured(link);
+            requestSave('featured', link, featured, `${link.title}을(를) ${featured ? '위로 올리는' : '접어 두는'} 중…`);
+        }
     });
 
     // 닫힌 프로젝트로 가는 링크는 어디에 있든 누를 수 없게 막음 (게임 플레이·세계관 상세 창·업데이트 로그)
@@ -432,7 +470,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // 1) 포트폴리오 기록 먼저 표시
         let local = [];
         try {
-            local = (await fetchJson('data/updates.json?v=1.21'))
+            local = (await fetchJson('data/updates.json?v=1.23'))
                 .map(u => ({ ...u, source: 'portfolio' }));
         } catch (error) {
             console.error(error);
@@ -818,7 +856,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function loadExtras() {
         let extras = {};
         try {
-            const res = await fetch('data/extras.json?v=1.21', { cache: 'no-cache' });
+            const res = await fetch('data/extras.json?v=1.23', { cache: 'no-cache' });
             if (res.ok) extras = await res.json();
         } catch { /* 파일이 없으면 모두 숨김 */ }
 

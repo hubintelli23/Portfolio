@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<!-- Portfolio index.html v1.21 (2026-12-03) : 링크 열기/닫기 수정 (CSS·JS v1.21로 갱신)
+<!-- Portfolio index.html v1.23 (2026-12-03) : 게임 플레이 위에 보이기·접어 두기 (CSS·JS v1.23으로 갱신)
+     v1.22 (2026-12-03) : 라이브러리 「방문자에게 숨길 분류」 칸 추가 (CSS·JS v1.22로 갱신)
+     v1.21 : 링크 열기/닫기 수정 (CSS·JS v1.21로 갱신)
      v1.20 : 프로젝트 링크 열림/닫힘 (CSS·JS v1.20으로 갱신)
      v1.19 (2026-12-03) : 라이브러리 세계관별 거르기·검색 (CSS·JS v1.19로 갱신)
      v1.18 (2026-12-03) : 사용 프로그램 이름 수정·모두 빼기 (CSS·JS v1.18로 갱신)
@@ -33,7 +35,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;600;800&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="data/style.css?v=1.21">
+    <link rel="stylesheet" href="data/style.css?v=1.23">
 </head>
 <body>
     <div id="app">
@@ -97,6 +99,11 @@
                 <div class="library-admin-bar" id="library-admin-bar" hidden>
                     <span><strong>관리자 모드</strong> — 나가려면 로그아웃하거나 ` 또는 F2를 누르세요.</span>
                     <button type="button" class="library-btn" id="library-logout-btn">로그아웃</button>
+                    <fieldset class="library-visibility">
+                        <legend>방문자에게 숨길 분류</legend>
+                        <div class="visibility-chips" id="library-visibility"></div>
+                        <p class="visibility-msg" id="library-visibility-msg" aria-live="polite">체크한 분류는 방문자 화면에서 통째로 빠져요. 작업 하나만 숨기려면 카드의 「숨기기」를 누르세요.</p>
+                    </fieldset>
                 </div>
 
                 <!-- 업로드 (관리자만 보임) -->
@@ -328,10 +335,10 @@
         </div>
     </div>
 
-    <script src="js/app.js?v=1.21"></script>
+    <script src="js/app.js?v=1.23"></script>
     <!-- 라이브러리 : Supabase 라이브러리 → 설정 → 라이브러리 코드 순서 -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-    <script src="js/library-config.js?v=1.21"></script>
-    <script src="js/library.js?v=1.21"></script>
+    <script src="js/library-config.js?v=1.23"></script>
+    <script src="js/library.js?v=1.23"></script>
 </body>
 </html>

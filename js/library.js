@@ -1,4 +1,6 @@
-/* Portfolio library.js v1.21 (2026-12-03) : 링크 열기/닫기 저장 결과를 확실히 알려 주고, 불러오기 전에 누른 경우도 처리
+/* Portfolio library.js v1.23 (2026-12-03) : 게임 플레이 「위에 보이기 / 접어 두기」 저장 (library_settings 'featured')
+   v1.22 (2026-12-03) : 방문자에게 숨기기 — 분류 통째로(블렌더 파일 등) 또는 작업 하나씩 (library_settings 'visibility')
+   v1.21 : 링크 열기/닫기 저장 결과를 확실히 알려 주고, 불러오기 전에 누른 경우도 처리
    v1.20 : 프로젝트 링크 열림/닫힘 저장 (library_settings 'links'), 관리자 모드에서만 바꾸기
    v1.19 (2026-12-03) : 세계관별로 거르기 + 라이브러리 검색, 세계관 상세 창과 연동
    v1.18 (2026-12-03) : 사용 프로그램 이름·설명 수정, 모든 프로그램 빼기 (라이브러리 작업에도 함께 반영)
@@ -112,6 +114,16 @@ document.addEventListener('DOMContentLoaded', () => {
     let items = [];
     let filter = 'all';
     let filterTool = '';   // 소개의 사용 프로그램을 눌렀을 때 그 프로그램 작업만 보기
+
+    // 방문자에게 숨기기 (library_settings 'visibility')
+    //  - hiddenCategories : 분류 통째로 숨김 (예: ['blend'] → 블렌더 파일 전부)
+    //  - hiddenIds        : 작업 하나씩 숨김
+    //  관리자 모드에서는 숨긴 작업도 흐리게 보이고, 방문자 화면·첫 화면·개수·소개의 프로그램 집계에서는 빠짐
+    let visibility = { hiddenCategories: [], hiddenIds: [] };
+    const isHidden = (i) => visibility.hiddenCategories.includes(i.category)
+        || visibility.hiddenIds.map(String).includes(String(i.id));
+    const publicItems = () => items.filter(i => !isHidden(i));
+    const pool = () => session ? items : publicItems();
     let projectNames = {};
     const projectColors = {};   // 코드명 → 작품 고유 색
 
@@ -191,7 +203,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function loadProjectNames() {
         try {
-            const res = await fetch('data/links.json?v=1.21');
+            const res = await fetch('data/links.json?v=1.23');
             const links = await res.json();
             const seen = new Set();
             const options = '<option value="">프로젝트 없음</option>' + links
@@ -219,6 +231,7 @@ document.addEventListener('DOMContentLoaded', () => {
         adminBar.hidden = !isAdmin;
         uploadForm.hidden = !isAdmin;
         if (adminEmailEl) adminEmailEl.textContent = '';
+        renderFilter();
         renderItems();
         emitLinkState();
     }
@@ -226,22 +239,30 @@ document.addEventListener('DOMContentLoaded', () => {
     // ---------------------------------------------------------
     // 프로젝트 링크 열림/닫힘 (게임 플레이 섹션, app.js와 이벤트로 주고받음)
     // ---------------------------------------------------------
-    let linkStates = {};   // { 링크 id: true(열림) / false(닫힘) } — 저장된 것만, 나머지는 links.json 기본값
+    // links    : { 링크 id: true(열림) / false(닫힘) }
+    // featured : { 링크 id: true(위에 크게) / false(「다른 프로젝트」에 접어 둠) }
+    // 저장된 것만 들어 있고, 나머지는 links.json 기본값
+    let linkStates = {};
+    let featuredStates = {};
     let linkStatesReady = false;
     let linkLoad = null;
 
     function emitLinkState() {
         document.dispatchEvent(new CustomEvent('library:links-state', {
-            detail: { links: linkStates, isAdmin: !!session, ready: linkStatesReady }
+            detail: { links: linkStates, featured: featuredStates, isAdmin: !!session, ready: linkStatesReady }
         }));
     }
+
+    const asMap = (v) => (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
 
     function loadLinkStates() {
         linkLoad = (async () => {
             try {
-                const { data, error } = await client.from('library_settings').select('value').eq('key', 'links').maybeSingle();
+                const { data, error } = await client.from('library_settings').select('key, value').in('key', ['links', 'featured']);
                 if (error) console.warn('[링크 상태]', error.message);
-                linkStates = (!error && data?.value && typeof data.value === 'object' && !Array.isArray(data.value)) ? data.value : {};
+                const rows = Object.fromEntries((data || []).map(r => [r.key, r.value]));
+                linkStates = asMap(rows.links);
+                featuredStates = asMap(rows.featured);
                 linkStatesReady = !error;
             } catch (err) {
                 console.warn('[링크 상태]', err);
@@ -256,16 +277,19 @@ document.addEventListener('DOMContentLoaded', () => {
         emitLinkState();   // 화면을 저장된 상태로 되돌림
     }
 
+    // kind : 'links'(열기·닫기) 또는 'featured'(위에 보이기·접어 두기)
     document.addEventListener('library:set-link', async (e) => {
-        const { id, open } = e.detail || {};
-        if (!id) return;
+        const { id, kind = 'links', value } = e.detail || {};
+        const val = e.detail && 'open' in e.detail ? e.detail.open : value;
+        if (!id || !['links', 'featured'].includes(kind)) return;
         if (!client) return linkFail(id, setupProblem || '라이브러리(Supabase)에 연결되지 않아 저장하지 못했어요.');
         if (!session) return linkFail(id, '관리자 로그인이 풀렸어요. ` 또는 F2로 다시 로그인해 주세요.');
         if (linkLoad) await linkLoad;   // 저장된 상태를 먼저 받아 와야 다른 링크 상태를 덮어쓰지 않음
 
-        const next = { ...linkStates, [id]: !!open };
+        const current = kind === 'links' ? linkStates : featuredStates;
+        const next = { ...current, [id]: !!val };
         const { data, error } = await client.from('library_settings')
-            .upsert({ key: 'links', value: next, updated_at: new Date().toISOString() })
+            .upsert({ key: kind, value: next, updated_at: new Date().toISOString() })
             .select('value');
         if (error || !data || !data.length) {
             console.error('[링크 저장]', error || '저장된 줄이 없음 (권한 확인 필요)');
@@ -275,12 +299,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     ? '저장하려면 Supabase에 library_settings 표가 필요해요. supabase-setup.sql을 SQL Editor에서 다시 실행해 주세요.'
                 : /row-level security|permission|policy|42501/i.test(msg) || !error
                     ? '저장 권한이 없어요. 관리자 계정(admin@portfolio.local)으로 로그인했는지, supabase-setup.sql을 실행했는지 확인해 주세요.'
-                    : `링크 상태를 저장하지 못했어요. (${msg || '알 수 없는 오류'})`);
+                    : `저장하지 못했어요. (${msg || '알 수 없는 오류'})`);
         }
-        linkStates = data[0].value || next;
+        const saved = asMap(data[0].value);
+        if (kind === 'links') linkStates = saved; else featuredStates = saved;
         linkStatesReady = true;
         emitLinkState();
-        document.dispatchEvent(new CustomEvent('library:link-saved', { detail: { id, open: linkStates[id] === true } }));
+        document.dispatchEvent(new CustomEvent('library:link-saved', { detail: { id, kind, value: saved[id] === true, open: saved[id] === true } }));
     });
 
     // 관리자 모드 열기 : 이미 관리자면 나갈지 물어봄
@@ -357,6 +382,8 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         items = data || [];
+        await loadVisibility();
+        renderFilter();
         loadManualTools();
         setStatus('');
         renderItems();
@@ -393,7 +420,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderWorldFilter() {
         if (!worldFilterEl) return;
         const counts = {};
-        items.forEach(i => { const k = i.project || NO_WORLD; counts[k] = (counts[k] || 0) + 1; });
+        pool().forEach(i => { const k = i.project || NO_WORLD; counts[k] = (counts[k] || 0) + 1; });
         const order = Object.keys(projectNames);
         const keys = Object.keys(counts).sort((a, b) =>
             (a === NO_WORLD) - (b === NO_WORLD) || (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
@@ -402,14 +429,16 @@ document.addEventListener('DOMContentLoaded', () => {
         worldFilterEl.hidden = keys.length < 2;
         const row = worldFilterEl.closest('.library-filter-row');
         if (row) row.hidden = keys.length < 2;
-        worldFilterEl.innerHTML = `<button type="button" class="filter-btn ${!filterWorld ? 'active' : ''}" data-world="">전체 <span class="filter-count">${items.length}</span></button>`
+        worldFilterEl.innerHTML = `<button type="button" class="filter-btn ${!filterWorld ? 'active' : ''}" data-world="">전체 <span class="filter-count">${pool().length}</span></button>`
             + keys.map(k => {
                 const color = k === NO_WORLD ? '' : projectColors[k];
                 return `<button type="button" class="filter-btn world-chip ${filterWorld === k ? 'active' : ''}" data-world="${esc(k)}" style="${color ? `--world: ${esc(color)}` : ''}">${esc(k === NO_WORLD ? '세계관 없음' : worldName(k))} <span class="filter-count">${counts[k]}</span></button>`;
             }).join('');
         // 세계관 정리(app.js)에서 쓸 수 있도록 세계관별 작업 수를 알려 줌
-        window.__libraryWorldCounts = counts;
-        document.dispatchEvent(new CustomEvent('library:counts', { detail: counts }));
+        const publicCounts = {};
+        publicItems().forEach(i => { const k = i.project || NO_WORLD; publicCounts[k] = (publicCounts[k] || 0) + 1; });
+        window.__libraryWorldCounts = publicCounts;
+        document.dispatchEvent(new CustomEvent('library:counts', { detail: publicCounts }));
     }
 
     if (worldFilterEl) {
@@ -440,7 +469,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     function renderFilter() {
-        const tabs = [['all', '전체'], ...Object.entries(CATEGORIES)];
+        const tabs = [['all', '전체'], ...Object.entries(CATEGORIES)
+            .filter(([key]) => session || !visibility.hiddenCategories.includes(key))];
+        if (filter !== 'all' && !tabs.some(([key]) => key === filter)) filter = 'all';
         filterEl.innerHTML = tabs.map(([key, label]) =>
             `<button type="button" class="filter-btn ${filter === key ? 'active' : ''}" data-cat="${key}">${label}</button>`
         ).join('') + (filterTool
@@ -482,9 +513,10 @@ document.addEventListener('DOMContentLoaded', () => {
     let heroReelKey = '';
     function updateHeroReel() {
         if (!heroReel || !client) return;
-        const pick = items.find(i => i.hero && i.preview_path)
-                  || items.find(i => i.preview_path && i.preview_type === 'video')
-                  || items.find(i => i.preview_path && i.preview_type === 'image');
+        const shown = publicItems();   // 첫 화면은 관리자 모드에서도 방문자와 똑같이
+        const pick = shown.find(i => i.hero && i.preview_path)
+                  || shown.find(i => i.preview_path && i.preview_type === 'video')
+                  || shown.find(i => i.preview_path && i.preview_type === 'image');
         const key = pick ? pick.id + pick.preview_path : '';
         if (key === heroReelKey) return;
         heroReelKey = key;
@@ -503,10 +535,11 @@ document.addEventListener('DOMContentLoaded', () => {
         updateHeroReel();
         renderAboutTools();
         renderWorldFilter();
-        const list = items.filter(matchesFilter);
+        renderVisibilityControls();
+        const list = pool().filter(matchesFilter);
         const isAdmin = !!session;
         if (!list.length) {
-            listEl.innerHTML = `<p class="library-empty">${items.length
+            listEl.innerHTML = `<p class="library-empty">${pool().length
                 ? (searchText.trim() ? `「${esc(searchText.trim())}」에 맞는 작업이 없습니다. 다른 낱말로 찾거나 세계관·분류를 「전체」로 바꿔 보세요.` : '조건에 맞는 작업이 없습니다.')
                 : isAdmin ? '위의 파일 올리기에서 첫 작업을 올려 보세요.' : '공개된 작업이 아직 없습니다.'}</p>`;
             return;
@@ -514,11 +547,13 @@ document.addEventListener('DOMContentLoaded', () => {
         listEl.innerHTML = list.map(item => {
             const color = projectColors[item.project];
             const tools = Array.isArray(item.tools) ? item.tools : [];
+            const hidden = isAdmin && isHidden(item);
+            const byCategory = visibility.hiddenCategories.includes(item.category);
             return `
-            <article class="library-card" data-id="${esc(item.id)}" style="${color ? `--world: ${esc(color)}` : ''}">
+            <article class="library-card ${hidden ? 'is-hidden' : ''}" data-id="${esc(item.id)}" style="${color ? `--world: ${esc(color)}` : ''}">
                 ${previewHTML(item)}
                 <div class="library-info">
-                    <h3 class="library-title">${esc(item.title)}${isAdmin && item.hero ? ' <span class="library-hero-badge">첫 화면</span>' : ''}</h3>
+                    <h3 class="library-title">${esc(item.title)}${isAdmin && item.hero ? ' <span class="library-hero-badge">첫 화면</span>' : ''}${hidden ? ' <span class="library-hidden-badge">방문자에게 숨김</span>' : ''}</h3>
                     <p class="library-meta">
                         <span>${esc(CATEGORIES[item.category] || '기타')}</span>
                         ${item.project ? `<span class="library-project">${esc(projectNames[item.project] || item.project)}</span>` : ''}
@@ -535,6 +570,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         <button type="button" class="library-btn primary" data-action="download">다운로드</button>
                         <button type="button" class="library-btn ${item.hero ? 'is-hero' : ''}" data-action="hero"
                                 title="${item.preview_path ? '첫 화면 대표 영상으로 지정' : '미리보기 영상이나 이미지가 있어야 지정할 수 있어요'}">${item.hero ? '첫 화면에서 내리기' : '첫 화면에 걸기'}</button>
+                        <button type="button" class="library-btn" data-action="hide"
+                                ${byCategory ? `disabled title="「${esc(CATEGORIES[item.category])}」 분류 전체가 숨겨져 있어요. 위의 「방문자에게 숨길 분류」에서 풀 수 있어요."` : ''}>${hidden ? '다시 보이기' : '숨기기'}</button>
                         <button type="button" class="library-btn" data-action="edit">수정</button>
                         <button type="button" class="library-btn danger" data-action="delete">삭제</button>
                     </div>` : ''}
@@ -590,7 +627,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let viewerIndex = 0;
 
     function openViewer(id) {
-        viewerList = items.filter(i => matchesFilter(i) && i.preview_path);
+        viewerList = pool().filter(i => matchesFilter(i) && i.preview_path);
         viewerIndex = Math.max(0, viewerList.findIndex(i => String(i.id) === String(id)));
         if (!viewerList.length) return;
         showViewerItem();
@@ -687,6 +724,18 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // 첫 화면 대표 영상 지정 / 해제 (한 번에 하나만)
+        if (btn.dataset.action === 'hide') {
+            const ids = visibility.hiddenIds.map(String);
+            const id = String(item.id);
+            const next = { ...visibility, hiddenIds: ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id] };
+            btn.disabled = true;
+            const err = await saveVisibility(next);
+            btn.disabled = false;
+            if (err) { alertInline(btn, err); return; }
+            renderItems();
+            return;
+        }
+
         if (btn.dataset.action === 'hero') {
             if (!item.preview_path) {
                 alertInline(btn, '미리보기 영상이나 이미지가 있어야 첫 화면에 걸 수 있어요. 「수정」에서 미리보기를 추가해 주세요.');
@@ -726,6 +775,74 @@ document.addEventListener('DOMContentLoaded', () => {
             items = items.filter(i => i !== item);
             renderItems();
         }
+    });
+
+    // ---------------------------------------------------------
+    // 방문자에게 숨기기 저장·불러오기
+    // ---------------------------------------------------------
+    function cleanVisibility(v) {
+        return {
+            hiddenCategories: Array.isArray(v?.hiddenCategories) ? v.hiddenCategories.filter(k => k in CATEGORIES) : [],
+            hiddenIds: Array.isArray(v?.hiddenIds) ? v.hiddenIds.map(String) : []
+        };
+    }
+
+    async function loadVisibility() {
+        try {
+            const { data, error } = await client.from('library_settings').select('value').eq('key', 'visibility').maybeSingle();
+            if (!error && data?.value && typeof data.value === 'object') visibility = cleanVisibility(data.value);
+        } catch (_) { /* 표가 없으면 아무것도 숨기지 않음 */ }
+    }
+
+    // 성공하면 null, 실패하면 안내 문구
+    async function saveVisibility(next) {
+        if (!session) return '관리자 로그인이 풀렸어요. ` 또는 F2로 다시 로그인해 주세요.';
+        const value = cleanVisibility(next);
+        // 지워진 작업 id는 정리
+        value.hiddenIds = value.hiddenIds.filter(id => items.some(i => String(i.id) === id));
+        const { data, error } = await client.from('library_settings')
+            .upsert({ key: 'visibility', value, updated_at: new Date().toISOString() })
+            .select('value');
+        if (error || !data || !data.length) {
+            console.error('[숨기기 저장]', error || '저장된 줄이 없음');
+            const msg = error?.message || '';
+            return /library_settings|relation|schema cache|does not exist/i.test(msg)
+                ? '숨기기를 저장하려면 Supabase에 library_settings 표가 필요해요. supabase-setup.sql을 SQL Editor에서 실행해 주세요.'
+                : /row-level security|permission|policy|42501/i.test(msg) || !error
+                    ? '저장 권한이 없어요. 관리자 계정으로 로그인했는지, supabase-setup.sql을 실행했는지 확인해 주세요.'
+                    : `숨기기를 저장하지 못했어요. (${msg || '알 수 없는 오류'})`;
+        }
+        visibility = cleanVisibility(data[0].value);
+        return null;
+    }
+
+    // 관리자 막대 안 「방문자에게 숨길 분류」 체크
+    const visibilityBox = $('library-visibility');
+    const visibilityMsg = $('library-visibility-msg');
+    function renderVisibilityControls() {
+        if (!visibilityBox) return;
+        const counts = {};
+        items.forEach(i => { counts[i.category] = (counts[i.category] || 0) + 1; });
+        visibilityBox.innerHTML = Object.entries(CATEGORIES).map(([key, label]) => `
+            <label class="visibility-chip">
+                <input type="checkbox" data-hide-cat="${key}" ${visibility.hiddenCategories.includes(key) ? 'checked' : ''}>
+                ${esc(label)} <span class="filter-count">${counts[key] || 0}</span>
+            </label>`).join('');
+    }
+    visibilityBox?.addEventListener('change', async (e) => {
+        const box = e.target.closest('[data-hide-cat]');
+        if (!box) return;
+        const key = box.dataset.hideCat;
+        const cats = visibility.hiddenCategories.filter(k => k !== key);
+        if (box.checked) cats.push(key);
+        visibilityBox.querySelectorAll('input').forEach(i => { i.disabled = true; });
+        const err = await saveVisibility({ ...visibility, hiddenCategories: cats });
+        if (visibilityMsg) {
+            visibilityMsg.textContent = err || `「${CATEGORIES[key]}」 분류를 방문자에게 ${box.checked ? '숨겼어요' : '다시 보이게 했어요'}.`;
+            visibilityMsg.classList.toggle('is-error', !!err);
+        }
+        renderFilter();
+        renderItems();
     });
 
     function alertInline(anchor, text) {
@@ -1088,7 +1205,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function usedToolStats() {
         const used = {};
-        items.forEach(i => (Array.isArray(i.tools) ? i.tools : []).forEach(t => {
+        publicItems().forEach(i => (Array.isArray(i.tools) ? i.tools : []).forEach(t => {
             used[t] ||= { total: 0, cats: {} };
             used[t].total++;
             used[t].cats[i.category] = (used[t].cats[i.category] || 0) + 1;

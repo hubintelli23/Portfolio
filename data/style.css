@@ -1,4 +1,6 @@
-/* Portfolio style.css v1.21 (2026-12-03) : 저장 중 버튼 상태
+/* Portfolio style.css v1.23 (2026-12-03) : 게임 플레이 관리자 버튼 두 개 (링크 열기·닫기, 위에 보이기·접어 두기)
+   v1.22 (2026-12-03) : 방문자에게 숨기기 (분류 체크, 숨긴 카드 흐리게)
+   v1.21 : 저장 중 버튼 상태
    v1.20 : 닫힌 프로젝트 링크(준비 중), 관리자 링크 열기·닫기 버튼
    v1.19 (2026-12-03) : 라이브러리 세계관 거르기·검색, 세계관 상세 창 버튼
    v1.18 (2026-12-03) : 사용 프로그램 수정·빼기 버튼, 고치기 칸
@@ -396,6 +398,9 @@ img, video { max-width: 100%; }
 }
 .play-toggle.is-open { border-style: solid; border-color: var(--ink); color: var(--ink); }
 .play-toggle:disabled { opacity: 0.5; cursor: wait; }
+.play-toggles { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.play-toggle[data-feature-toggle] { border-style: solid; border-color: var(--rule); color: var(--ink); }
+.play-toggle[data-feature-toggle]:hover { border-color: var(--ink); }
 .play-msg { margin: 0 0 1.25rem; color: var(--danger); font-size: 0.95rem; }
 .play-msg.is-ok { color: var(--muted); }
 .play-msg:empty { display: none; }
@@ -618,6 +623,45 @@ body.is-admin .private-section:not(.is-on) { opacity: 0.85; }
     color: var(--muted);
 }
 .library-admin-bar strong { color: var(--ink); }
+.library-admin-bar { flex-wrap: wrap; }
+.library-visibility {
+    flex-basis: 100%;
+    margin: 0.25rem 0 0;
+    padding: 0.75rem 0 0;
+    border: 0;
+    border-top: 1px solid var(--rule);
+}
+.library-visibility legend { float: left; margin-right: 1rem; padding: 0.3rem 0; color: var(--ink); font-weight: 600; }
+.visibility-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.visibility-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    color: var(--ink);
+    cursor: pointer;
+}
+.visibility-chip:has(input:checked) { border-color: var(--ink); background: var(--bg); }
+.visibility-chip input { accent-color: var(--ink); margin: 0; }
+.visibility-msg { clear: both; margin: 0.6rem 0 0; font-size: 0.82rem; }
+.visibility-msg.is-error { color: var(--danger); }
+.library-card.is-hidden .library-thumb,
+.library-card.is-hidden .library-title,
+.library-card.is-hidden .library-meta,
+.library-card.is-hidden .library-desc { opacity: 0.45; }
+.library-hidden-badge {
+    display: inline-block;
+    margin-left: 0.4rem;
+    padding: 0.05rem 0.45rem;
+    border: 1px dashed var(--muted);
+    border-radius: 4px;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    vertical-align: middle;
+}
 .library-upload {
     display: flex;
     flex-direction: column;
