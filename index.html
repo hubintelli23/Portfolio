@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<!-- Portfolio index.html v1.23 (2026-12-03) : 게임 플레이 위에 보이기·접어 두기 (CSS·JS v1.23으로 갱신)
+<!-- Portfolio index.html v1.25 (2026-12-03) : 라이브러리 작업 목록 접기·펼치기, 세계관 정리 문구 수정 (CSS·JS v1.25로 갱신)
+     v1.24 (2026-12-03) : 세계관 정리 VFX (CSS·JS v1.24로 갱신)
+     v1.23 (2026-12-03) : 게임 플레이 위에 보이기·접어 두기 (CSS·JS v1.23으로 갱신)
      v1.22 (2026-12-03) : 라이브러리 「방문자에게 숨길 분류」 칸 추가 (CSS·JS v1.22로 갱신)
      v1.21 : 링크 열기/닫기 수정 (CSS·JS v1.21로 갱신)
      v1.20 : 프로젝트 링크 열림/닫힘 (CSS·JS v1.20으로 갱신)
@@ -35,7 +37,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;600;800&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="data/style.css?v=1.23">
+    <link rel="stylesheet" href="data/style.css?v=1.25">
 </head>
 <body>
     <div id="app">
@@ -155,6 +157,8 @@
                     </div>
                 </form>
 
+                <details class="more-block library-body" id="library-body" open>
+                <summary id="library-body-summary">작업 목록 접기</summary>
                 <div class="library-controls">
                     <input type="search" id="library-search" class="search-input library-search" placeholder="작업 이름, 설명, 프로그램 검색" aria-label="라이브러리 검색">
                     <div class="library-filter-row">
@@ -168,6 +172,7 @@
                 </div>
                 <p class="library-status" id="library-status" aria-live="polite"></p>
                 <div class="library-list" id="library-list"></div>
+                </details>
             </section>
 
             <!-- 2. 게임 플레이 : 아이콘을 누르면 각 게임 페이지로 이동 (data/links.json) -->
@@ -182,7 +187,7 @@
             <!-- 3. 게임 세계관 정리 : 프로젝트별 개요 (data/projects.json) -->
             <section class="works-section page-section" id="worlds-section" aria-labelledby="worlds-section-title">
                 <h2 class="section-title" id="worlds-section-title">게임 세계관 정리</h2>
-                <p class="section-desc">이펙트가 쓰이는 세계와 그 설정. 대표작 넷을 먼저 보여드리고, 나머지는 아래에 접어 두었습니다.</p>
+                <p class="section-desc">이펙트가 쓰이는 세계와 그 설정. 대표작을 보여드리고, 나머지는 아래에 접어 두었습니다.</p>
                 <div class="works-controls">
                     <div class="controls-bar">
                         <div class="search-container">
@@ -335,10 +340,10 @@
         </div>
     </div>
 
-    <script src="js/app.js?v=1.23"></script>
+    <script src="js/app.js?v=1.25"></script>
     <!-- 라이브러리 : Supabase 라이브러리 → 설정 → 라이브러리 코드 순서 -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-    <script src="js/library-config.js?v=1.23"></script>
-    <script src="js/library.js?v=1.23"></script>
+    <script src="js/library-config.js?v=1.25"></script>
+    <script src="js/library.js?v=1.25"></script>
 </body>
 </html>

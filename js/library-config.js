@@ -1,4 +1,4 @@
-/* Portfolio library-config.js v1.23 (2026-12-03) : 변경 없음 (버전 맞춤) — Supabase 주소·Publishable 키 입력 완료
+/* Portfolio library-config.js v1.25 (2026-12-03) : 변경 없음 (버전 맞춤) — Supabase 주소·Publishable 키 입력 완료
    라이브러리(Supabase) 연결 설정 — Supabase 프로젝트를 만든 뒤 아래 두 값을 채워 주세요.
    - SUPABASE_URL : Project Settings → API (또는 Data API)의 Project URL
    - SUPABASE_KEY : 같은 화면의 anon public 키 또는 Publishable 키 (sb_publishable_…)

@@ -1,4 +1,6 @@
-/* Portfolio library.js v1.23 (2026-12-03) : 게임 플레이 「위에 보이기 / 접어 두기」 저장 (library_settings 'featured')
+/* Portfolio library.js v1.25 (2026-12-03) : 작업 목록 접기·펼치기 (이 브라우저에 기억)
+   v1.24 (2026-12-03) : 세계관 정리에 VFX 보이기 — 관리자가 이펙트 작업을 「세계관에 걸기」로 고름 (visibility.worldVfxIds)
+   v1.23 (2026-12-03) : 게임 플레이 「위에 보이기 / 접어 두기」 저장 (library_settings 'featured')
    v1.22 (2026-12-03) : 방문자에게 숨기기 — 분류 통째로(블렌더 파일 등) 또는 작업 하나씩 (library_settings 'visibility')
    v1.21 : 링크 열기/닫기 저장 결과를 확실히 알려 주고, 불러오기 전에 누른 경우도 처리
    v1.20 : 프로젝트 링크 열림/닫힘 저장 (library_settings 'links'), 관리자 모드에서만 바꾸기
@@ -119,7 +121,10 @@ document.addEventListener('DOMContentLoaded', () => {
     //  - hiddenCategories : 분류 통째로 숨김 (예: ['blend'] → 블렌더 파일 전부)
     //  - hiddenIds        : 작업 하나씩 숨김
     //  관리자 모드에서는 숨긴 작업도 흐리게 보이고, 방문자 화면·첫 화면·개수·소개의 프로그램 집계에서는 빠짐
-    let visibility = { hiddenCategories: [], hiddenIds: [] };
+    //  - worldVfxIds      : 「세계관에 걸기」로 고른 이펙트 작업 (세계관 정리 목록·상세 창에 보임)
+    let visibility = { hiddenCategories: [], hiddenIds: [], worldVfxIds: [] };
+    const isWorldVfx = (i) => visibility.worldVfxIds.includes(String(i.id));
+    const WORLD_VFX_AUTO = 3;   // 고른 게 없는 세계관은 최근 이펙트를 이만큼 자동으로 보여 줌
     const isHidden = (i) => visibility.hiddenCategories.includes(i.category)
         || visibility.hiddenIds.map(String).includes(String(i.id));
     const publicItems = () => items.filter(i => !isHidden(i));
@@ -203,7 +208,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function loadProjectNames() {
         try {
-            const res = await fetch('data/links.json?v=1.23');
+            const res = await fetch('data/links.json?v=1.25');
             const links = await res.json();
             const seen = new Set();
             const options = '<option value="">프로젝트 없음</option>' + links
@@ -456,6 +461,32 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // ---------------------------------------------------------
+    // 작업 목록 접기·펼치기 (접었는지 이 브라우저에 기억)
+    // ---------------------------------------------------------
+    const bodyEl = $('library-body');
+    const bodySummary = $('library-body-summary');
+    const BODY_KEY = 'portfolio-library-open';
+    function updateBodySummary() {
+        if (!bodyEl || !bodySummary) return;
+        const n = pool().length;
+        bodySummary.textContent = bodyEl.open ? '작업 목록 접기' : `작업 목록 펼치기${n ? ` (${n}개)` : ''}`;
+    }
+    function openLibraryBody() { if (bodyEl && !bodyEl.open) bodyEl.open = true; }
+    if (bodyEl) {
+        try { if (localStorage.getItem(BODY_KEY) === 'closed') bodyEl.open = false; } catch (_) {}
+        bodyEl.addEventListener('toggle', () => {
+            try { localStorage.setItem(BODY_KEY, bodyEl.open ? 'open' : 'closed'); } catch (_) {}
+            updateBodySummary();
+        });
+        updateBodySummary();
+        // 「이펙트 작업 보기」나 메뉴의 라이브러리를 누르면 펼침
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('a[href="#library-section"]')) openLibraryBody();
+        });
+        if (location.hash === '#library-section') openLibraryBody();
+    }
+
     // 다른 곳(세계관 상세 창)에서 "이 세계관의 VFX 작업 보기"를 눌렀을 때
     document.addEventListener('library:show-world', (e) => {
         filterWorld = e.detail || '';
@@ -465,6 +496,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (searchEl) searchEl.value = '';
         renderFilter();
         renderItems();
+        openLibraryBody();
         section.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
@@ -536,6 +568,8 @@ document.addEventListener('DOMContentLoaded', () => {
         renderAboutTools();
         renderWorldFilter();
         renderVisibilityControls();
+        emitWorldVfx();
+        updateBodySummary();
         const list = pool().filter(matchesFilter);
         const isAdmin = !!session;
         if (!list.length) {
@@ -553,7 +587,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <article class="library-card ${hidden ? 'is-hidden' : ''}" data-id="${esc(item.id)}" style="${color ? `--world: ${esc(color)}` : ''}">
                 ${previewHTML(item)}
                 <div class="library-info">
-                    <h3 class="library-title">${esc(item.title)}${isAdmin && item.hero ? ' <span class="library-hero-badge">첫 화면</span>' : ''}${hidden ? ' <span class="library-hidden-badge">방문자에게 숨김</span>' : ''}</h3>
+                    <h3 class="library-title">${esc(item.title)}${isAdmin && item.hero ? ' <span class="library-hero-badge">첫 화면</span>' : ''}${isAdmin && isWorldVfx(item) ? ' <span class="library-hero-badge">세계관</span>' : ''}${hidden ? ' <span class="library-hidden-badge">방문자에게 숨김</span>' : ''}</h3>
                     <p class="library-meta">
                         <span>${esc(CATEGORIES[item.category] || '기타')}</span>
                         ${item.project ? `<span class="library-project">${esc(projectNames[item.project] || item.project)}</span>` : ''}
@@ -570,6 +604,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         <button type="button" class="library-btn primary" data-action="download">다운로드</button>
                         <button type="button" class="library-btn ${item.hero ? 'is-hero' : ''}" data-action="hero"
                                 title="${item.preview_path ? '첫 화면 대표 영상으로 지정' : '미리보기 영상이나 이미지가 있어야 지정할 수 있어요'}">${item.hero ? '첫 화면에서 내리기' : '첫 화면에 걸기'}</button>
+                        ${item.category === 'effect' ? `<button type="button" class="library-btn ${isWorldVfx(item) ? 'is-hero' : ''}" data-action="world"
+                                title="세계관 정리의 「${esc(item.project ? worldName(item.project) : '세계관')}」 항목에 이 이펙트를 보여 줍니다">${isWorldVfx(item) ? '세계관에서 내리기' : '세계관에 걸기'}</button>` : ''}
                         <button type="button" class="library-btn" data-action="hide"
                                 ${byCategory ? `disabled title="「${esc(CATEGORIES[item.category])}」 분류 전체가 숨겨져 있어요. 위의 「방문자에게 숨길 분류」에서 풀 수 있어요."` : ''}>${hidden ? '다시 보이기' : '숨기기'}</button>
                         <button type="button" class="library-btn" data-action="edit">수정</button>
@@ -626,8 +662,10 @@ document.addEventListener('DOMContentLoaded', () => {
     let viewerList = [];
     let viewerIndex = 0;
 
-    function openViewer(id) {
-        viewerList = pool().filter(i => matchesFilter(i) && i.preview_path);
+    function openViewer(id, ids) {
+        viewerList = ids
+            ? ids.map(x => items.find(i => String(i.id) === String(x))).filter(i => i && i.preview_path)
+            : pool().filter(i => matchesFilter(i) && i.preview_path);
         viewerIndex = Math.max(0, viewerList.findIndex(i => String(i.id) === String(id)));
         if (!viewerList.length) return;
         showViewerItem();
@@ -724,6 +762,27 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // 첫 화면 대표 영상 지정 / 해제 (한 번에 하나만)
+        if (btn.dataset.action === 'world') {
+            const on = !isWorldVfx(item);
+            if (on && !item.project) {
+                alertInline(btn, '세계관이 정해지지 않은 작업이에요. 「수정」에서 세계관(프로젝트)을 먼저 골라 주세요.');
+                return;
+            }
+            if (on && !item.preview_path) {
+                alertInline(btn, '미리보기 영상이나 이미지가 있어야 세계관에 걸 수 있어요. 「수정」에서 미리보기를 추가해 주세요.');
+                return;
+            }
+            const id = String(item.id);
+            const ids = visibility.worldVfxIds.filter(x => x !== id);
+            if (on) ids.push(id);
+            btn.disabled = true;
+            const err = await saveVisibility({ ...visibility, worldVfxIds: ids });
+            btn.disabled = false;
+            if (err) { alertInline(btn, err); return; }
+            renderItems();
+            return;
+        }
+
         if (btn.dataset.action === 'hide') {
             const ids = visibility.hiddenIds.map(String);
             const id = String(item.id);
@@ -783,7 +842,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function cleanVisibility(v) {
         return {
             hiddenCategories: Array.isArray(v?.hiddenCategories) ? v.hiddenCategories.filter(k => k in CATEGORIES) : [],
-            hiddenIds: Array.isArray(v?.hiddenIds) ? v.hiddenIds.map(String) : []
+            hiddenIds: Array.isArray(v?.hiddenIds) ? v.hiddenIds.map(String) : [],
+            worldVfxIds: Array.isArray(v?.worldVfxIds) ? v.worldVfxIds.map(String) : []
         };
     }
 
@@ -800,6 +860,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const value = cleanVisibility(next);
         // 지워진 작업 id는 정리
         value.hiddenIds = value.hiddenIds.filter(id => items.some(i => String(i.id) === id));
+        value.worldVfxIds = value.worldVfxIds.filter(id => items.some(i => String(i.id) === id));
         const { data, error } = await client.from('library_settings')
             .upsert({ key: 'visibility', value, updated_at: new Date().toISOString() })
             .select('value');
@@ -843,6 +904,41 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         renderFilter();
         renderItems();
+    });
+
+    // ---------------------------------------------------------
+    // 세계관 정리(app.js)에 보낼 VFX 목록
+    //   세계관마다 「세계관에 걸기」로 고른 이펙트 → 없으면 그 세계관의 최근 이펙트 몇 개
+    //   방문자에게 숨긴 작업과 미리보기가 없는 작업은 빠짐
+    // ---------------------------------------------------------
+    function emitWorldVfx() {
+        if (!client) return;
+        const effects = publicItems().filter(i => i.category === 'effect' && i.project && i.preview_path);
+        const byWorld = {};
+        effects.forEach(i => { (byWorld[i.project] ||= []).push(i); });
+        const map = {};
+        Object.entries(byWorld).forEach(([code, list]) => {
+            const picked = list.filter(isWorldVfx);
+            const shown = picked.length ? picked : list.slice(0, WORLD_VFX_AUTO);
+            map[code] = {
+                picked: picked.length > 0,
+                items: shown.map(i => ({
+                    id: String(i.id),
+                    title: i.title,
+                    type: i.preview_type === 'video' ? 'video' : 'image',
+                    url: client.storage.from(cfg.PREVIEW_BUCKET).getPublicUrl(i.preview_path).data.publicUrl,
+                    tools: Array.isArray(i.tools) ? i.tools : []
+                }))
+            };
+        });
+        window.__libraryWorldVfx = map;
+        document.dispatchEvent(new CustomEvent('library:world-vfx', { detail: map }));
+    }
+
+    // 세계관 정리에서 VFX를 누르면 그 세계관 VFX끼리 넘겨 보는 뷰어로 엶
+    document.addEventListener('library:open-vfx', (e) => {
+        const { id, ids } = e.detail || {};
+        if (id) openViewer(id, ids && ids.length ? ids : [id]);
     });
 
     function alertInline(anchor, text) {

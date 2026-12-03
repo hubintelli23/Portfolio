@@ -1,4 +1,6 @@
-/* Portfolio style.css v1.23 (2026-12-03) : 게임 플레이 관리자 버튼 두 개 (링크 열기·닫기, 위에 보이기·접어 두기)
+/* Portfolio style.css v1.25 (2026-12-03) : 라이브러리 작업 목록 접기·펼치기
+   v1.24 (2026-12-03) : 세계관 정리 VFX (목록 줄 미리보기, 상세 창 VFX 모음)
+   v1.23 (2026-12-03) : 게임 플레이 관리자 버튼 두 개 (링크 열기·닫기, 위에 보이기·접어 두기)
    v1.22 (2026-12-03) : 방문자에게 숨기기 (분류 체크, 숨긴 카드 흐리게)
    v1.21 : 저장 중 버튼 상태
    v1.20 : 닫힌 프로젝트 링크(준비 중), 관리자 링크 열기·닫기 버튼
@@ -408,6 +410,8 @@ img, video { max-width: 100%; }
 /* ---------- 게임 세계관 정리 : 목록 ---------- */
 .world-list { border-top: 1px solid var(--rule); }
 .more-block .world-list { margin-top: 1.5rem; }
+.library-body { margin-top: 0.5rem; }
+.library-body > .library-controls { margin-top: 1.5rem; }
 .world-row.is-featured { grid-template-columns: 11rem minmax(0, 1fr) 9rem; padding-top: 2.25rem; padding-bottom: 2.25rem; }
 .world-row.is-featured::before { top: 2.25rem; bottom: 2.25rem; }
 .world-row.is-featured .world-title { font-size: clamp(1.5rem, 2.4vw, 1.9rem); }
@@ -443,6 +447,51 @@ img, video { max-width: 100%; }
     background: #17181b;
 }
 .world-mark.bg-light { background: #ece8df; }
+
+/* 세계관 정리 : VFX 미리보기 */
+.vfx-thumb {
+    position: relative;
+    display: block;
+    padding: 0;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: #111214;
+    cursor: zoom-in;
+}
+.vfx-thumb video, .vfx-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.vfx-thumb:hover, .vfx-thumb:focus-visible { border-color: var(--world, var(--ink)); }
+.vfx-thumb.is-video::after {
+    content: "";
+    position: absolute;
+    right: 0.45rem;
+    bottom: 0.45rem;
+    border-style: solid;
+    border-width: 0.32rem 0 0.32rem 0.55rem;
+    border-color: transparent transparent transparent rgba(255, 255, 255, 0.85);
+    pointer-events: none;
+}
+.vfx-thumb.is-video:hover::after { opacity: 0; }
+.world-vfx {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+.world-vfx .vfx-thumb { width: 9.5rem; flex: 0 0 auto; }
+.world-vfx-more { color: var(--muted); font-size: 0.85rem; }
+.world-vfx-label { align-self: flex-start; color: var(--muted); font-size: 0.8rem; font-weight: 600; }
+.modal-vfx { margin: 1.75rem 0; }
+.modal-vfx h3 { margin: 0 0 0.85rem; font-size: 1rem; color: var(--ink); }
+.modal-vfx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 1rem; }
+.modal-vfx-item { margin: 0; }
+.modal-vfx-item .vfx-thumb { width: 100%; }
+.modal-vfx-item figcaption { margin-top: 0.45rem; font-size: 0.9rem; color: var(--ink); }
+.modal-vfx-item figcaption span { display: block; color: var(--muted); font-size: 0.8rem; }
+@media (max-width: 640px) {
+    .world-vfx .vfx-thumb { width: 6.5rem; }
+}
 .world-mark img { width: 100%; height: 100%; object-fit: contain; }
 .world-code { font-family: var(--display); font-weight: 800; font-size: 1.25rem; color: var(--world); }
 .world-title {

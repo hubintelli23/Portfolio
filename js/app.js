@@ -1,4 +1,6 @@
-/* Portfolio app.js v1.23 (2026-12-03) : 게임 플레이 「위에 보이기 / 접어 두기」 (관리자 모드, Supabase 저장)
+/* Portfolio app.js v1.25 (2026-12-03) : 세계관 정리 「VFX & Art」에 VFX가 걸린 세계관도 나옴, VFX 제목으로도 검색
+   v1.24 (2026-12-03) : 세계관 정리에 VFX — 목록 줄에 미리보기 3개, 상세 창에 그 세계관 VFX 모음 (누르면 크게 보기)
+   v1.23 (2026-12-03) : 게임 플레이 「위에 보이기 / 접어 두기」 (관리자 모드, Supabase 저장)
    v1.22 (2026-12-03) : 변경 없음 (버전 맞춤)
    v1.21 (2026-12-03) : 링크 열기/닫기 즉시 반영·저장 결과 안내, 닫힌 링크는 어디서든 클릭 차단, 마지막 상태 기억
    v1.20 (2026-12-03) : 프로젝트 링크 열림/닫힘 (닫힌 링크는 누를 수 없음, 관리자 모드에서 켜고 끔)
@@ -60,7 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 데이터 로딩
     async function fetchProjects() {
         try {
-            const response = await fetch('data/projects.json?v=1.23');
+            const response = await fetch('data/projects.json?v=1.25');
             if (!response.ok) throw new Error('데이터 로드 실패');
             projectsData = await response.json();
             renderHero(projectsData);
@@ -125,7 +127,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function fetchLinks() {
         if (!linkGrid) return;
         try {
-            const response = await fetch('data/links.json?v=1.23');
+            const response = await fetch('data/links.json?v=1.25');
             if (!response.ok) throw new Error('링크 데이터 로드 실패');
             linksData = await response.json();
             renderLinks(linksData);
@@ -470,7 +472,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // 1) 포트폴리오 기록 먼저 표시
         let local = [];
         try {
-            local = (await fetchJson('data/updates.json?v=1.23'))
+            local = (await fetchJson('data/updates.json?v=1.25'))
                 .map(u => ({ ...u, source: 'portfolio' }));
         } catch (error) {
             console.error(error);
@@ -630,9 +632,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const query = searchQuery.trim().toLowerCase();
 
         const filtered = projectsData.filter(project => {
-            const matchesCategory = currentCategory === 'all' || project.category === currentCategory;
+            // 「VFX & Art」 : 분류가 VFX & Art이거나, 라이브러리에서 VFX가 걸린 세계관
+            const matchesCategory = currentCategory === 'all' || project.category === currentCategory
+                || (currentCategory === 'VFX & Art' && vfxOf(project.code).length > 0);
             const matchesSearch = !query || 
                 project.title.toLowerCase().includes(query) ||
+                vfxOf(project.code).some(v => `${v.title} ${v.tools.join(' ')}`.toLowerCase().includes(query)) ||
                 project.summary.toLowerCase().includes(query) ||
                 project.description.toLowerCase().includes(query) ||
                 (project.tags && project.tags.some(tag => tag.toLowerCase().includes(query)));
@@ -668,6 +673,72 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // 세계관 정리 : 대표작은 크게, 나머지는 「다른 작업」으로 접기 (검색·분류 중에는 모두 펼침)
+    // ---------------------------------------------------------
+    // 세계관별 VFX (library.js가 라이브러리에서 골라 보내 줌)
+    // ---------------------------------------------------------
+    let worldVfx = window.__libraryWorldVfx || {};   // { 코드: { picked, items: [{ id, title, type, url, tools }] } }
+    const vfxOf = (code) => (worldVfx[code] && worldVfx[code].items) || [];
+
+    function vfxThumb(v, ids, extraClass = '') {
+        const media = v.type === 'video'
+            ? `<video src="${esc(v.url)}#t=0.1" muted loop playsinline preload="metadata" aria-hidden="true"></video>`
+            : `<img src="${esc(v.url)}" alt="" loading="lazy">`;
+        return `<button type="button" class="vfx-thumb ${extraClass} ${v.type === 'video' ? 'is-video' : ''}" data-vfx="${esc(v.id)}" data-vfx-ids="${esc(ids)}"
+                    aria-label="${esc(v.title)} 크게 보기">${media}</button>`;
+    }
+
+    // 목록 줄 : 미리보기 최대 3개
+    function worldVfxStrip(project) {
+        const list = vfxOf(project.code);
+        if (!list.length) return '';
+        const ids = list.map(v => v.id).join(',');
+        return `<div class="world-vfx" aria-label="VFX 미리보기"><span class="world-vfx-label">VFX</span>${list.slice(0, 3).map(v => vfxThumb(v, ids)).join('')}
+                ${list.length > 3 ? `<span class="world-vfx-more">+${list.length - 3}</span>` : ''}</div>`;
+    }
+
+    // 상세 창 : 그 세계관의 VFX 모음
+    function modalVfxHTML(project) {
+        const list = vfxOf(project.code);
+        if (!list.length) return '';
+        const ids = list.map(v => v.id).join(',');
+        return `
+            <section class="modal-vfx" aria-labelledby="modal-vfx-title">
+                <h3 id="modal-vfx-title">VFX</h3>
+                <div class="modal-vfx-grid">
+                    ${list.map(v => `
+                    <figure class="modal-vfx-item">
+                        ${vfxThumb(v, ids, 'is-large')}
+                        <figcaption>${esc(v.title)}${v.tools.length ? `<span>${v.tools.map(esc).join(', ')}</span>` : ''}</figcaption>
+                    </figure>`).join('')}
+                </div>
+            </section>`;
+    }
+
+    let openProjectRef = null;   // 지금 열려 있는 상세 창의 작품
+    document.addEventListener('library:world-vfx', (e) => {
+        worldVfx = e.detail || {};
+        if (projectsData.length) applyFilters();
+        const box = modalBody?.querySelector('[data-modal-vfx]');
+        if (box && openProjectRef) box.innerHTML = modalVfxHTML(openProjectRef);
+    });
+
+    // VFX 미리보기 영상 : 마우스를 올리면 재생, 떼면 정지
+    document.addEventListener('pointerover', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const v = e.target.closest('.vfx-thumb.is-video')?.querySelector('video');
+        if (v) { const p = v.play(); if (p) p.catch(() => {}); }
+    });
+    document.addEventListener('pointerout', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const t = e.target.closest('.vfx-thumb.is-video');
+        if (t && !t.contains(e.relatedTarget)) t.querySelector('video')?.pause();
+    });
+
+    function openVfx(btn) {
+        const ids = (btn.dataset.vfxIds || '').split(',').filter(Boolean);
+        document.dispatchEvent(new CustomEvent('library:open-vfx', { detail: { id: btn.dataset.vfx, ids } }));
+    }
+
     function worldRow(project) {
         const t = splitTitle(project.title);
         const color = project.color || worldColor(project.code);
@@ -683,6 +754,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <h3 class="world-title">${esc(t.ko)}${t.en ? ` <span class="world-en">${esc(t.en)}</span>` : ''}</h3>
                     <p class="world-summary">${esc(project.summary)}</p>
                     ${(project.tags || []).length ? `<p class="world-tags">${project.tags.map(esc).join(', ')}</p>` : ''}
+                    ${worldVfxStrip(project)}
                 </div>
                 <p class="world-side"><span>${esc(project.category)}</span>${project.date ? `<span>${esc(project.date)}</span>` : ''}</p>
             </article>`;
@@ -690,7 +762,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderProjects(items) {
         if (items.length === 0) {
-            gridEl.innerHTML = `<p class="world-empty">찾는 작품이 없습니다. 다른 낱말로 검색해 보세요.</p>`;
+            gridEl.innerHTML = `<p class="world-empty">${currentCategory === 'VFX & Art' && !searchQuery.trim()
+                ? '아직 VFX가 걸린 세계관이 없습니다. 라이브러리에 이펙트를 올리고 세계관을 정하면 여기에 나옵니다.'
+                : '찾는 작품이 없습니다. 다른 낱말로 검색해 보세요.'}</p>`;
             return;
         }
         const filtering = currentCategory !== 'all' || searchQuery.trim() !== '';
@@ -734,6 +808,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 상세 모달 열기 (유튜브 + 다중 이미지 갤러리 포함)
     gridEl.addEventListener('click', (e) => {
+        const vfx = e.target.closest('[data-vfx]');
+        if (vfx) { e.stopPropagation(); openVfx(vfx); return; }
         const card = e.target.closest('.project-card');
         if (!card) return;
         const project = projectsData.find(p => p.id === Number(card.getAttribute('data-id')));
@@ -741,6 +817,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     gridEl.addEventListener('keydown', (e) => {
         if (e.key !== 'Enter' && e.key !== ' ') return;
+        if (e.target.closest('[data-vfx]')) return;   // 버튼 자체 동작(클릭)에 맡김
         const card = e.target.closest('.project-card');
         if (!card) return;
         e.preventDefault();
@@ -794,17 +871,19 @@ document.addEventListener('DOMContentLoaded', () => {
             ? [linksData.find(l => l.id === project.linkId)].find(l => l && isLinkOpen(l))
             : linksData.find(l => l.code === project.code && isLinkOpen(l));
         const vfxCount = (window.__libraryWorldCounts || {})[project.code] || 0;   // 라이브러리(library.js)가 알려 준 작업 수
+        openProjectRef = project;
         modalBody.style.setProperty('--world', color || 'currentColor');
         modalBody.innerHTML = `
             <p class="modal-meta"><span>${esc(project.category)}</span>${project.date ? `<span>${esc(project.date)}</span>` : ''}</p>
             <h2 class="modal-title">${esc(t.ko)}</h2>
             ${t.en ? `<p class="modal-en">${esc(t.en)}</p>` : ''}
             <p class="modal-lead">${esc(project.summary)}</p>
+            <div data-modal-vfx>${modalVfxHTML(project)}</div>
             ${mediaSectionHTML}
             <div class="modal-text">${esc(project.description).split('\n').map(p => `<p>${p}</p>`).join('')}</div>
             ${(project.tags || []).length ? `<p class="world-tags">${project.tags.map(esc).join(', ')}</p>` : ''}
             <p class="modal-actions">
-                ${vfxCount ? `<button type="button" class="modal-play" data-show-world="${esc(project.code)}">이 세계관의 VFX 작업 보기 (${vfxCount})</button>` : ''}
+                ${vfxCount ? `<button type="button" class="modal-play" data-show-world="${esc(project.code)}">라이브러리에서 전체 보기 (${vfxCount})</button>` : ''}
                 ${link ? `<a class="modal-play ${vfxCount ? 'is-secondary' : ''}" href="${esc(link.url)}" data-link-id="${esc(link.id)}" target="_blank" rel="noopener noreferrer">플레이 페이지 열기</a>` : ''}
             </p>
         `;
@@ -814,6 +893,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 모달 내 갤러리 썸네일 클릭 이벤트 위임
     modalBody.addEventListener('click', (e) => {
+        const vfx = e.target.closest('[data-vfx]');
+        if (vfx) { openVfx(vfx); return; }
         const worldBtn = e.target.closest('[data-show-world]');
         if (worldBtn) {
             closeModal();
@@ -834,6 +915,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 모달 닫기 및 영상 재생 강제 종료
     function closeModal() {
+        openProjectRef = null;
         modalBackdrop.classList.remove('active');
         setTimeout(() => {
             modalBody.innerHTML = ''; // iframe 제거로 유튜브 소리 즉시 정지
@@ -845,7 +927,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.target === modalBackdrop) closeModal();
     });
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeModal();
+        if (e.key === 'Escape' && !document.querySelector('.library-viewer[open]')) closeModal();   // 크게 보기가 열려 있으면 그것만 닫힘
     });
 
     // =========================================================
@@ -856,7 +938,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function loadExtras() {
         let extras = {};
         try {
-            const res = await fetch('data/extras.json?v=1.23', { cache: 'no-cache' });
+            const res = await fetch('data/extras.json?v=1.25', { cache: 'no-cache' });
             if (res.ok) extras = await res.json();
         } catch { /* 파일이 없으면 모두 숨김 */ }
 
