@@ -1,6 +1,17 @@
 [
   {
     "date": "2026-12-29",
+    "time": "10:45",
+    "project": "PORTFOLIO",
+    "version": "v1.26.1",
+    "type": "수정",
+    "title": "스킬 이펙트 아웃라인 문구 정리",
+    "items": [
+      "아웃라인 맨 아래의 안내 문구 제거"
+    ]
+  },
+  {
+    "date": "2026-12-29",
     "time": "10:40",
     "project": "PORTFOLIO",
     "version": "v1.26",

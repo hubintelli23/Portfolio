@@ -1,8 +1,9 @@
-/* Portfolio skill-outline.js v1.26 (2026-12-29) : 새 파일 — 세계관 상세 창의 「스킬 이펙트 아웃라인」
+/* Portfolio skill-outline.js v1.26.1 (2026-12-29) : 맨 아래 안내 문구 제거
+   v1.26 (2026-12-29) : 새 파일 — 세계관 상세 창의 「스킬 이펙트 아웃라인」
    - projects.json의 "skillOutline"에 적힌 데이터 파일(예: data/skills-ats0.json)을 읽어서 보여 줌
    - 무기 탭을 누르면 그 무기의 스킬만 나옴. 내용은 JSON만 고치면 바뀜 */
 window.SkillOutline = (() => {
-    const VERSION = '1.26';
+    const VERSION = '1.26.1';
     const cache = {};
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, ch => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -85,8 +86,7 @@ window.SkillOutline = (() => {
             <div class="so-tabs" role="tablist" aria-label="무기">
                 ${data.weapons.map(w => `<button type="button" class="so-tab" role="tab" id="so-tab-${esc(w.id)}" aria-controls="so-panel" style="--so:${esc(w.color)}">${esc(w.name)}</button>`).join('')}
             </div>
-            <div class="so-panel" id="so-panel" role="tabpanel"></div>
-            <p class="so-note">${esc(data.note)}${data.noteLink ? ` <a href="${esc(data.noteLink.url)}" target="_blank" rel="noopener noreferrer">${esc(data.noteLink.label)}</a>` : ''}</p>`;
+            <div class="so-panel" id="so-panel" role="tabpanel"></div>`;
         const tabs = [...box.querySelectorAll('.so-tab')];
         tabs.forEach((tab, i) => tab.addEventListener('click', () => {
             show(box, data, i);
