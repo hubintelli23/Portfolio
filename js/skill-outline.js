@@ -1,9 +1,10 @@
-/* Portfolio skill-outline.js v1.26.1 (2026-12-29) : 맨 아래 안내 문구 제거
+/* Portfolio skill-outline.js v1.26.2 (2026-12-29) : 「폭풍 해방」 단계별 타수·피해 표, 바뀐 그림이 바로 보이게 그림 주소에 버전 붙임
+   v1.26.1 (2026-12-29) : 맨 아래 안내 문구 제거
    v1.26 (2026-12-29) : 새 파일 — 세계관 상세 창의 「스킬 이펙트 아웃라인」
    - projects.json의 "skillOutline"에 적힌 데이터 파일(예: data/skills-ats0.json)을 읽어서 보여 줌
    - 무기 탭을 누르면 그 무기의 스킬만 나옴. 내용은 JSON만 고치면 바뀜 */
 window.SkillOutline = (() => {
-    const VERSION = '1.26.1';
+    const VERSION = '1.26.2';
     const cache = {};
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, ch => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -28,27 +29,40 @@ window.SkillOutline = (() => {
 
     function settings(skill) {
         if (skill.stages) {
-            const row = (label, get) => `<tr><th scope="row">${esc(label)}</th>${skill.stages.map(s => `<td>${esc(num(get(s)))}</td>`).join('')}</tr>`;
-            return `<div class="so-table"><table>
-                <thead><tr><th scope="col">단계</th>${skill.stages.map(s => `<th scope="col">${esc(s.name)}</th>`).join('')}</tr></thead>
-                <tbody>${row('모으는 시간', s => s.charge)}${row('피해', s => s.damage)}${row('참격 거리', s => s.range)}
-                ${Object.keys(skill.stages[0].traits).map(k => row(k, s => s.traits[k])).join('')}
-                ${Object.keys(skill.stages[0].shape).map(k => row(k, s => s.shape[k])).join('')}</tbody></table></div>`;
+            // 표 하나 : list의 이름이 열, rows의 [이름, 값 꺼내는 함수]가 줄
+            const table = (corner, list, rows) => `<div class="so-table"><table>
+                <thead><tr><th scope="col">${corner}</th>${list.map(x => `<th scope="col">${esc(x.name)}</th>`).join('')}</tr></thead>
+                <tbody>${rows.map(([label, get]) => `<tr><th scope="row">${esc(label)}</th>${list.map(x => `<td>${esc(num(get(x)))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+            const first = skill.stages[0];
+            return table('타격', skill.stages, [
+                ['참격 거리', s => s.range],
+                ...Object.keys(first.traits).map(k => [k, s => s.traits[k]]),
+                ...Object.keys(first.shape).map(k => [k, s => s.shape[k]])
+            ]);
         }
         return `<dl class="so-traits">${Object.entries(skill.traits).map(traitRow).join('')}</dl>
             <dl class="so-shape">${Object.entries(skill.shape).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(num(v))}</dd></div>`).join('')}</dl>`;
     }
 
+    // 모으는 단계별 타수와 피해 (폭풍 해방)
+    function levelsHTML(levels) {
+        const rows = [['모으는 시간', 'charge'], ['돌진 참격', 'hits'], ['타격별 피해', 'damage'], ['피해 합계', 'total']];
+        return `<div class="so-table so-levels"><table>
+            <thead><tr><th scope="col">단계</th>${levels.map(l => `<th scope="col">${esc(l.name)}</th>`).join('')}</tr></thead>
+            <tbody>${rows.map(([label, key]) => `<tr><th scope="row">${label}</th>${levels.map(l => `<td>${esc(l[key])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    }
+
     function skillHTML(skill) {
         const images = skill.stages
-            ? `<div class="so-stages">${skill.stages.map(s => `<figure><img src="${esc(s.image)}" alt="${esc(skill.name)} ${esc(s.name)} 미리보기" width="603" height="338"><figcaption>${esc(s.name)}</figcaption></figure>`).join('')}</div>`
-            : `<img class="so-image" src="${esc(skill.image)}" alt="${esc(skill.name)} 미리보기" width="603" height="338">`;
+            ? `<div class="so-stages">${skill.stages.map(s => `<figure><img src="${esc(s.image)}?v=${VERSION}" alt="${esc(skill.name)} ${esc(s.name)} 미리보기" width="603" height="338"><figcaption>${esc(s.name)}${s.when ? ` <span>${esc(s.when)}</span>` : ''}</figcaption></figure>`).join('')}</div>`
+            : `<img class="so-image" src="${esc(skill.image)}?v=${VERSION}" alt="${esc(skill.name)} 미리보기" width="603" height="338">`;
         return `
             <article class="so-skill">
                 ${images}
                 <h4 class="so-name"><span class="so-key">${esc(skill.key)}</span>${esc(skill.name)}${skill.temporary ? ' <small>임시 이름</small>' : ''}</h4>
                 <p class="so-summary">${esc(skill.summary)}</p>
                 <ol class="so-timeline">${skill.timeline.map(t => `<li><b>${esc(t.time)}</b><span>${esc(t.text)}</span></li>`).join('')}</ol>
+                ${skill.levels ? levelsHTML(skill.levels) : ''}
                 <p class="so-kind"><span>속성 <b>${esc(skill.element)}</b></span><span>궤적 <b>${esc(skill.path)}</b></span></p>
                 <ul class="so-colors" aria-label="색">${skill.colors.map(c => `<li><i style="background:${esc(c.hex)}"></i>${esc(c.name)}<code>${esc(c.hex)}</code></li>`).join('')}</ul>
                 <details class="so-more"><summary>성질과 모양 수치 보기</summary>${settings(skill)}</details>
