@@ -38,7 +38,8 @@
       "System Design"
     ],
     "featured": true,
-    "linkId": "ATS-0"
+    "linkId": "ATS-0",
+    "skillOutline": "data/skills-ats0.json"
   },
   {
     "id": 3,

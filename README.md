@@ -1,6 +1,6 @@
 # 서월빛 포트폴리오
 
-> README v1.25 (2026-12-03)
+> README v1.26 (2026-12-29)
 
 게임 디자인 · 시나리오 · VFX 작업물을 모아 둔 개인 포트폴리오 사이트예요.
 GitHub Pages로 배포하며, 각 프로젝트 페이지(hubintelli23.github.io)로 바로 이동할 수 있어요.
@@ -29,6 +29,13 @@ GitHub Pages로 배포하며, 각 프로젝트 페이지(hubintelli23.github.io)
 - 한 세계관에 고른 작업이 하나도 없으면 그 세계관의 최근 이펙트 3개를 자동으로 보여 줘요. 방문자에게 숨긴 작업은 나오지 않아요.
 - 고른 목록은 Supabase `library_settings`의 `visibility` 안 `worldVfxIds`에 저장돼요.
 - 세계관 정리의 「VFX & Art」를 누르면 VFX가 걸린 세계관이 모두 나와요. VFX 제목이나 프로그램 이름으로도 검색돼요.
+
+## 스킬 이펙트 아웃라인
+
+- 세계관 정리의 「액팅소울 : 0」에서 「스킬 이펙트 아웃라인 보기」를 누르면 상세 창에 무기별 스킬 이펙트 설계가 나와요.
+- **내용 고치기:** `data/skills-ats0.json`에서 무기(`weapons`)와 스킬(`skills`)의 글, 색, 수치를 고쳐요. 그림은 `images/skills/ats0/`에 있어요.
+- **정식 이름으로 바꾸기:** 스킬의 `name`을 고치고 `"temporary": true` 줄을 지우면 「임시 이름」 표시가 사라져요.
+- **다른 작품에도 넣기:** 같은 형식의 JSON을 만들고 `data/projects.json`의 그 작품에 `"skillOutline": "data/파일이름.json"`을 적어요.
 
 ## 라이브러리 작업 목록 접기
 
@@ -116,6 +123,7 @@ index.html              페이지 본체
 js/
   app.js                바로가기 · 업데이트 로그 · 작업물 아카이브 · 테마
   library.js            라이브러리 · 관리자 모드
+  skill-outline.js      세계관 상세 창의 스킬 이펙트 아웃라인
   library-config.js     라이브러리(Supabase) 연결 설정
   (data/extras.json     버추얼 Live2D · 에셋 판매 섹션 내용과 켜기/끄기)
 data/
@@ -123,7 +131,9 @@ data/
   links.json            PLAY 바로가기 목록
   projects.json         WORKS 작업물 설명
   updates.json          포트폴리오 업데이트 기록
+  skills-ats0.json      액팅소울 시즌 1 스킬 이펙트 아웃라인 내용
 images/
+  skills/ats0/          스킬 이펙트 미리보기 그림 20장
   logos/                프로젝트 로고 (ats-s1, ats-s2, y, fd, oo, gl, xf, mft)
 ```
 
@@ -214,6 +224,7 @@ images/
 
 | 버전 | 날짜 | 내용 |
 | --- | --- | --- |
+| v1.26 | 2026-12-29 | 세계관 정리의 「액팅소울 : 0」에 스킬 이펙트 아웃라인 (무기 9종, 스킬 18개) |
 | v1.20 | 2026-12-03 | 프로젝트 링크 열림/닫힘 (KC·AOM 기본 닫힘, 관리자 모드에서 켜고 끔) |
 | v1.21 | 2026-12-03 | 링크 열기·닫기 수정 (즉시 반영, 저장 결과 안내, 실패 시 되돌림, 어디서든 클릭 차단) |
 | v1.22 | 2026-12-03 | 라이브러리 방문자에게 숨기기 (분류 통째로, 작업 하나씩) |

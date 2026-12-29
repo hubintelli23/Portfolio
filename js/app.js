@@ -1,4 +1,5 @@
-/* Portfolio app.js v1.25 (2026-12-03) : 세계관 정리 「VFX & Art」에 VFX가 걸린 세계관도 나옴, VFX 제목으로도 검색
+/* Portfolio app.js v1.26 (2026-12-29) : 세계관 정리에 「스킬 이펙트 아웃라인」 — 목록 줄 버튼, 상세 창 (projects.json의 skillOutline)
+   v1.25 (2026-12-03) : 세계관 정리 「VFX & Art」에 VFX가 걸린 세계관도 나옴, VFX 제목으로도 검색
    v1.24 (2026-12-03) : 세계관 정리에 VFX — 목록 줄에 미리보기 3개, 상세 창에 그 세계관 VFX 모음 (누르면 크게 보기)
    v1.23 (2026-12-03) : 게임 플레이 「위에 보이기 / 접어 두기」 (관리자 모드, Supabase 저장)
    v1.22 (2026-12-03) : 변경 없음 (버전 맞춤)
@@ -62,7 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 데이터 로딩
     async function fetchProjects() {
         try {
-            const response = await fetch('data/projects.json?v=1.25');
+            const response = await fetch('data/projects.json?v=1.26');
             if (!response.ok) throw new Error('데이터 로드 실패');
             projectsData = await response.json();
             renderHero(projectsData);
@@ -127,7 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function fetchLinks() {
         if (!linkGrid) return;
         try {
-            const response = await fetch('data/links.json?v=1.25');
+            const response = await fetch('data/links.json?v=1.26');
             if (!response.ok) throw new Error('링크 데이터 로드 실패');
             linksData = await response.json();
             renderLinks(linksData);
@@ -472,7 +473,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // 1) 포트폴리오 기록 먼저 표시
         let local = [];
         try {
-            local = (await fetchJson('data/updates.json?v=1.25'))
+            local = (await fetchJson('data/updates.json?v=1.26'))
                 .map(u => ({ ...u, source: 'portfolio' }));
         } catch (error) {
             console.error(error);
@@ -755,6 +756,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <p class="world-summary">${esc(project.summary)}</p>
                     ${(project.tags || []).length ? `<p class="world-tags">${project.tags.map(esc).join(', ')}</p>` : ''}
                     ${worldVfxStrip(project)}
+                    ${project.skillOutline ? `<button type="button" class="world-outline" data-outline>스킬 이펙트 아웃라인 보기</button>` : ''}
                 </div>
                 <p class="world-side"><span>${esc(project.category)}</span>${project.date ? `<span>${esc(project.date)}</span>` : ''}</p>
             </article>`;
@@ -813,18 +815,19 @@ document.addEventListener('DOMContentLoaded', () => {
         const card = e.target.closest('.project-card');
         if (!card) return;
         const project = projectsData.find(p => p.id === Number(card.getAttribute('data-id')));
-        if (project) openProject(project);
+        if (project) openProject(project, !!e.target.closest('[data-outline]'));
     });
     gridEl.addEventListener('keydown', (e) => {
         if (e.key !== 'Enter' && e.key !== ' ') return;
-        if (e.target.closest('[data-vfx]')) return;   // 버튼 자체 동작(클릭)에 맡김
+        if (e.target.closest('[data-vfx], [data-outline]')) return;   // 버튼 자체 동작(클릭)에 맡김
         const card = e.target.closest('.project-card');
         if (!card) return;
         e.preventDefault();
         card.click();
     });
 
-    function openProject(project) {
+    // toOutline : 목록의 「스킬 이펙트 아웃라인 보기」로 열면 그 자리로 바로 내려감
+    function openProject(project, toOutline = false) {
 
         // 1. 유튜브 임베드 HTML 생성
         const videoHTML = project.youtubeId ? `
@@ -881,6 +884,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div data-modal-vfx>${modalVfxHTML(project)}</div>
             ${mediaSectionHTML}
             <div class="modal-text">${esc(project.description).split('\n').map(p => `<p>${p}</p>`).join('')}</div>
+            ${project.skillOutline ? '<section class="skill-outline" data-skill-outline></section>' : ''}
             ${(project.tags || []).length ? `<p class="world-tags">${project.tags.map(esc).join(', ')}</p>` : ''}
             <p class="modal-actions">
                 ${vfxCount ? `<button type="button" class="modal-play" data-show-world="${esc(project.code)}">라이브러리에서 전체 보기 (${vfxCount})</button>` : ''}
@@ -888,7 +892,14 @@ document.addEventListener('DOMContentLoaded', () => {
             </p>
         `;
         modalBackdrop.classList.add('active');
-        modalClose.focus();
+        modalBackdrop.querySelector('.modal-content').scrollTop = 0;
+        modalClose.focus({ preventScroll: true });
+        const outlineBox = modalBody.querySelector('[data-skill-outline]');
+        if (outlineBox && window.SkillOutline) {
+            window.SkillOutline.mount(outlineBox, project.skillOutline).then(() => {
+                if (toOutline && outlineBox.isConnected) outlineBox.scrollIntoView({ block: 'start' });
+            });
+        }
     }
 
     // 모달 내 갤러리 썸네일 클릭 이벤트 위임
@@ -938,7 +949,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function loadExtras() {
         let extras = {};
         try {
-            const res = await fetch('data/extras.json?v=1.25', { cache: 'no-cache' });
+            const res = await fetch('data/extras.json?v=1.26', { cache: 'no-cache' });
             if (res.ok) extras = await res.json();
         } catch { /* 파일이 없으면 모두 숨김 */ }
 

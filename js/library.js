@@ -1,4 +1,5 @@
-/* Portfolio library.js v1.25 (2026-12-03) : 작업 목록 접기·펼치기 (이 브라우저에 기억)
+/* Portfolio library.js v1.26 (2026-12-29) : 변경 없음 (버전 맞춤)
+   v1.25 (2026-12-03) : 작업 목록 접기·펼치기 (이 브라우저에 기억)
    v1.24 (2026-12-03) : 세계관 정리에 VFX 보이기 — 관리자가 이펙트 작업을 「세계관에 걸기」로 고름 (visibility.worldVfxIds)
    v1.23 (2026-12-03) : 게임 플레이 「위에 보이기 / 접어 두기」 저장 (library_settings 'featured')
    v1.22 (2026-12-03) : 방문자에게 숨기기 — 분류 통째로(블렌더 파일 등) 또는 작업 하나씩 (library_settings 'visibility')
@@ -208,7 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function loadProjectNames() {
         try {
-            const res = await fetch('data/links.json?v=1.25');
+            const res = await fetch('data/links.json?v=1.26');
             const links = await res.json();
             const seen = new Set();
             const options = '<option value="">프로젝트 없음</option>' + links
