@@ -69,6 +69,23 @@ window.SkillOutline = (() => {
             </article>`;
     }
 
+    // 직접 만든 기본 공격 이펙트 : weapon.basic = { summary, media: [{ src, poster, caption }] }
+    // src가 mp4·webm이면 소리 없이 반복 재생(움직임 줄이기 설정이면 재생 단추), 아니면 그림. basic이 없으면 칸이 안 나옴
+    function basicHTML(weapon) {
+        if (!weapon.basic?.media?.length) return '';
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const label = (m) => esc(`${weapon.name} 기본 공격${m.caption ? ` ${m.caption}` : ''}`);
+        const item = (m) => /\.(mp4|webm)$/i.test(m.src)
+            ? `<video src="${esc(m.src)}?v=${VERSION}"${m.poster ? ` poster="${esc(m.poster)}?v=${VERSION}"` : ''} aria-label="${label(m)}" muted loop playsinline ${still ? 'controls preload="metadata"' : 'autoplay'}></video>`
+            : `<img src="${esc(m.src)}?v=${VERSION}" alt="${label(m)}">`;
+        return `
+            <article class="so-skill so-basic">
+                <div class="so-media">${weapon.basic.media.map(m => `<figure>${item(m)}${m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : ''}</figure>`).join('')}</div>
+                <h4 class="so-name">기본 공격 <small>Blender로 직접 제작</small></h4>
+                ${weapon.basic.summary ? `<p class="so-summary">${esc(weapon.basic.summary)}</p>` : ''}
+            </article>`;
+    }
+
     function show(box, data, index, focus) {
         const weapon = data.weapons[index];
         box.querySelectorAll('.so-tab').forEach((tab, i) => {
@@ -79,7 +96,7 @@ window.SkillOutline = (() => {
         const panel = box.querySelector('.so-panel');
         panel.style.setProperty('--so', weapon.color);
         panel.setAttribute('aria-labelledby', `so-tab-${weapon.id}`);
-        panel.innerHTML = `<p class="so-weapon-desc">${esc(weapon.desc)}</p>${weapon.skills.map(skillHTML).join('')}`;
+        panel.innerHTML = `<p class="so-weapon-desc">${esc(weapon.desc)}</p>${basicHTML(weapon)}${(weapon.skills || []).map(skillHTML).join('')}`;
     }
 
     // 상세 창 안의 빈 자리(box)에 아웃라인을 그림

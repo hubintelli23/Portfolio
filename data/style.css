@@ -988,6 +988,10 @@ body.viewer-open { overflow: hidden; }
 .so-stages figure { margin: 0; }
 .so-stages figcaption { margin-top: 0.3rem; color: var(--muted); font-size: 0.875rem; }
 .so-stages figcaption span { display: block; font-size: 0.8125rem; }
+.so-media { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 0.6rem; }
+.so-media figure { margin: 0; }
+.so-media img, .so-media video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; border-radius: var(--radius); background: #111214; }
+.so-media figcaption { margin-top: 0.3rem; color: var(--muted); font-size: 0.875rem; }
 .so-levels { margin-top: 1rem; }
 .so-name { margin: 1rem 0 0; font-size: 1.15rem; font-weight: 600; line-height: 1.45; }
 .so-name small { color: var(--muted); font-weight: 400; font-size: 0.875rem; }
