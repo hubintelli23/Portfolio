@@ -1,10 +1,10 @@
-/* Portfolio skill-outline.js v1.26.2 (2026-12-29) : 「폭풍 해방」 단계별 타수·피해 표, 바뀐 그림이 바로 보이게 그림 주소에 버전 붙임
+/* Portfolio skill-outline.js v1.26.3 (2026-12-29) : 변경 없음 (버전 맞춤)
    v1.26.1 (2026-12-29) : 맨 아래 안내 문구 제거
    v1.26 (2026-12-29) : 새 파일 — 세계관 상세 창의 「스킬 이펙트 아웃라인」
    - projects.json의 "skillOutline"에 적힌 데이터 파일(예: data/skills-ats0.json)을 읽어서 보여 줌
    - 무기 탭을 누르면 그 무기의 스킬만 나옴. 내용은 JSON만 고치면 바뀜 */
 window.SkillOutline = (() => {
-    const VERSION = '1.26.2';
+    const VERSION = '1.26.3';
     const cache = {};
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, ch => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'

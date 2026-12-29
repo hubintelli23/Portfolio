@@ -1,6 +1,17 @@
 [
   {
     "date": "2026-12-29",
+    "time": "12:12",
+    "project": "PORTFOLIO",
+    "version": "v1.26.3",
+    "type": "수정",
+    "title": "스킬 이펙트 아웃라인 무기 순서 변경",
+    "items": [
+      "이그니스를 테로르 앞으로 옮김"
+    ]
+  },
+  {
+    "date": "2026-12-29",
     "time": "11:55",
     "project": "PORTFOLIO",
     "version": "v1.26.2",

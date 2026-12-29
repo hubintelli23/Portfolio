@@ -1,4 +1,4 @@
-/* Portfolio app.js v1.26.2 (2026-12-29) : 변경 없음 (버전 맞춤)
+/* Portfolio app.js v1.26.3 (2026-12-29) : 변경 없음 (버전 맞춤)
    v1.26.1 (2026-12-29) : 변경 없음 (버전 맞춤)
    v1.26 (2026-12-29) : 세계관 정리에 「스킬 이펙트 아웃라인」 — 목록 줄 버튼, 상세 창 (projects.json의 skillOutline)
    v1.25 (2026-12-03) : 세계관 정리 「VFX & Art」에 VFX가 걸린 세계관도 나옴, VFX 제목으로도 검색
@@ -65,7 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 데이터 로딩
     async function fetchProjects() {
         try {
-            const response = await fetch('data/projects.json?v=1.26.2');
+            const response = await fetch('data/projects.json?v=1.26.3');
             if (!response.ok) throw new Error('데이터 로드 실패');
             projectsData = await response.json();
             renderHero(projectsData);
@@ -130,7 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function fetchLinks() {
         if (!linkGrid) return;
         try {
-            const response = await fetch('data/links.json?v=1.26.2');
+            const response = await fetch('data/links.json?v=1.26.3');
             if (!response.ok) throw new Error('링크 데이터 로드 실패');
             linksData = await response.json();
             renderLinks(linksData);
@@ -475,7 +475,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // 1) 포트폴리오 기록 먼저 표시
         let local = [];
         try {
-            local = (await fetchJson('data/updates.json?v=1.26.2'))
+            local = (await fetchJson('data/updates.json?v=1.26.3'))
                 .map(u => ({ ...u, source: 'portfolio' }));
         } catch (error) {
             console.error(error);
@@ -951,7 +951,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function loadExtras() {
         let extras = {};
         try {
-            const res = await fetch('data/extras.json?v=1.26.2', { cache: 'no-cache' });
+            const res = await fetch('data/extras.json?v=1.26.3', { cache: 'no-cache' });
             if (res.ok) extras = await res.json();
         } catch { /* 파일이 없으면 모두 숨김 */ }
 
