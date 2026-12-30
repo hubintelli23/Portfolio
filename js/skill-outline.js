@@ -1,10 +1,11 @@
-/* Portfolio skill-outline.js v1.27 (2026-12-30) : 헤일로 탭 — live가 있으면 「움직이는 이펙트 보기」, 속성·수치가 없으면 그 줄은 숨김
+/* Portfolio skill-outline.js v1.28 (2026-12-30) : 연출 가안 단계 그림(steps), 기본 공격 칸(basic)
+   v1.27 (2026-12-30) : 헤일로 탭 — live가 있으면 「움직이는 이펙트 보기」, 속성·수치가 없으면 그 줄은 숨김
    v1.26.1 (2026-12-29) : 맨 아래 안내 문구 제거
    v1.26 (2026-12-29) : 새 파일 — 세계관 상세 창의 「스킬 이펙트 아웃라인」
    - projects.json의 "skillOutline"에 적힌 데이터 파일(예: data/skills-ats0.json)을 읽어서 보여 줌
    - 무기 탭을 누르면 그 무기의 스킬만 나옴. 내용은 JSON만 고치면 바뀜 */
 window.SkillOutline = (() => {
-    const VERSION = '1.27';
+    const VERSION = '1.28';
     const cache = {};
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, ch => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -52,6 +53,12 @@ window.SkillOutline = (() => {
             <tbody>${rows.map(([label, key]) => `<tr><th scope="row">${label}</th>${levels.map(l => `<td>${esc(l[key])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     }
 
+    // 연출 가안 : 예고부터 마무리까지 단계별 그림
+    function stepsHTML(skill) {
+        return `<h5 class="so-sub">연출 가안</h5>
+            <div class="so-steps">${skill.steps.map(s => `<figure><img src="${esc(s.image)}?v=${VERSION}" alt="${esc(skill.name)} ${esc(s.name)}" width="840" height="525" loading="lazy"><figcaption><b>${esc(s.name)}</b> ${esc(s.time)}<span>${esc(s.text)}</span></figcaption></figure>`).join('')}</div>`;
+    }
+
     function skillHTML(skill) {
         const images = skill.stages
             ? `<div class="so-stages">${skill.stages.map(s => `<figure><img src="${esc(s.image)}?v=${VERSION}" alt="${esc(skill.name)} ${esc(s.name)} 미리보기" width="603" height="338"><figcaption>${esc(s.name)}${s.when ? ` <span>${esc(s.when)}</span>` : ''}</figcaption></figure>`).join('')}</div>`
@@ -62,11 +69,29 @@ window.SkillOutline = (() => {
                 <h4 class="so-name"><span class="so-key">${esc(skill.key)}</span>${esc(skill.name)}${skill.temporary ? ' <small>임시 이름</small>' : ''}</h4>
                 <p class="so-summary">${esc(skill.summary)}</p>
                 ${skill.live ? `<a class="so-live" href="${esc(skill.live)}" target="_blank" rel="noopener">움직이는 이펙트 보기</a>` : ''}
-                <ol class="so-timeline">${skill.timeline.map(t => `<li><b>${esc(t.time)}</b><span>${esc(t.text)}</span></li>`).join('')}</ol>
+                ${skill.timeline.length ? `<ol class="so-timeline">${skill.timeline.map(t => `<li><b>${esc(t.time)}</b><span>${esc(t.text)}</span></li>`).join('')}</ol>` : ''}
+                ${skill.steps ? stepsHTML(skill) : ''}
                 ${skill.levels ? levelsHTML(skill.levels) : ''}
                 ${skill.element ? `<p class="so-kind"><span>속성 <b>${esc(skill.element)}</b></span><span>궤적 <b>${esc(skill.path)}</b></span></p>` : ''}
                 <ul class="so-colors" aria-label="색">${skill.colors.map(c => `<li><i style="background:${esc(c.hex)}"></i>${esc(c.name)}<code>${esc(c.hex)}</code></li>`).join('')}</ul>
                 ${skill.traits || skill.stages ? `<details class="so-more"><summary>성질과 모양 수치 보기</summary>${settings(skill)}</details>` : ''}
+            </article>`;
+    }
+
+    // 기본 공격 이펙트 (label이 없으면 「Blender로 직접 제작」으로 표시) : weapon.basic = { label, summary, media: [{ src, poster, caption }] }
+    // src가 mp4·webm이면 소리 없이 반복 재생(움직임 줄이기 설정이면 재생 단추), 아니면 그림. basic이 없으면 칸이 안 나옴
+    function basicHTML(weapon) {
+        if (!weapon.basic?.media?.length) return '';
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const label = (m) => esc(`${weapon.name} 기본 공격${m.caption ? ` ${m.caption}` : ''}`);
+        const item = (m) => /\.(mp4|webm)$/i.test(m.src)
+            ? `<video src="${esc(m.src)}?v=${VERSION}"${m.poster ? ` poster="${esc(m.poster)}?v=${VERSION}"` : ''} aria-label="${label(m)}" muted loop playsinline ${still ? 'controls preload="metadata"' : 'autoplay'}></video>`
+            : `<img src="${esc(m.src)}?v=${VERSION}" alt="${label(m)}">`;
+        return `
+            <article class="so-skill so-basic">
+                <div class="so-media">${weapon.basic.media.map(m => `<figure>${item(m)}${m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : ''}</figure>`).join('')}</div>
+                <h4 class="so-name">기본 공격 <small>${esc(weapon.basic.label || 'Blender로 직접 제작')}</small></h4>
+                ${weapon.basic.summary ? `<p class="so-summary">${esc(weapon.basic.summary)}</p>` : ''}
             </article>`;
     }
 
@@ -80,7 +105,8 @@ window.SkillOutline = (() => {
         const panel = box.querySelector('.so-panel');
         panel.style.setProperty('--so', weapon.color);
         panel.setAttribute('aria-labelledby', `so-tab-${weapon.id}`);
-        panel.innerHTML = `<p class="so-weapon-desc">${esc(weapon.desc)}</p>${weapon.skills.map(skillHTML).join('')}`;
+        // 직접 만든 기본 공격은 맨 위, 가안(label 있음)은 스킬 아래
+        panel.innerHTML = `<p class="so-weapon-desc">${esc(weapon.desc)}</p>${weapon.basic?.label ? '' : basicHTML(weapon)}${(weapon.skills || []).map(skillHTML).join('')}${weapon.basic?.label ? basicHTML(weapon) : ''}`;
     }
 
     // 상세 창 안의 빈 자리(box)에 아웃라인을 그림

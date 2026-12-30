@@ -1,6 +1,6 @@
 {
   "title": "스킬 이펙트 아웃라인",
-  "desc": "무기 9종의 E 스킬과 궁극기 18개, 등 뒤에 뜨는 헤일로 5종을 순서와 색으로 정리한 이펙트 설계입니다.",
+  "desc": "무기 13종과 스킬 28개, 등 뒤에 뜨는 헤일로 5종을 순서와 색으로 정리한 이펙트 설계입니다.",
   "weapons": [
     {
       "id": "sentia",
@@ -75,7 +75,33 @@
             "칼 길이": "1.1배",
             "휘두르는 시간": "0.14초",
             "사라지는 시간": "0.45초"
-          }
+          },
+          "steps": [
+            {
+              "time": "0.25초",
+              "name": "예고",
+              "text": "대상 위에 점선 빛 3줄이 60° 간격으로 그려짐",
+              "image": "images/skills/ats0/step-sentiaE-1.webp"
+            },
+            {
+              "time": "0.55초",
+              "name": "본타",
+              "text": "세 선이 동시에 베이고 번개가 선을 따라 달림",
+              "image": "images/skills/ats0/step-sentiaE-2.webp"
+            },
+            {
+              "time": "0.66초",
+              "name": "벼락",
+              "text": "세 선이 만나는 중심으로 벼락이 떨어짐",
+              "image": "images/skills/ats0/step-sentiaE-3.webp"
+            },
+            {
+              "time": "0.88초",
+              "name": "마무리",
+              "text": "스파크만 남고 꺼짐",
+              "image": "images/skills/ats0/step-sentiaE-4.webp"
+            }
+          ]
         },
         {
           "id": "sentiaR",
@@ -145,9 +171,43 @@
             "칼 길이": "1.75배",
             "휘두르는 시간": "0.16초",
             "사라지는 시간": "1.1초"
-          }
+          },
+          "steps": [
+            {
+              "time": "0.25초",
+              "name": "예고",
+              "text": "바닥 고리가 퍼지고 땅에서 전격이 솟음",
+              "image": "images/skills/ats0/step-sentiaR-1.webp"
+            },
+            {
+              "time": "0.56초",
+              "name": "본타",
+              "text": "길고 얇은 일직선으로 꿰뚫고 지나감",
+              "image": "images/skills/ats0/step-sentiaR-2.webp"
+            },
+            {
+              "time": "0.84초",
+              "name": "갈라짐",
+              "text": "한 박자 뒤 사선으로 갈라지며 벼락",
+              "image": "images/skills/ats0/step-sentiaR-3.webp"
+            },
+            {
+              "time": "1.15초",
+              "name": "마무리",
+              "text": "절단 자국과 불꽃이 사라짐",
+              "image": "images/skills/ats0/step-sentiaR-4.webp"
+            }
+          ]
         }
-      ]
+      ],
+      "basic": {
+        "label": "가안",
+        "media": [
+          {
+            "src": "images/skills/ats0/basic-sentia.webp"
+          }
+        ]
+      }
     },
     {
       "id": "sensus",
@@ -222,7 +282,33 @@
             "칼 길이": "1.05배",
             "휘두르는 시간": "0.16초",
             "사라지는 시간": "0.4초"
-          }
+          },
+          "steps": [
+            {
+              "time": "0.12초",
+              "name": "첫 베기",
+              "text": "뛰어들며 오른쪽으로 기운 호",
+              "image": "images/skills/ats0/step-sensusE-1.webp"
+            },
+            {
+              "time": "0.26초",
+              "name": "연속 베기",
+              "text": "0.14초마다 기울기를 뒤집어 4번",
+              "image": "images/skills/ats0/step-sensusE-2.webp"
+            },
+            {
+              "time": "0.79초",
+              "name": "본타",
+              "text": "한 바퀴 3.2m 휩쓸기",
+              "image": "images/skills/ats0/step-sensusE-3.webp"
+            },
+            {
+              "time": "1.05초",
+              "name": "마무리",
+              "text": "돌풍이 바깥으로 풀림",
+              "image": "images/skills/ats0/step-sensusE-4.webp"
+            }
+          ]
         },
         {
           "id": "sensusR",
@@ -368,9 +454,43 @@
                 "사라지는 시간": "1.3초"
               }
             }
+          ],
+          "steps": [
+            {
+              "time": "1.2초",
+              "name": "모으기",
+              "text": "폭풍이 0초, 0.6초, 1.3초에 한 단계씩 커짐",
+              "image": "images/skills/ats0/step-sensusR-1.webp"
+            },
+            {
+              "time": "1.62초",
+              "name": "첫 참격",
+              "text": "3.5m 돌진 뒤 180° 호 2겹, 거리 5m",
+              "image": "images/skills/ats0/step-sensusR-2.webp"
+            },
+            {
+              "time": "2.02초",
+              "name": "둘째 참격",
+              "text": "반대 방향으로 3겹, 거리 6.5m",
+              "image": "images/skills/ats0/step-sensusR-3.webp"
+            },
+            {
+              "time": "2.5초",
+              "name": "셋째 참격",
+              "text": "가장 큰 4겹, 거리 8.5m",
+              "image": "images/skills/ats0/step-sensusR-4.webp"
+            }
           ]
         }
-      ]
+      ],
+      "basic": {
+        "label": "가안",
+        "media": [
+          {
+            "src": "images/skills/ats0/basic-sensus.webp"
+          }
+        ]
+      }
     },
     {
       "id": "void",
@@ -441,7 +561,33 @@
             "칼 길이": "1.1배",
             "휘두르는 시간": "0.2초",
             "사라지는 시간": "0.5초"
-          }
+          },
+          "steps": [
+            {
+              "time": "0.05초",
+              "name": "예고",
+              "text": "검 앞에 어두운 빛이 뭉침",
+              "image": "images/skills/ats0/step-voidE-1.webp"
+            },
+            {
+              "time": "0.2초",
+              "name": "본타",
+              "text": "부채꼴 5방향으로 결정 조각이 차례로 날아감",
+              "image": "images/skills/ats0/step-voidE-2.webp"
+            },
+            {
+              "time": "0.32초",
+              "name": "끝까지",
+              "text": "8m 끝에 닿으며 얇은 궤적이 남음",
+              "image": "images/skills/ats0/step-voidE-3.webp"
+            },
+            {
+              "time": "0.48초",
+              "name": "마무리",
+              "text": "맞은 자리에서 조각이 깨짐",
+              "image": "images/skills/ats0/step-voidE-4.webp"
+            }
+          ]
         },
         {
           "id": "voidR",
@@ -510,9 +656,43 @@
             "칼 길이": "1.8배",
             "휘두르는 시간": "0.4초",
             "사라지는 시간": "1초"
-          }
+          },
+          "steps": [
+            {
+              "time": "0.2초",
+              "name": "예고",
+              "text": "세운 빛 고리가 열리고 바닥 고리가 오므라듦",
+              "image": "images/skills/ats0/step-voidR-1.webp"
+            },
+            {
+              "time": "0.55초",
+              "name": "본타",
+              "text": "둘레 7.5m로 결정이 터져 나감",
+              "image": "images/skills/ats0/step-voidR-2.webp"
+            },
+            {
+              "time": "0.8초",
+              "name": "퍼짐",
+              "text": "빛기둥이 가늘어지고 조각이 돌며 날아감",
+              "image": "images/skills/ats0/step-voidR-3.webp"
+            },
+            {
+              "time": "1.1초",
+              "name": "마무리",
+              "text": "충격파 고리가 끝에서 옅어짐",
+              "image": "images/skills/ats0/step-voidR-4.webp"
+            }
+          ]
         }
-      ]
+      ],
+      "basic": {
+        "label": "가안",
+        "media": [
+          {
+            "src": "images/skills/ats0/basic-void.webp"
+          }
+        ]
+      }
     },
     {
       "id": "arche",
@@ -583,7 +763,33 @@
             "칼 길이": "1.55배",
             "휘두르는 시간": "0.18초",
             "사라지는 시간": "0.6초"
-          }
+          },
+          "steps": [
+            {
+              "time": "0.05초",
+              "name": "돌진",
+              "text": "6.5m를 한 번에 꿰뚫음",
+              "image": "images/skills/ats0/step-archeE-1.webp"
+            },
+            {
+              "time": "0.18초",
+              "name": "본타",
+              "text": "끝에서 되돌아보는 3.6m 호와 빛기둥",
+              "image": "images/skills/ats0/step-archeE-2.webp"
+            },
+            {
+              "time": "0.44초",
+              "name": "정적",
+              "text": "잔광이 거의 꺼진 짧은 틈",
+              "image": "images/skills/ats0/step-archeE-3.webp"
+            },
+            {
+              "time": "0.55초",
+              "name": "마무리",
+              "text": "지나간 길을 따라 균열과 고리가 터짐",
+              "image": "images/skills/ats0/step-archeE-4.webp"
+            }
+          ]
         },
         {
           "id": "archeR",
@@ -652,9 +858,43 @@
             "칼 길이": "1.8배",
             "휘두르는 시간": "0.3초",
             "사라지는 시간": "1.4초"
-          }
+          },
+          "steps": [
+            {
+              "time": "0.55초",
+              "name": "본타",
+              "text": "14m 틈이 벌어지고 큰 세로 호와 빛기둥 4개",
+              "image": "images/skills/ats0/step-archeR-1.webp"
+            },
+            {
+              "time": "1초",
+              "name": "빨아들임",
+              "text": "0.4초마다 고리가 틈으로 오므라듦, 3번",
+              "image": "images/skills/ats0/step-archeR-2.webp"
+            },
+            {
+              "time": "1.75초",
+              "name": "버팀",
+              "text": "틈만 열린 채 조각이 모여듦",
+              "image": "images/skills/ats0/step-archeR-3.webp"
+            },
+            {
+              "time": "2.25초",
+              "name": "마무리",
+              "text": "틈이 닫히며 빛기둥과 불꽃",
+              "image": "images/skills/ats0/step-archeR-4.webp"
+            }
+          ]
         }
-      ]
+      ],
+      "basic": {
+        "label": "가안",
+        "media": [
+          {
+            "src": "images/skills/ats0/basic-arche.webp"
+          }
+        ]
+      }
     },
     {
       "id": "ign",
@@ -729,7 +969,33 @@
             "칼 길이": "1.8배",
             "휘두르는 시간": "0.36초",
             "사라지는 시간": "0.75초"
-          }
+          },
+          "steps": [
+            {
+              "time": "0.05초",
+              "name": "준비",
+              "text": "대검을 뒤로 당긴 자세",
+              "image": "images/skills/ats0/step-ignE-1.webp"
+            },
+            {
+              "time": "0.17초",
+              "name": "첫 파도",
+              "text": "앞 110°로 6m 넓은 호",
+              "image": "images/skills/ats0/step-ignE-2.webp"
+            },
+            {
+              "time": "0.52초",
+              "name": "둘째 파도",
+              "text": "반대 방향으로 한 번 더",
+              "image": "images/skills/ats0/step-ignE-3.webp"
+            },
+            {
+              "time": "0.82초",
+              "name": "마무리",
+              "text": "불티가 위로 치솟으며 꺼짐",
+              "image": "images/skills/ats0/step-ignE-4.webp"
+            }
+          ]
         },
         {
           "id": "ignR",
@@ -794,9 +1060,43 @@
             "칼 길이": "1.6배",
             "휘두르는 시간": "0.3초",
             "사라지는 시간": "1.3초"
-          }
+          },
+          "steps": [
+            {
+              "time": "0.3초",
+              "name": "예고",
+              "text": "뛰어올라 대검을 치켜듦",
+              "image": "images/skills/ats0/step-ignR-1.webp"
+            },
+            {
+              "time": "0.55초",
+              "name": "본타",
+              "text": "내려찍으며 불기둥과 6m 고리",
+              "image": "images/skills/ats0/step-ignR-2.webp"
+            },
+            {
+              "time": "0.95초",
+              "name": "번짐",
+              "text": "폭발이 꺼지고 둘레에 불이 붙음",
+              "image": "images/skills/ats0/step-ignR-3.webp"
+            },
+            {
+              "time": "3초",
+              "name": "유지",
+              "text": "불빛 8개가 둘레 5.5m를 5초 동안 돎",
+              "image": "images/skills/ats0/step-ignR-4.webp"
+            }
+          ]
         }
-      ]
+      ],
+      "basic": {
+        "label": "가안",
+        "media": [
+          {
+            "src": "images/skills/ats0/basic-ign.webp"
+          }
+        ]
+      }
     },
     {
       "id": "ter",
@@ -871,7 +1171,33 @@
             "칼 길이": "0.85배",
             "휘두르는 시간": "0.16초",
             "사라지는 시간": "0.5초"
-          }
+          },
+          "steps": [
+            {
+              "time": "0.12초",
+              "name": "예고",
+              "text": "대상 등 뒤에 그림자가 솟음",
+              "image": "images/skills/ats0/step-terE-1.webp"
+            },
+            {
+              "time": "0.27초",
+              "name": "첫 베기",
+              "text": "위에서 비스듬히",
+              "image": "images/skills/ats0/step-terE-2.webp"
+            },
+            {
+              "time": "0.47초",
+              "name": "둘째 베기",
+              "text": "반대로 엇갈려 X자가 됨",
+              "image": "images/skills/ats0/step-terE-3.webp"
+            },
+            {
+              "time": "0.75초",
+              "name": "마무리",
+              "text": "머리 위 낙인 고리, 연기가 흩어짐",
+              "image": "images/skills/ats0/step-terE-4.webp"
+            }
+          ]
         },
         {
           "id": "terR",
@@ -936,9 +1262,43 @@
             "칼 길이": "1.3배",
             "휘두르는 시간": "0.24초",
             "사라지는 시간": "0.9초"
-          }
+          },
+          "steps": [
+            {
+              "time": "0.25초",
+              "name": "예고",
+              "text": "어둠이 몸으로 모임",
+              "image": "images/skills/ats0/step-terR-1.webp"
+            },
+            {
+              "time": "0.62초",
+              "name": "공포",
+              "text": "9m로 어둠이 퍼지고 모두 멈춤",
+              "image": "images/skills/ats0/step-terR-2.webp"
+            },
+            {
+              "time": "0.85초",
+              "name": "본타",
+              "text": "각자의 머리 위에서 칼날이 떨어짐, 3번",
+              "image": "images/skills/ats0/step-terR-3.webp"
+            },
+            {
+              "time": "1.8초",
+              "name": "마무리",
+              "text": "어둠이 위로 흩어짐",
+              "image": "images/skills/ats0/step-terR-4.webp"
+            }
+          ]
         }
-      ]
+      ],
+      "basic": {
+        "label": "가안",
+        "media": [
+          {
+            "src": "images/skills/ats0/basic-ter.webp"
+          }
+        ]
+      }
     },
     {
       "id": "gel",
@@ -1009,7 +1369,33 @@
             "칼 길이": "1.8배",
             "휘두르는 시간": "0.4초",
             "사라지는 시간": "1초"
-          }
+          },
+          "steps": [
+            {
+              "time": "0.1초",
+              "name": "펼침",
+              "text": "발밑에서 얼음 장이 4.8m로 퍼짐",
+              "image": "images/skills/ats0/step-gelE-1.webp"
+            },
+            {
+              "time": "0.45초",
+              "name": "얼림",
+              "text": "적이 얼고 찬 김이 낮게 깔림",
+              "image": "images/skills/ats0/step-gelE-2.webp"
+            },
+            {
+              "time": "0.76초",
+              "name": "본타",
+              "text": "얼음 장이 한꺼번에 깨짐",
+              "image": "images/skills/ats0/step-gelE-3.webp"
+            },
+            {
+              "time": "1.05초",
+              "name": "마무리",
+              "text": "파편이 떨어지며 사라짐",
+              "image": "images/skills/ats0/step-gelE-4.webp"
+            }
+          ]
         },
         {
           "id": "gelR",
@@ -1078,9 +1464,43 @@
             "칼 길이": "1.8배",
             "휘두르는 시간": "0.3초",
             "사라지는 시간": "1.4초"
-          }
+          },
+          "steps": [
+            {
+              "time": "0.25초",
+              "name": "예고",
+              "text": "발밑으로 찬 기운이 모임",
+              "image": "images/skills/ats0/step-gelR-1.webp"
+            },
+            {
+              "time": "0.6초",
+              "name": "뻗음",
+              "text": "다섯 갈래로 1m마다 가시가 솟음",
+              "image": "images/skills/ats0/step-gelR-2.webp"
+            },
+            {
+              "time": "1.2초",
+              "name": "얼림",
+              "text": "10m까지 뻗은 별 모양이 버팀",
+              "image": "images/skills/ats0/step-gelR-3.webp"
+            },
+            {
+              "time": "1.85초",
+              "name": "마무리",
+              "text": "적마다 얼음이 터지고 가시가 사라짐",
+              "image": "images/skills/ats0/step-gelR-4.webp"
+            }
+          ]
         }
-      ]
+      ],
+      "basic": {
+        "label": "가안",
+        "media": [
+          {
+            "src": "images/skills/ats0/basic-gel.webp"
+          }
+        ]
+      }
     },
     {
       "id": "lum",
@@ -1155,7 +1575,33 @@
             "칼 길이": "1.2배",
             "휘두르는 시간": "0.2초",
             "사라지는 시간": "0.6초"
-          }
+          },
+          "steps": [
+            {
+              "time": "0.1초",
+              "name": "예고",
+              "text": "이든의 머리 위에 빛 고리",
+              "image": "images/skills/ats0/step-lumE-1.webp"
+            },
+            {
+              "time": "0.26초",
+              "name": "첫 기둥",
+              "text": "대상 자리에 빛기둥이 떨어짐",
+              "image": "images/skills/ats0/step-lumE-2.webp"
+            },
+            {
+              "time": "0.76초",
+              "name": "셋째 기둥",
+              "text": "50cm씩 옮겨 가며 세 번째",
+              "image": "images/skills/ats0/step-lumE-3.webp"
+            },
+            {
+              "time": "1.1초",
+              "name": "마무리",
+              "text": "별빛 입자가 떠오름",
+              "image": "images/skills/ats0/step-lumE-4.webp"
+            }
+          ]
         },
         {
           "id": "lumR",
@@ -1224,9 +1670,43 @@
             "칼 길이": "1.8배",
             "휘두르는 시간": "0.26초",
             "사라지는 시간": "1.2초"
-          }
+          },
+          "steps": [
+            {
+              "time": "0.5초",
+              "name": "예고",
+              "text": "대상 자리에 4m 빛 고리",
+              "image": "images/skills/ats0/step-lumR-1.webp"
+            },
+            {
+              "time": "0.82초",
+              "name": "본타",
+              "text": "고리 안에 빛기둥이 흩어져 떨어짐",
+              "image": "images/skills/ats0/step-lumR-2.webp"
+            },
+            {
+              "time": "1.45초",
+              "name": "쏟아짐",
+              "text": "0.15초 간격으로 모두 8번",
+              "image": "images/skills/ats0/step-lumR-3.webp"
+            },
+            {
+              "time": "2초",
+              "name": "마무리",
+              "text": "세운 고리와 금빛 입자가 터짐",
+              "image": "images/skills/ats0/step-lumR-4.webp"
+            }
+          ]
         }
-      ]
+      ],
+      "basic": {
+        "label": "가안",
+        "media": [
+          {
+            "src": "images/skills/ats0/basic-lum.webp"
+          }
+        ]
+      }
     },
     {
       "id": "ven",
@@ -1297,7 +1777,33 @@
             "칼 길이": "1.05배",
             "휘두르는 시간": "0.18초",
             "사라지는 시간": "0.4초"
-          }
+          },
+          "steps": [
+            {
+              "time": "0.2초",
+              "name": "시작",
+              "text": "고리가 오므라들며 첫 호",
+              "image": "images/skills/ats0/step-venE-1.webp"
+            },
+            {
+              "time": "0.55초",
+              "name": "본타",
+              "text": "60°씩 돌며 호가 위로 쌓임, 6번",
+              "image": "images/skills/ats0/step-venE-2.webp"
+            },
+            {
+              "time": "1.09초",
+              "name": "조임",
+              "text": "고리가 가장 작아짐",
+              "image": "images/skills/ats0/step-venE-3.webp"
+            },
+            {
+              "time": "1.35초",
+              "name": "마무리",
+              "text": "한 번에 바깥으로 터짐",
+              "image": "images/skills/ats0/step-venE-4.webp"
+            }
+          ]
         },
         {
           "id": "venR",
@@ -1362,7 +1868,729 @@
             "칼 길이": "1.3배",
             "휘두르는 시간": "0.18초",
             "사라지는 시간": "0.7초"
+          },
+          "steps": [
+            {
+              "time": "0.55초",
+              "name": "끌어모음",
+              "text": "9m 밖에서 고리가 모여듦",
+              "image": "images/skills/ats0/step-venR-1.webp"
+            },
+            {
+              "time": "1.03초",
+              "name": "본타",
+              "text": "호가 돌며 회오리처럼 위로 쌓임, 6번",
+              "image": "images/skills/ats0/step-venR-2.webp"
+            },
+            {
+              "time": "1.6초",
+              "name": "정점",
+              "text": "회오리만 남아 띄움",
+              "image": "images/skills/ats0/step-venR-3.webp"
+            },
+            {
+              "time": "1.85초",
+              "name": "마무리",
+              "text": "빛기둥으로 내리꽂고 고리가 퍼짐",
+              "image": "images/skills/ats0/step-venR-4.webp"
+            }
+          ]
+        }
+      ],
+      "basic": {
+        "label": "가안",
+        "media": [
+          {
+            "src": "images/skills/ats0/basic-ven.webp"
           }
+        ]
+      }
+    },
+    {
+      "id": "pere",
+      "name": "페레그리나",
+      "color": "#b39a7c",
+      "desc": "쌍단검, 여행자 모습의 네시스. 바랜 베이지가 바탕이고 선 끝에만 하늘색이 남습니다. 칼자국은 네시스 무기 중 가장 짧고 얇습니다.",
+      "basic": {
+        "label": "가안",
+        "summary": "짧은 호 두 개가 0.08초 간격으로 엇갈린다.",
+        "media": [
+          {
+            "src": "images/skills/ats0/basic-pere.webp"
+          }
+        ]
+      },
+      "skills": []
+    },
+    {
+      "id": "cla",
+      "name": "클라우스룸",
+      "color": "#ff6a1a",
+      "desc": "한손검, 감옥과 봉인. 백색 면을 검은 창살로 나누고 주황 봉인선으로 닫습니다. 빠르게 한 줄로 그어지고 잠기듯 뚝 끊깁니다.",
+      "skills": [
+        {
+          "id": "cut",
+          "key": "네시스",
+          "name": "흡융 베기",
+          "summary": "앞 110° 베기. 바깥이 백색, 안쪽이 검정",
+          "timeline": [],
+          "colors": [
+            {
+              "name": "선 끝",
+              "hex": "#ff6a1a"
+            },
+            {
+              "name": "선 가운데",
+              "hex": "#ff9a4a"
+            },
+            {
+              "name": "바깥 면",
+              "hex": "#ffffff"
+            },
+            {
+              "name": "가운데 면",
+              "hex": "#f4ece6"
+            },
+            {
+              "name": "안쪽 면",
+              "hex": "#2a1a14"
+            },
+            {
+              "name": "번짐",
+              "hex": "#ff7a2e"
+            },
+            {
+              "name": "바닥",
+              "hex": "#050404"
+            }
+          ],
+          "image": "images/skills/ats0/cut.webp",
+          "steps": [
+            {
+              "time": "0.4초",
+              "name": "예고",
+              "text": "앞 110°, 3m 범위가 표시됨",
+              "image": "images/skills/ats0/step-cut-1.webp"
+            },
+            {
+              "time": "0.82초",
+              "name": "본타",
+              "text": "창살이 새겨진 백색 호",
+              "image": "images/skills/ats0/step-cut-2.webp"
+            },
+            {
+              "time": "0.95초",
+              "name": "끊김",
+              "text": "주황 봉인선이 끊어지며 쇳조각",
+              "image": "images/skills/ats0/step-cut-3.webp"
+            },
+            {
+              "time": "1.12초",
+              "name": "마무리",
+              "text": "조각이 떨어짐",
+              "image": "images/skills/ats0/step-cut-4.webp"
+            }
+          ]
+        },
+        {
+          "id": "lance",
+          "key": "네시스",
+          "name": "역류 관통",
+          "summary": "앞 8m 찌르기. 흡융 베기와 반대로 바깥이 검정, 안쪽이 백색",
+          "timeline": [],
+          "colors": [
+            {
+              "name": "선 끝",
+              "hex": "#ff6a1a"
+            },
+            {
+              "name": "선 가운데",
+              "hex": "#ff9a4a"
+            },
+            {
+              "name": "바깥 면",
+              "hex": "#2a1a14"
+            },
+            {
+              "name": "가운데 면",
+              "hex": "#f4ece6"
+            },
+            {
+              "name": "안쪽 면",
+              "hex": "#ffffff"
+            },
+            {
+              "name": "번짐",
+              "hex": "#2f9be0"
+            },
+            {
+              "name": "바닥",
+              "hex": "#050404"
+            }
+          ],
+          "image": "images/skills/ats0/lance.webp",
+          "steps": [
+            {
+              "time": "0.5초",
+              "name": "예고",
+              "text": "직선 8m가 표시되고 칼끝에 빛이 모임",
+              "image": "images/skills/ats0/step-lance-1.webp"
+            },
+            {
+              "time": "0.93초",
+              "name": "본타",
+              "text": "창살이 새겨진 직선 찌르기",
+              "image": "images/skills/ats0/step-lance-2.webp"
+            },
+            {
+              "time": "1.05초",
+              "name": "번짐",
+              "text": "파란 번짐이 길게 남음",
+              "image": "images/skills/ats0/step-lance-3.webp"
+            },
+            {
+              "time": "1.2초",
+              "name": "마무리",
+              "text": "쇠 불꽃만 남음",
+              "image": "images/skills/ats0/step-lance-4.webp"
+            }
+          ]
+        },
+        {
+          "id": "orb",
+          "key": "네시스",
+          "name": "흡융탄",
+          "summary": "발밑 2.2m 폭발. 파랑에서 연보라 핵으로 모이고, 테두리만 주황",
+          "timeline": [],
+          "colors": [
+            {
+              "name": "선 끝",
+              "hex": "#ff9a4a"
+            },
+            {
+              "name": "선 가운데",
+              "hex": "#fff0e0"
+            },
+            {
+              "name": "바깥 면",
+              "hex": "#3a9be8"
+            },
+            {
+              "name": "가운데 면",
+              "hex": "#5a4cc8"
+            },
+            {
+              "name": "안쪽 면",
+              "hex": "#c9a8ff"
+            },
+            {
+              "name": "번짐",
+              "hex": "#3a9be8"
+            },
+            {
+              "name": "바닥",
+              "hex": "#0a0a1c"
+            }
+          ],
+          "image": "images/skills/ats0/orb.webp",
+          "steps": [
+            {
+              "time": "0.4초",
+              "name": "예고",
+              "text": "발밑으로 빛이 감겨 들어옴",
+              "image": "images/skills/ats0/step-orb-1.webp"
+            },
+            {
+              "time": "0.8초",
+              "name": "응축",
+              "text": "핵이 가장 커지고 주황 고리가 둘러쌈",
+              "image": "images/skills/ats0/step-orb-2.webp"
+            },
+            {
+              "time": "0.98초",
+              "name": "본타",
+              "text": "2.2m로 터짐",
+              "image": "images/skills/ats0/step-orb-3.webp"
+            },
+            {
+              "time": "1.25초",
+              "name": "마무리",
+              "text": "조각이 흩어짐",
+              "image": "images/skills/ats0/step-orb-4.webp"
+            }
+          ]
+        },
+        {
+          "id": "chain",
+          "key": "네시스",
+          "name": "흡융 사슬",
+          "summary": "앞 7m. 흘려보낼 수 있음. 주황에 밝은 심",
+          "timeline": [],
+          "colors": [
+            {
+              "name": "선 끝",
+              "hex": "#ffa347"
+            },
+            {
+              "name": "선 가운데",
+              "hex": "#fff0d6"
+            },
+            {
+              "name": "바깥 면",
+              "hex": "#ff8a2b"
+            },
+            {
+              "name": "가운데 면",
+              "hex": "#b8470f"
+            },
+            {
+              "name": "안쪽 면",
+              "hex": "#3a1608"
+            },
+            {
+              "name": "번짐",
+              "hex": "#ff8a2b"
+            },
+            {
+              "name": "바닥",
+              "hex": "#140805"
+            }
+          ],
+          "image": "images/skills/ats0/chain.webp",
+          "steps": [
+            {
+              "time": "0.45초",
+              "name": "예고",
+              "text": "직선 7m가 표시됨",
+              "image": "images/skills/ats0/step-chain-1.webp"
+            },
+            {
+              "time": "0.9초",
+              "name": "본타",
+              "text": "주황 사슬이 뻗어 나감",
+              "image": "images/skills/ats0/step-chain-2.webp"
+            },
+            {
+              "time": "1.05초",
+              "name": "묶음",
+              "text": "발밑에서 고리가 조여듦",
+              "image": "images/skills/ats0/step-chain-3.webp"
+            },
+            {
+              "time": "1.3초",
+              "name": "마무리",
+              "text": "사슬이 끊어지며 불꽃",
+              "image": "images/skills/ats0/step-chain-4.webp"
+            }
+          ]
+        },
+        {
+          "id": "snare",
+          "key": "네시스",
+          "name": "흡융 올가미",
+          "summary": "앞 7m. 흘려보낼 수 없음. 빨강에 검은 심",
+          "timeline": [],
+          "colors": [
+            {
+              "name": "선 끝",
+              "hex": "#ff2438"
+            },
+            {
+              "name": "선 가운데",
+              "hex": "#1c0206"
+            },
+            {
+              "name": "바깥 면",
+              "hex": "#e0142e"
+            },
+            {
+              "name": "가운데 면",
+              "hex": "#8a0c20"
+            },
+            {
+              "name": "안쪽 면",
+              "hex": "#2e060e"
+            },
+            {
+              "name": "번짐",
+              "hex": "#e0142e"
+            },
+            {
+              "name": "바닥",
+              "hex": "#120308"
+            }
+          ],
+          "image": "images/skills/ats0/snare.webp",
+          "steps": [
+            {
+              "time": "0.45초",
+              "name": "예고",
+              "text": "직선 7m가 표시됨",
+              "image": "images/skills/ats0/step-snare-1.webp"
+            },
+            {
+              "time": "0.9초",
+              "name": "뻗음",
+              "text": "빨간 사슬이 대상까지",
+              "image": "images/skills/ats0/step-snare-2.webp"
+            },
+            {
+              "time": "1.12초",
+              "name": "본타",
+              "text": "고리 3개가 몸을 조임",
+              "image": "images/skills/ats0/step-snare-3.webp"
+            },
+            {
+              "time": "1.42초",
+              "name": "마무리",
+              "text": "검은 심만 남고 꺼짐",
+              "image": "images/skills/ats0/step-snare-4.webp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eru",
+      "name": "이럽디오",
+      "color": "#5cd630",
+      "desc": "대검, 폭주. 검은 바탕을 찢고 진한 초록이 넘칩니다. 느리게 시작해 끝에서 한꺼번에 터집니다.",
+      "basic": {
+        "label": "가안",
+        "summary": "가장 두껍고 넓은 호. 안쪽 꼬리가 제각각의 길이로 찢긴다.",
+        "media": [
+          {
+            "src": "images/skills/ats0/basic-eru.webp"
+          }
+        ]
+      },
+      "skills": []
+    },
+    {
+      "id": "ana",
+      "name": "아나비오시",
+      "color": "#d63a50",
+      "desc": "한손검, 부활의 제단. 바랜 분홍은 죽은 시간, 검붉은색은 다시 채운 피입니다. 흩어진 조각이 거꾸로 모여 베기가 됩니다.",
+      "skills": [
+        {
+          "id": "abCut",
+          "key": "네시스",
+          "name": "재생의 참격",
+          "summary": "앞 150° 베기. 바랜 색이 바깥, 검붉은색이 안쪽",
+          "timeline": [],
+          "colors": [
+            {
+              "name": "선 끝",
+              "hex": "#d63a50"
+            },
+            {
+              "name": "선 가운데",
+              "hex": "#f2dcd6"
+            },
+            {
+              "name": "바깥 면",
+              "hex": "#e8c9c4"
+            },
+            {
+              "name": "가운데 면",
+              "hex": "#a81c34"
+            },
+            {
+              "name": "안쪽 면",
+              "hex": "#4a0a18"
+            },
+            {
+              "name": "번짐",
+              "hex": "#a81c34"
+            },
+            {
+              "name": "바닥",
+              "hex": "#12040a"
+            }
+          ],
+          "image": "images/skills/ats0/abCut.webp",
+          "steps": [
+            {
+              "time": "0.4초",
+              "name": "예고",
+              "text": "흩어진 조각이 거꾸로 모여듦",
+              "image": "images/skills/ats0/step-abCut-1.webp"
+            },
+            {
+              "time": "0.72초",
+              "name": "본타",
+              "text": "조각이 이어 붙어 150° 호가 됨",
+              "image": "images/skills/ats0/step-abCut-2.webp"
+            },
+            {
+              "time": "0.79초",
+              "name": "금",
+              "text": "조각 사이 금으로 빛이 샘",
+              "image": "images/skills/ats0/step-abCut-3.webp"
+            },
+            {
+              "time": "1.02초",
+              "name": "마무리",
+              "text": "핏방울이 튐",
+              "image": "images/skills/ats0/step-abCut-4.webp"
+            }
+          ]
+        },
+        {
+          "id": "abRift",
+          "key": "네시스",
+          "name": "공간 절개",
+          "summary": "앞 12m 직선. 밝은 선 안쪽이 거의 검은 틈",
+          "timeline": [],
+          "colors": [
+            {
+              "name": "선 끝",
+              "hex": "#e8c9c4"
+            },
+            {
+              "name": "선 가운데",
+              "hex": "#fff5f0"
+            },
+            {
+              "name": "바깥 면",
+              "hex": "#c22440"
+            },
+            {
+              "name": "가운데 면",
+              "hex": "#3a0814"
+            },
+            {
+              "name": "안쪽 면",
+              "hex": "#0a0206"
+            },
+            {
+              "name": "번짐",
+              "hex": "#7a1226"
+            },
+            {
+              "name": "바닥",
+              "hex": "#050103"
+            }
+          ],
+          "image": "images/skills/ats0/abRift.webp",
+          "steps": [
+            {
+              "time": "0.5초",
+              "name": "예고",
+              "text": "직선 12m가 표시됨",
+              "image": "images/skills/ats0/step-abRift-1.webp"
+            },
+            {
+              "time": "1초",
+              "name": "본타",
+              "text": "검은 틈이 끝까지 갈라짐",
+              "image": "images/skills/ats0/step-abRift-2.webp"
+            },
+            {
+              "time": "1.3초",
+              "name": "흡수",
+              "text": "핏줄기가 틈으로 모여듦",
+              "image": "images/skills/ats0/step-abRift-3.webp"
+            },
+            {
+              "time": "1.53초",
+              "name": "마무리",
+              "text": "틈이 얇아지며 닫힘",
+              "image": "images/skills/ats0/step-abRift-4.webp"
+            }
+          ]
+        },
+        {
+          "id": "abNova",
+          "key": "네시스",
+          "name": "소생의 파동",
+          "summary": "둘레 4.4m. 가장 바랜 색",
+          "timeline": [],
+          "colors": [
+            {
+              "name": "선 끝",
+              "hex": "#f2dcd6"
+            },
+            {
+              "name": "선 가운데",
+              "hex": "#fff6f2"
+            },
+            {
+              "name": "바깥 면",
+              "hex": "#f0d6d0"
+            },
+            {
+              "name": "가운데 면",
+              "hex": "#cf5a68"
+            },
+            {
+              "name": "안쪽 면",
+              "hex": "#8a1428"
+            },
+            {
+              "name": "번짐",
+              "hex": "#cf5a68"
+            },
+            {
+              "name": "바닥",
+              "hex": "#1a060c"
+            }
+          ],
+          "image": "images/skills/ats0/abNova.webp",
+          "steps": [
+            {
+              "time": "0.8초",
+              "name": "예고",
+              "text": "바닥에 제단 고리 2개가 떠오름",
+              "image": "images/skills/ats0/step-abNova-1.webp"
+            },
+            {
+              "time": "1.22초",
+              "name": "본타",
+              "text": "몸을 한 바퀴 도는 4.4m 호",
+              "image": "images/skills/ats0/step-abNova-2.webp"
+            },
+            {
+              "time": "1.4초",
+              "name": "솟음",
+              "text": "고리를 따라 빛이 위로",
+              "image": "images/skills/ats0/step-abNova-3.webp"
+            },
+            {
+              "time": "1.75초",
+              "name": "마무리",
+              "text": "빛 알갱이가 떠오르며 사라짐",
+              "image": "images/skills/ats0/step-abNova-4.webp"
+            }
+          ]
+        },
+        {
+          "id": "abFall",
+          "key": "네시스",
+          "name": "천공 낙하",
+          "summary": "뛰어올라 내리찍기, 둘레 2.8m. 가장 진한 붉은색",
+          "timeline": [],
+          "colors": [
+            {
+              "name": "선 끝",
+              "hex": "#ff4d5e"
+            },
+            {
+              "name": "선 가운데",
+              "hex": "#ffe0da"
+            },
+            {
+              "name": "바깥 면",
+              "hex": "#d42a42"
+            },
+            {
+              "name": "가운데 면",
+              "hex": "#7a1024"
+            },
+            {
+              "name": "안쪽 면",
+              "hex": "#20040a"
+            },
+            {
+              "name": "번짐",
+              "hex": "#d42a42"
+            },
+            {
+              "name": "바닥",
+              "hex": "#0c0206"
+            }
+          ],
+          "image": "images/skills/ats0/abFall.webp",
+          "steps": [
+            {
+              "time": "0.75초",
+              "name": "예고",
+              "text": "뛰어오르고 떨어질 자리가 표시됨",
+              "image": "images/skills/ats0/step-abFall-1.webp"
+            },
+            {
+              "time": "1초",
+              "name": "본타",
+              "text": "세로로 내리찍는 붉은 참격",
+              "image": "images/skills/ats0/step-abFall-2.webp"
+            },
+            {
+              "time": "1.14초",
+              "name": "금",
+              "text": "바닥이 2.8m로 갈라짐",
+              "image": "images/skills/ats0/step-abFall-3.webp"
+            },
+            {
+              "time": "1.4초",
+              "name": "마무리",
+              "text": "튀었던 피가 떨어짐",
+              "image": "images/skills/ats0/step-abFall-4.webp"
+            }
+          ]
+        },
+        {
+          "id": "abStorm",
+          "key": "네시스",
+          "name": "번개 낙인",
+          "summary": "발밑 2.4m 낙뢰. 선만 보라 번개",
+          "timeline": [],
+          "colors": [
+            {
+              "name": "선 끝",
+              "hex": "#8f5cff"
+            },
+            {
+              "name": "선 가운데",
+              "hex": "#f3e6ff"
+            },
+            {
+              "name": "바깥 면",
+              "hex": "#b81e30"
+            },
+            {
+              "name": "가운데 면",
+              "hex": "#4a0a14"
+            },
+            {
+              "name": "안쪽 면",
+              "hex": "#16060a"
+            },
+            {
+              "name": "번짐",
+              "hex": "#a81c34"
+            },
+            {
+              "name": "바닥",
+              "hex": "#0a0206"
+            }
+          ],
+          "image": "images/skills/ats0/abStorm.webp",
+          "steps": [
+            {
+              "time": "0.5초",
+              "name": "예고",
+              "text": "발밑에 끊긴 낙인 고리",
+              "image": "images/skills/ats0/step-abStorm-1.webp"
+            },
+            {
+              "time": "0.8초",
+              "name": "본타",
+              "text": "보라 번개가 내리꽂힘",
+              "image": "images/skills/ats0/step-abStorm-2.webp"
+            },
+            {
+              "time": "0.95초",
+              "name": "퍼짐",
+              "text": "바닥으로 번개가 기어감",
+              "image": "images/skills/ats0/step-abStorm-3.webp"
+            },
+            {
+              "time": "1.3초",
+              "name": "마무리",
+              "text": "검붉은 자국만 남음",
+              "image": "images/skills/ats0/step-abStorm-4.webp"
+            }
+          ]
         }
       ]
     },

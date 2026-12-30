@@ -1,4 +1,5 @@
-/* Portfolio style.css v1.27 (2026-12-30) : 스킬 이펙트 아웃라인의 「움직이는 이펙트 보기」 링크
+/* Portfolio style.css v1.28 (2026-12-30) : 스킬 이펙트 아웃라인의 연출 가안, 기본 공격 칸
+   v1.27 (2026-12-30) : 스킬 이펙트 아웃라인의 「움직이는 이펙트 보기」 링크
    v1.26.1 (2026-12-29) : 아웃라인 안내 문구 스타일 제거
    v1.26 (2026-12-29) : 세계관 상세 창의 스킬 이펙트 아웃라인
    v1.25 (2026-12-03) : 라이브러리 작업 목록 접기·펼치기
@@ -988,6 +989,17 @@ body.viewer-open { overflow: hidden; }
 .so-stages figure { margin: 0; }
 .so-stages figcaption { margin-top: 0.3rem; color: var(--muted); font-size: 0.875rem; }
 .so-stages figcaption span { display: block; font-size: 0.8125rem; }
+.so-media { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 0.6rem; }
+.so-media figure { margin: 0; }
+.so-media img, .so-media video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; border-radius: var(--radius); background: #111214; }
+.so-media figcaption { margin-top: 0.3rem; color: var(--muted); font-size: 0.875rem; }
+.so-sub { margin: 1.25rem 0 0.5rem; font-size: 1rem; font-weight: 600; }
+.so-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem 0.6rem; margin-bottom: 1.25rem; }
+.so-steps figure { margin: 0; }
+.so-steps img { display: block; width: 100%; height: auto; border-radius: var(--radius); background: #2e323e; }
+.so-steps figcaption { margin-top: 0.3rem; color: var(--muted); font-size: 0.875rem; line-height: 1.5; }
+.so-steps figcaption b { color: var(--ink); font-weight: 600; }
+.so-steps figcaption span { display: block; }
 .so-levels { margin-top: 1rem; }
 .so-name { margin: 1rem 0 0; font-size: 1.15rem; font-weight: 600; line-height: 1.45; }
 .so-name small { color: var(--muted); font-weight: 400; font-size: 0.875rem; }
