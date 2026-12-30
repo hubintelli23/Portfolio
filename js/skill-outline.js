@@ -1,10 +1,10 @@
-/* Portfolio skill-outline.js v1.26.3 (2026-12-29) : 변경 없음 (버전 맞춤)
+/* Portfolio skill-outline.js v1.27 (2026-12-30) : 헤일로 탭 — live가 있으면 「움직이는 이펙트 보기」, 속성·수치가 없으면 그 줄은 숨김
    v1.26.1 (2026-12-29) : 맨 아래 안내 문구 제거
    v1.26 (2026-12-29) : 새 파일 — 세계관 상세 창의 「스킬 이펙트 아웃라인」
    - projects.json의 "skillOutline"에 적힌 데이터 파일(예: data/skills-ats0.json)을 읽어서 보여 줌
    - 무기 탭을 누르면 그 무기의 스킬만 나옴. 내용은 JSON만 고치면 바뀜 */
 window.SkillOutline = (() => {
-    const VERSION = '1.26.3';
+    const VERSION = '1.27';
     const cache = {};
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, ch => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -61,11 +61,12 @@ window.SkillOutline = (() => {
                 ${images}
                 <h4 class="so-name"><span class="so-key">${esc(skill.key)}</span>${esc(skill.name)}${skill.temporary ? ' <small>임시 이름</small>' : ''}</h4>
                 <p class="so-summary">${esc(skill.summary)}</p>
+                ${skill.live ? `<a class="so-live" href="${esc(skill.live)}" target="_blank" rel="noopener">움직이는 이펙트 보기</a>` : ''}
                 <ol class="so-timeline">${skill.timeline.map(t => `<li><b>${esc(t.time)}</b><span>${esc(t.text)}</span></li>`).join('')}</ol>
                 ${skill.levels ? levelsHTML(skill.levels) : ''}
-                <p class="so-kind"><span>속성 <b>${esc(skill.element)}</b></span><span>궤적 <b>${esc(skill.path)}</b></span></p>
+                ${skill.element ? `<p class="so-kind"><span>속성 <b>${esc(skill.element)}</b></span><span>궤적 <b>${esc(skill.path)}</b></span></p>` : ''}
                 <ul class="so-colors" aria-label="색">${skill.colors.map(c => `<li><i style="background:${esc(c.hex)}"></i>${esc(c.name)}<code>${esc(c.hex)}</code></li>`).join('')}</ul>
-                <details class="so-more"><summary>성질과 모양 수치 보기</summary>${settings(skill)}</details>
+                ${skill.traits || skill.stages ? `<details class="so-more"><summary>성질과 모양 수치 보기</summary>${settings(skill)}</details>` : ''}
             </article>`;
     }
 

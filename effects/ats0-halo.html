@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<!-- effects/ats0-halo.html v1.7 (2026-12-30) : 액팅소울 헤일로 이펙트 (포트폴리오 스킬 이펙트 아웃라인에서 열림) -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>헤일로 이펙트 · 액팅소울 : 0</title>
+<link rel="icon" href="../images/logos/ats-s1.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b0713;--panel:#171023;--ink:#f1ecf8;--soft:#b6a9c9;--key:#b58aff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2{font-family:"Gowun Batang",serif;line-height:1.15;margin:0}
+button{font:inherit;color:inherit;background:none;border:0;min-height:44px;cursor:pointer}
+:focus-visible{outline:2px solid var(--key);outline-offset:2px}
+.w{max-width:1100px;margin:auto;padding-inline:max(16px,4vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:relative;height:calc(100dvh - 250px);min-height:380px;background:#05030a;overflow:hidden}
+#gl{display:block;width:100%;height:100%}
+#stage header{position:absolute;left:max(16px,4vw);top:18px;pointer-events:none}
+#stage h1{font-size:clamp(28px,5vw,44px)}
+#stage p{margin:6px 0 0;color:var(--soft);font-size:14px}
+#err{position:absolute;inset:auto 16px 40%;text-align:center}
+#panel{background:var(--panel);padding-block:14px 18px}
+.row[hidden]{display:none!important}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row button,.row label{padding:0 16px;border-radius:6px;background:#261b38;min-height:44px;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.row button[aria-pressed=true]{background:var(--key);color:#160a2b;font-weight:600}
+#play{min-width:92px;justify-content:center}
+#segs{display:flex;margin-top:14px;gap:2px}
+#segs button{padding:0;font-size:14px;background:#261b38;white-space:nowrap;overflow:visible}
+#segs button.on{background:var(--key);color:#160a2b;font-weight:600}
+#time{width:100%;height:44px;margin:0;accent-color:var(--key)}
+</style>
+<section id="stage">
+  <canvas id="gl" aria-label="인물 등 뒤에서 기하학 헤일로가 펼쳐지는 이펙트"></canvas>
+  <header><h1>헤일로</h1><p>액팅소울 : 0</p></header>
+  <p id="err" hidden>이 브라우저에서는 WebGL2를 쓸 수 없어요. 크롬이나 사파리 최신 버전에서 열어 주세요.</p>
+</section>
+<section id="panel"><div class="w">
+  <div class="row" id="kinds">
+    <button id="k0" aria-pressed="true">공허</button><button id="k4" aria-pressed="false">아르케 현현</button><button id="k1" aria-pressed="false">흡융</button><button id="k3" aria-pressed="false">아나비오시 현현</button><button id="k2" aria-pressed="false">공명</button>
+  </div>
+  <div class="row" id="rc" style="margin-top:8px" hidden><span style="color:var(--soft)">고리 색</span><button id="r0" aria-pressed="true">아르케 색</button><button id="r1" aria-pressed="false">감정 색</button></div>
+  <div id="segs"></div>
+  <input id="time" type="range" min="0" max="6" step="0.01" value="0" aria-label="재생 위치">
+  <div class="row">
+    <button id="play">멈춤</button>
+    <button id="slow" aria-pressed="false">느리게 ¼</button>
+    <label><input id="fig" type="checkbox" checked> 인물 표시</label>
+    <span id="read" style="color:var(--soft);font-variant-numeric:tabular-nums"></span>
+  </div>
+</div></section>
+
+<style>
+.sec{padding-block:44px}
+.sec h2{font-size:clamp(24px,3.4vw,34px);margin-bottom:8px}
+.sec>.w>p{color:var(--soft);max-width:62ch;margin:0 0 20px}
+.step{display:grid;grid-template-columns:150px 1fr 1fr;gap:6px 28px;padding:16px;border-top:1px solid #33264a}
+.step.on{background:#1d1430}
+.step b{font-size:19px;display:block}.step small{font-size:14px;color:var(--soft)}
+.step p{margin:0}.step span{display:block;font-size:14px;color:var(--key)}
+@media(max-width:760px){.step{grid-template-columns:1fr;gap:10px}}
+</style>
+<script>
+{
+const $=i=>document.getElementById(i), DUR=6;
+const STEPS=[['수렴',0,1.2],['정적',1.2,1.5],['임팩트',1.5,1.7],['전개',1.7,3],['유지',3,6]];
+$('segs').innerHTML=STEPS.map((s,i)=>`<button data-i="${i}" style="flex:${Math.max(s[2]-s[1],.95)}">${s[0]}</button>`).join('');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let t=calm?4:0, play=!calm, slow=false, kind=0, ringEmo=false, last=0, cur=-1;
+const cv=$('gl'), gl=cv.getContext('webgl2',{alpha:false,antialias:true});
+
+const PAL=[ // 중심, 기본, 외곽
+ [[.95,.88,1],[.58,.27,1],[.26,.07,.72]],
+ [[.90,.95,1],[.20,.42,1],[.04,.13,.55]],
+ [[1,.98,.97],[.60,.54,.82],[.19,.17,.34]],
+ [[1,.80,.78],[.62,.02,.12],[.26,.01,.10]]];
+const EMO=[['분노',[.90,.07,.05]],['두려움',[.36,.09,.72]],['슬픔',[.28,.66,.96]],['기쁨',[.96,.62,.10]],['교만',[.32,.86,.15]]];
+const MET={void:[.24,.18,.38],blue:[.07,.17,.52],plat:[.74,.79,.88],white:[.92,.90,.90],gold:[.80,.52,.20],silver:[.56,.58,.62],black:[.004,.003,.008],blood:[.34,.03,.09],ash:[.50,.44,.46]};
+const COM=`#version 300 es
+precision highp float;
+uniform float T,kind,core,flash,dark,charge;uniform vec2 res,off;uniform float unit;uniform vec3 cH,cB,cO;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float fb(vec2 p){return n(p)*.55+n(p*2.1+7.)*.3+n(p*4.3+3.)*.15;}
+`;
+const QV=`#version 300 es
+void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`;
+const BG=COM+`out vec4 o;
+void main(){
+ vec2 p=(gl_FragCoord.xy-res*.5)/unit-off;float r=length(p),a=atan(p.y,p.x),x=max(T-1.5,0.),on=step(1.5,T);
+ // 중심 주변의 공간이 휘어 보이는 효과
+ vec2 q=p*(1.-core*core*.9/max(r*r,.02));
+ float neb=fb(q*1.6+vec2(T*.03,4.));
+ vec3 c=mix(vec3(.012,.008,.026),cO*.34,smoothstep(.38,.95,neb)*exp(-r*.55));
+ vec2 g=q*22.,id=floor(g);float s=h(id);
+ c+=smoothstep(.12,.0,length(fract(g)-.5))*step(.955,s)*(.35+.4*sin(T*3.+s*90.))*mix(cB,vec3(1),.5);
+ c*=1.-dark*.85;
+ // 수렴: 안으로 향하는 선
+ float ln=pow(n(vec2(a*14.,r*1.6+T*3.4)),9.)*smoothstep(.12,.7,r)*smoothstep(1.9,.8,r);
+ c+=cB*ln*charge*2.2;
+ float dot0=mix(.012,.05,charge)*(1.-on);
+ c+=(cH*dot0*dot0/(r*r+.0004)*1.4+cB*.05/(r+.05)*charge*.7)*(1.-on)*(1.-dark*.55)*step(.001,charge);
+ // 임팩트: 공간의 금
+ float ck=0.;
+ for(int i=0;i<11;i++){float fi=float(i),th=fi*.571+h(vec2(fi,2.))*.35;
+  vec2 d=vec2(cos(th),sin(th));float al=dot(p,d),pr=dot(p,vec2(-d.y,d.x));
+  pr+=(n(vec2(al*7.,fi*9.))-.5)*.26*al;float len=.65+h(vec2(fi,5.))*.95;
+  float w=.011*(1.-al/len);ck+=step(0.,al)*step(al,len*min(1.,x*14.))*(smoothstep(w,w*.2,abs(pr))+.22*exp(-abs(pr)*38.)*(1.-al/len));}
+ c+=mix(cB,cH,.6)*ck*on*exp(-x*2.6)*1.5;
+ // 충격파
+ float sr=1.95*(1.-exp(-x*2.7));c+=mix(cB,cH,.35)*exp(-pow((r-sr)*(16.-9.*min(x,1.)),2.))*on*exp(-x*2.5)*1.2;
+ // 중심
+ if(core>.001){
+  float sw=fb(vec2(a*1.5+T*.9,r*7.-T*1.3))+.0;sw=mix(sw,fb(vec2((a-6.28318)*1.5+T*.9,r*7.-T*1.3)),smoothstep(2.4,3.14159,a));
+  float e=r-core;
+  if(kind<.5){
+   c+=cB*exp(-max(e,0.)*5.)*.30*(.4+sw)+cO*exp(-max(e,0.)*2.4)*.45;
+  }else{
+   c+=cB*exp(-r*3.)*.42*(.6+.7*sw)*core*3.;
+  }}
+ c+=mix(cH,vec3(1),.5)*flash;
+ o=vec4(c+(h(gl_FragCoord.xy)-.5)/160.,1);
+}`;
+const FG=COM+`out vec4 o;uniform float wind,fy;
+float sm(float a,float b,float k){float d=max(k-abs(a-b),0.)/k;return min(a,b)-d*d*k*.25;}
+float cap(vec2 p,vec2 a,vec2 b,float r1,float r2){vec2 pa=p-a,ba=b-a;float t=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*t)-mix(r1,r2,t);}
+float body(vec2 p){
+ float hd=length((p-vec2(0,.235))*vec2(1.1,.95))-.088;
+ float hair=9.;for(int i=0;i<5;i++){float f=float(i)-2.;hair=min(hair,cap(p,vec2(f*.02,.272-.006*f*f),vec2(f*.041+.01*sin(T*2.+f)*wind,.165+.008*abs(f)),.036,.003));}
+ float d=sm(hd,hair,.02);
+ d=sm(d,cap(p,vec2(0,.17),vec2(0,.08),.034,.045),.05);
+ d=sm(d,cap(p,vec2(-.115,.055),vec2(.115,.055),.042,.042),.05);
+ d=sm(d,cap(p,vec2(0,.03),vec2(0,-.24),.118,.082),.07);
+ d=min(d,cap(p,vec2(-.138,.045),vec2(-.205,-.2),.042,.032));d=min(d,cap(p,vec2(-.205,-.2),vec2(-.225,-.42),.032,.021));
+ d=min(d,cap(p,vec2(.138,.045),vec2(.205,-.2),.042,.032));d=min(d,cap(p,vec2(.205,-.2),vec2(.225,-.42),.032,.021));
+ d=min(d,cap(p,vec2(-.045,-.3),vec2(-.085,-1.1),.06,.034));d=min(d,cap(p,vec2(.045,-.3),vec2(.085,-1.1),.06,.034));
+ // 코트 자락
+ float y=clamp((-.2-p.y)/.62,0.,1.),sx=p.x-wind*.05*y*sin(T*3.2+p.y*7.);
+ float hw=.088+.17*y+wind*.07*y*y;float ct=max(abs(sx)-hw,max(p.y+.2,-.80-.05*sin(sx*24.)-p.y));
+ ct=max(ct,-(abs(sx)-.055*smoothstep(.35,1.,y)));
+ return sm(d,ct,.03);
+}
+void main(){vec2 p=(gl_FragCoord.xy-res*.5)/unit-off;p.y+=.05+fy;p.x/=1.12;p/=1.12;
+ float d=body(p),px=1.5/unit;float al=smoothstep(px,-px,d);
+ float up=smoothstep(-1.1,.3,p.y);
+ float lit=charge*.35*(1.-step(1.5,T))+step(1.5,T)*(.8+flash);
+ vec3 c=vec3(.016,.011,.03)+(cB*exp(d*38.)*.55+cH*exp(d*130.)*.85)*lit*up*(1.-dark*.6);
+ o=vec4(c,al);}`;
+const PROJ=`vec4 pj(vec3 p,vec2 e){float w=(3.6-p.z)/3.6;return vec4((p.xy+e*w+off*w)*unit*2./res,-p.z*.3*w,w);}`;
+const MV=`#version 300 es
+precision highp float;layout(location=0)in vec3 a;layout(location=1)in vec3 b;layout(location=2)in float v;
+uniform vec2 res,off;uniform float unit,S;uniform mat3 R;uniform vec3 Q;out vec3 nn,p,l;out float g;${PROJ}
+void main(){l=a;p=R*(a*S)+Q;nn=R*b;g=v;gl_Position=pj(p,vec2(0));}`;
+const MF=COM+`in vec3 nn,p,l;in float g;out vec4 o;uniform vec3 met;uniform float em,dis,cry;
+void main(){
+ float ds=fb(l.xy*9.+l.z*5.+3.);if(ds<dis*1.05-.02)discard;
+ vec3 N=normalize(nn),V=normalize(vec3(0,0,3.6)-p);float nv=max(dot(N,V),0.);vec3 r=reflect(-V,N);
+ float env=.10+.55*smoothstep(-.3,.9,r.y)+1.5*smoothstep(.80,.97,dot(r,normalize(vec3(-.5,.65,.6))))+.7*smoothstep(.86,.98,dot(r,normalize(vec3(.8,.1,.5))));
+ float df=.25+.6*max(dot(N,normalize(vec3(-.4,.7,.6))),0.);
+ float D=length(p);vec3 Li=cB*max(dot(N,-p/max(D,.01)),0.)*.55/(D*D+.25);
+ float br=.92+.16*n(l.xy*vec2(90.,7.));
+ vec3 c=met*(df*.55+env*.75)*br+Li*(met+.25)*1.3+met*cB*.18;
+ c+=(cB*exp(-g*g*26.)*1.2+cH*exp(-g*g*220.))*em*step(abs(g),1.);
+ c+=cry*(cB*pow(1.-nv,2.2)*1.1+cO*.25);
+ c+=(cH+cB)*smoothstep(.10,.0,ds-dis)*step(.001,dis);
+ o=vec4(c+flash*.5*cH,1);
+}`;
+const GV=`#version 300 es
+precision highp float;layout(location=0)in vec3 a;layout(location=1)in vec3 b;layout(location=2)in vec2 k;
+uniform vec2 res,off;uniform float unit,S,wid;uniform mat3 R;uniform vec3 Q;out vec2 q;flat out vec2 A,B;${PROJ}
+void main(){vec3 u=R*(a*S)+Q,v=R*(b*S)+Q;A=u.xy*3.6/(3.6-u.z);B=v.xy*3.6/(3.6-v.z);vec2 d=normalize(B-A+vec2(1e-6,0)),e=(d*k.x+vec2(-d.y,d.x)*k.y)*wid;
+ vec3 p=k.x<0.?u:v;q=(k.x<0.?A:B)+e;p.z+=.03;float w=(3.6-p.z)/3.6;gl_Position=vec4((q+off)*unit*2./res*w,-p.z*.3*w,w);}`;
+const GF=COM+`in vec2 q;flat in vec2 A,B;out vec4 o;uniform float inten,wid;
+void main(){vec2 d=B-A;float t=clamp(dot(q-A,d)/max(dot(d,d),1e-6),0.,1.),r=length(q-A-d*t)/wid;
+ o=vec4((cH*exp(-r*r*140.)*.8+cB*exp(-r*r*16.)*.34+cO*pow(max(1.-r,0.),2.5)*.5)*inten,1);}`;
+const HF=COM+`in vec2 q;out vec4 o;uniform mat3 B;uniform float spin,outr,amp,hot,ext;
+void main(){const float RS=.385;vec3 p=B*vec3(q,3.2),d=B*vec3(0,0,-1.);vec3 c=vec3(0);float a=1.,r;bool hit=false;
+ for(int i=0;i<64;i++){r=length(p);if(r<RS){hit=true;break;}if(r>3.5&&dot(p,d)>0.)break;
+  float s=clamp(r*.14,.04,.4);vec3 L=cross(p,d);d=normalize(d-1.5*RS*dot(L,L)*p/pow(r,5.)*s);vec3 e=p+d*s;
+  if(p.y*e.y<0.){vec3 m=mix(p,e,p.y/(p.y-e.y));float x=length(m.xz),z=(x-.88)/max(outr-.88,.01);
+   if(z>-.06&&z<1.){float ph=spin/x,cs=cos(ph),sn=sin(ph);vec2 u=m.xz/x;u=vec2(cs*u.x-sn*u.y,sn*u.x+cs*u.y);float lr=log(x)*2.,A=atan(u.y,u.x);
+    float f=fb(vec2(u.x*2.4+lr*3.,u.y*2.4-lr*2.)),st=pow(.5+.5*sin(A*4.+lr*9.+f*7.),2.),fi=pow(.5+.5*sin(A*9.+lr*26.+f*14.),4.);
+    float ed=smoothstep(-.06,.05,z)*smoothstep(1.,.45,z+f*.3);vec3 k=mix(mix(cH,cB,smoothstep(0.,.35,z)),cO*1.6,smoothstep(.45,1.,z));
+    float al=ed*clamp(.35+st*.6+fi*.3,0.,.97);c+=a*al*(k*(.4+1.5*st*f+1.2*fi*f)+cH*exp(-z*z*50.)*.8)*(1.+.35*u.x)*hot;a*=1.-al*.9;}}
+  p=e;}
+ float al=hit?1.:1.-a;float R=length(q);
+ if(!hit)c+=a*cB*exp(-max(R-1.,0.)*4.5)*.32*smoothstep(ext,1.2,R);
+ o=vec4(c,al)*amp;gl_FragDepth=al*amp>.6?gl_FragCoord.z:1.;}`;
+const BV=`#version 300 es
+precision highp float;uniform vec2 res,off;uniform float unit,S,ext;uniform vec3 Q;out vec2 q;${PROJ}
+void main(){vec2 c=vec2(gl_VertexID==1||gl_VertexID==2||gl_VertexID==4,gl_VertexID==2||gl_VertexID==4||gl_VertexID==5)*2.-1.;q=c*ext;gl_Position=pj(Q,q*S);}`;
+// mode 0 = 중심 코어, 1 = 감정 구체, 2 = 꼬리 빛
+const BF=COM+`in vec2 q;out vec4 o;uniform vec3 cL,cR,cX;uniform float an,mode,amp,seed,ext,lum;
+vec2 ro(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(c*p.x-s*p.y,s*p.x+c*p.y);}
+float rg(float x,float k){return pow(max(1.-abs(2.*x-1.),0.),k);}
+void main(){float r=length(q);vec3 c=vec3(0);float al=0.;
+ if(mode>1.5){c=(cX*exp(-r*r*7.)+cL*exp(-r*r*1.8)*.7)*smoothstep(ext,ext*.5,r);o=vec4(c*amp,0);return;}
+ float w=T*(mode<.5?.9:1.6)+1.3/(r+.3);
+ float f=fb(ro(q,w)*3.2+seed)*.76+n(ro(q,-w*.7+seed)*9.6)*.24,fil=rg(f,7.);
+ if(mode>.5){al=smoothstep(1.03,.95,r);
+  c=al*(cL*(.10+1.0*f*r)+mix(cL,cX,.55)*fil*.9+cX*exp(-r*r*14.)*1.1+cL*smoothstep(.6,1.,r)*.9);
+  c+=(1.-al)*cL*(exp(-(r-1.)*3.2)*.75+exp(-(r-1.)*9.)*.6)*smoothstep(ext,1.2,r);o=vec4(c*amp,al*min(amp,1.));return;}
+ vec3 col=mix(cL,cR,smoothstep(-.6,.6,q.x+(f-.5)*.7));
+ al=smoothstep(1.02,.98,r);
+ float ring=smoothstep(.30,.58,r)*smoothstep(1.04,.82,r);
+ c=al*(cO*.05+ring*(col*(.10+2.0*f*f)+mix(col,cX,.35)*lum*(.55+.5*f)+cX*fil*1.25)+col*exp(-pow((r-.97)*26.,2.))*(.5+fil));
+ // 어두운 동공 속의 별
+ vec2 ax=abs(ro(q,.18*sin(T*.7)));float st=exp(-r*r*120.)*1.6+exp(-ax.x*70.-ax.y*7.5)+exp(-ax.y*70.-ax.x*7.5);
+ c+=mix(cX,col,.15)*st*(1.-.35*an+.25*sin(T*5.)*an);
+ // 봉합선: 아나비오시일 때만
+ float x0=(n(vec2(q.y*5.,3.))-.5)*.5-.1*q.y,sx=abs(q.x-x0);
+ float sm=exp(-sx*34.)*1.3+smoothstep(.17,.13,sx)*smoothstep(.09,.05,abs(fract(q.y*4.5+.2)-.5));
+ c=mix(c,c*smoothstep(.0,.10,sx)+(cX*.8+cL)*sm*al,an*al);
+ // 바깥 껍질
+ float e=max(r-1.,0.),f2=fb(ro(q,-T*.35)*2.6+9.);
+ c+=(1.-al)*col*(exp(-e*6.)*(.35+1.5*rg(f2,3.))+exp(-e*2.6)*(.16+.55*lum))*smoothstep(ext,1.4,r);
+ // 기울어진 플라스마 띠: 뒤쪽은 코어에 가려짐
+ vec3 N=normalize(vec3(-.30-.35*an,.84,.42));float z=-(q.x*N.x+q.y*N.y)/N.z,rho=length(vec3(q,z));
+ float b=smoothstep(1.10,1.22,rho)*smoothstep(1.78,1.30,rho)*(z<0.?1.-al:1.);
+ float bf=fb(ro(vec2(q.x,z),T*1.5+rho*2.2)*3.6);
+ c+=b*(col*(.12+1.5*bf*bf)+cX*rg(bf,8.)*.9);
+ // 갈라지는 전격
+ for(int i=0;i<5;i++){float fi=float(i),k=floor(T*5.+fi*.37),th=fi*1.2566+h(vec2(k,fi))*1.1,on=step(.45,h(vec2(fi,k+3.)));
+  vec2 d=vec2(cos(th),sin(th));float a=dot(q,d),pr=dot(q,vec2(-d.y,d.x))+(n(vec2(a*6.,k+fi*7.))-.5)*.75*(a-.8);
+  float br=abs(abs(pr)-max(a-1.35,0.)*.45);float sp=smoothstep(.85,1.,a)*smoothstep(2.05,1.4,a);
+  c+=on*sp*(cX*exp(-br*55.)+col*exp(-br*13.)*.35);}
+ o=vec4(c*amp,al);}`;
+const PV=`#version 300 es
+precision highp float;uniform float T,unit,kind,core;uniform vec2 res,off;out float v;
+float h(float x){return fract(sin(x*127.1)*43758.5453);}
+void main(){float i=float(gl_VertexID),a=h(i)*6.2831853,b=h(i+.3),c=h(i+.7);vec2 p;float sz;
+ if(T<1.5){float st=b*.75,u=clamp((T-st*.8)/.6,0.,1.);float e=u*u*u;float r=mix(.75+c*.9,.015,e);a+=e*2.6;p=vec2(cos(a),sin(a))*r;v=smoothstep(0.,.25,u)*(1.-smoothstep(.93,1.,u));sz=2.2+c*3.;}
+ else{float x=T-1.5;if(b<.6){float r=(.25+c*1.7)*(1.-exp(-x*3.4));p=vec2(cos(a),sin(a))*r+vec2(0,x*.03);v=exp(-x*(1.1+c))*1.5;sz=2.+c*4.5;}
+  else{float l=fract(T*.22+c),r=core+mix(.75,.02,l);a+=l*4.+T*.2;p=vec2(cos(a),sin(a)*.94)*r;v=smoothstep(.0,.3,l)*smoothstep(1.,.8,l)*smoothstep(.5,1.5,x)*.8;sz=1.6+h(i+.9)*2.4;}}
+ gl_Position=vec4((p+off)*unit*2./res,0,1);gl_PointSize=sz*unit/170.+1.;}`;
+const PF=COM+`in float v;out vec4 o;void main(){float d=length(gl_PointCoord-.5)*2.;o=vec4((cH*exp(-d*d*9.)+cB*exp(-d*d*3.)*.6)*max(0.,1.-d)*v,1);}`;
+
+if(!gl){$('err').hidden=false;play=false}
+const prog=(v,f)=>{const p=gl.createProgram();for(const[k,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(k);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);
+ const c={};p.u=(n,...a)=>{const l=c[n]??=gl.getUniformLocation(p,n);if(l)gl['uniform'+a.length+'f'](l,...a)};p.m=(n,m)=>gl.uniformMatrix3fv(gl.getUniformLocation(p,n),false,m);return p};
+let P;if(gl){P={bg:prog(QV,BG),fg:prog(QV,FG),mesh:prog(MV,MF),glow:prog(GV,GF),ball:prog(BV,BF),hole:prog(BV,HF),pt:prog(PV,PF)};P.none=gl.createVertexArray();gl.bindVertexArray(P.none)}
+
+const cl=x=>Math.min(1,Math.max(0,x)), ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
+const back=x=>{x=cl(x);const c=1.9;return 1+(c+1)*(x-1)**3+c*(x-1)**2};
+const mul=(a,b)=>{const o=[];for(let c=0;c<3;c++)for(let w=0;w<3;w++)o.push(a[w]*b[c*3]+a[3+w]*b[c*3+1]+a[6+w]*b[c*3+2]);return o};
+const app=(m,v)=>[0,1,2].map(w=>m[w]*v[0]+m[3+w]*v[1]+m[6+w]*v[2]);
+const RX=a=>[1,0,0,0,Math.cos(a),Math.sin(a),0,-Math.sin(a),Math.cos(a)],RY=a=>[Math.cos(a),0,-Math.sin(a),0,1,0,Math.sin(a),0,Math.cos(a)],RZ=a=>[Math.cos(a),Math.sin(a),0,-Math.sin(a),Math.cos(a),0,0,0,1];
+const M=(...m)=>m.reduce(mul), PI=Math.PI, TAU=PI*2, hs=i=>{const x=Math.sin(i*127.1+3.7)*43758.5453;return x-Math.floor(x)};
+// 도형 만들기: m = 면, e = 빛나는 선
+const sub=(a,b)=>a.map((x,i)=>x-b[i]),crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nrm=a=>{const l=Math.hypot(...a)||1;return a.map(x=>x/l)},dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+function geo(quads,segs){const m=[],e=[];
+ for(const{q,n,v}of quads)for(let i=1;i<q.length-1;i++)for(const j of[0,i,i+1])m.push(...q[j],...n,v?v[j]:9);
+ for(const[a,b]of segs)for(const[x,y]of[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]])e.push(...a,...b,x,y);
+ const vao=(d,st,sz)=>{const v=gl.createVertexArray();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);let o=0;sz.forEach((k,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,k,gl.FLOAT,false,st*4,o*4);o+=k});return[v,d.length/st]};
+ const r={m:vao(m,7,[3,3,1]),e:vao(e,8,[3,3,2])};gl.bindVertexArray(P.none);return r}
+function slab(o0,o1,i1,i0,h,caps){ // 위에서 본 사각형을 두께 h로 세움
+ const u=(p,z)=>[p[0],p[1],z],H=h/2,out=[{q:[u(o0,H),u(o1,H),u(i1,H),u(i0,H)],n:[0,0,1],v:[1,1,-1,-1]},{q:[u(o0,-H),u(o1,-H),u(i1,-H),u(i0,-H)],n:[0,0,-1],v:[1,1,-1,-1]}];
+ const mid=[(o0[0]+i1[0])/2,(o0[1]+i1[1])/2],side=(a,b)=>{let n=nrm([b[1]-a[1],a[0]-b[0],0]);if(n[0]*(a[0]-mid[0])+n[1]*(a[1]-mid[1])<0)n=n.map(x=>-x);out.push({q:[u(a,-H),u(b,-H),u(b,H),u(a,H)],n})};
+ side(o0,o1);side(i0,i1);if(caps){side(o0,i0);side(o1,i1)}return out}
+function frame(n,R,w,h,keep=()=>true){const qs=[],sg=[],at=(r,i)=>[Math.cos(i*TAU/n)*r,Math.sin(i*TAU/n)*r];
+ for(let i=0;i<n;i++)if(keep(i)){qs.push(...slab(at(R,i),at(R,i+1),at(R-w,i+1),at(R-w,i),h,!keep((i+1)%n)||!keep((i+n-1)%n)));sg.push([[...at(R-w/2,i),h/2],[...at(R-w/2,i+1),h/2]])}return geo(qs,sg)}
+function bar(L,w,h){const a=L/2,k=w*.45;return geo(slab([w/2,-a],[w/2,a],[-w/2,a-k],[-w/2,-a+k],h,true),[[[0,-a+k/2,h/2],[0,a-k/2,h/2]]])}
+function hull(pts){const F=[],sg=new Map(),seen=new Set();
+ for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++)for(let k=j+1;k<pts.length;k++){let n=crs(sub(pts[j],pts[i]),sub(pts[k],pts[i]));if(Math.hypot(...n)<1e-6)continue;n=nrm(n);if(dt(n,pts[i])<0)n=n.map(x=>-x);const d=dt(n,pts[i]);
+  if(pts.some(p=>dt(n,p)>d+1e-5))continue;const on=pts.map((p,x)=>x).filter(x=>Math.abs(dt(n,pts[x])-d)<1e-5),id=on.join();if(seen.has(id))continue;seen.add(id);
+  const c=n.map(x=>x*d),u=nrm(sub(pts[on[0]],c)),w=crs(n,u);on.sort((a,b)=>Math.atan2(dt(sub(pts[a],c),w),dt(sub(pts[a],c),u))-Math.atan2(dt(sub(pts[b],c),w),dt(sub(pts[b],c),u)));
+  F.push({q:on.map(x=>pts[x]),n});on.forEach((x,y)=>{const z=on[(y+1)%on.length];sg.set(Math.min(x,z)+'_'+Math.max(x,z),[pts[x],pts[z]])})}
+ return geo(F,[...sg.values()])}
+const GR=(1+Math.sqrt(5))/2,sg3=(f)=>{const o=[];for(const a of[-1,1])for(const b of[-1,1])o.push(...f(a,b));return o};
+const G=gl&&{
+ ico:hull(sg3((a,b)=>[[0,a,b*GR],[a,b*GR,0],[b*GR,0,a]]).map(nrm)),
+ cubo:hull(sg3((a,b)=>[[a,b,0],[a,0,b],[0,a,b]]).map(nrm)),
+ tet:hull([[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]].map(nrm)),
+ blade:hull([[.15,0,0],[-.07,0,0],[0,.026,0],[0,-.026,0],[0,0,.026],[0,0,-.026]]),
+ ...Object.fromEntries([['in',.53,.05,[[2,20],[25,37],[43,64]]],['mid',.75,.06,[[0,13],[17,33],[38,44],[49,67]]],['out',.97,.045,[[4,23],[27,31],[36,57],[61,70]]]].map(([k,R,w,L])=>['a_'+k,L.map(([a,b])=>frame(72,R,w,.06,i=>i>=a&&i<b))])),
+ ring1:frame(96,.53,.045,.06),ring2:frame(96,.75,.05,.06),ring3:frame(96,.97,.04,.06),
+ cross:[[.50,.020],[.64,.026],[.78,.033],[.93,.041],[1.09,.050]].map(([R,w])=>frame(96,R,w,w*1.05)),
+ seg:[[0,17],[21,30],[34,55],[60,68]].map(([a,b])=>frame(72,.80,.10,.08,i=>i>=a&&i<b)),segI:[[3,19],[26,48],[54,66]].map(([a,b])=>frame(72,.60,.05,.06,i=>i>=a&&i<b)),
+ thin:frame(96,1.0,.018,.03),eye:frame(48,.20,.03,.04),eye2:frame(48,.13,.02,.03),
+ bars:[bar(.78,.085,.07),bar(.46,.085,.07),bar(.76,.065,.06),bar(.44,.065,.06),bar(.26,.10,.06)],side:bar(.80,.055,.07)};
+let holes=[];
+let balls=[];
+const FU={L:[.16,.62,1],R:[.60,.72,1],X:[.95,.98,1]},AN={L:[.74,.02,.08],R:[.40,.01,.25],X:[1,.86,.84]};
+// 묶음(위치·크기·팔레트)을 바꿔 같은 헤일로를 작게도 쓸 수 있음
+function parts(){balls=[];holes=[];const o=[],z0=[0,0,0];let X=t-1.5,gs=1,go=z0,pal=null,gd=0;const add=(g,R,Q,S,met,em,gl=1,dis=0,cry=0,own=null)=>{dis=Math.max(dis,gd);if(S*gs>.004&&dis<1)o.push({g,R,Q:Q.map((q,i)=>q*gs+go[i]),S:S*gs,met,em,gl,dis,cry,pal,own})};
+ const eo=u=>1-(1-cl(u))**3,sway=M(RX(-.14+.07*Math.sin(t*.7)),RY(.20*Math.sin(t*.55+.6)));
+ const ball=(mode,Q,S,L,R,X,amp=1,an=0,seed=0)=>{amp*=1-gd;if(S*gs>.004&&amp>.01)balls.push({mode,Q:Q.map((q,i)=>q*gs+go[i]),S:S*gs,L,R,X,amp,an,seed,ext:mode?2.6:2.15})};
+ const hole=(S,tl,rl,outr,hot=1,amp=1)=>{amp*=1-gd;if(S*gs>.01&&amp>.01)holes.push({Q:go,S:S*gs,B:M(RX(-tl),RZ(-rl)),outr,hot,amp,pal})};
+ const core=(S,p=FU,amp=1,an=0)=>ball(0,z0,S,p.L,p.R,p.X,amp,an,2);
+ // 감정 구체 5개: inn(i) = 0이면 궤도, 1이면 코어에 흡수됨 / far(i) = 바깥에서 날아오는 정도
+ const OT=M(RZ(.30),RX(1.06));
+ // born(i): 0이면 아직 없음, 1이면 완성. 기운이 궤도 위 한 점으로 감겨 들며 구체가 된다
+ const emos=(inn,born)=>EMO.forEach(([,c],i)=>{const at=(tt,lag=0)=>{const g=inn(i),a=i*TAU/5+tt*.85+g*g*4.5-lag,rr=.68*(1-g*g*g);return app(M(sway,OT),[Math.cos(a)*rr,Math.sin(a)*rr,.03*Math.sin(tt*2+i)])};
+  const g=inn(i),b=born(i);if(b<=0)return;const v=1-ss(.86,1,g),X=c.map(v=>.42+.58*v),C=at(t),form=ss(.45,1,b),k=1+g*1.6;
+  if(b<1){for(let j=0;j<30;j++){const d=hs(i*31+j)*.45,u=cl((b-d)/(1-d-.02)),a=hs(i*17+j+90)*TAU+u*u*5,R=(.16+.30*hs(i*13+j+50))*(1-u*u),w=ss(0,.25,u)*(1-ss(.9,1,u));
+    if(w>0)for(const q of[0,.05,.10])ball(2,[C[0]+Math.cos(a-q*(1+3*u))*R*(1+q),C[1]+Math.sin(a-q*(1+3*u))*R*(1+q),C[2]],.030-.08*q,c,c,X,w*(.8-4*q))}
+   ball(2,C,.20*(1.25-.6*b),c,c,c,.75*ss(0,.6,b)*(1-.6*form))}
+  for(let j=11;j>0;j--)ball(2,at(t,j*.055*k),.055*(1-j/13),c,c,c,.55*(1-j/12)*v*form);
+  ball(1,C,.092*(1-.45*g)*(b<1?back(form):1),c,c,X,v*form,0,i*3.1+1)});
+ const LAY=[['in',.24,.09,0],['mid',-.17,-.12,.10],['out',.11,.08,.22]];
+ const voidHalo=(x,sq=0)=>{if(x<=0)return; // sq: 블랙홀로 끌려 들어가는 정도
+  hole(.25*back(x/.45)*(1+.02*Math.sin(t*2.2)+.25*sq),.27,.28,2.2*eo((x-.1)/.9)+.2,1+.5*sq);
+  LAY.forEach(([k,sp,tl,dl],n)=>G['a_'+k].forEach((g,i)=>{const u=x-.12-dl-i*.07,f=1-eo(u/.9),z=cl(sq*1.5-(2-n)*.0-n*.12),pull=.012*Math.max(0,Math.sin(t*1.7-i*1.3-n));
+   add(g,M(sway,RZ(t*sp+f*(i%2?1.8:-1.8)+z*z*4*(1+.2*i)),RX(tl+.05*Math.sin(t*.6+i*2+n)+z*.9),RY((hs(i+n*7)-.5)*.14)),z0,(back(u/.6)-pull)*(1-z*z*z),MET.void,.75,.62,Math.max(1-ss(0,.55,u),ss(.7,1,z)))}));
+  for(let i=0;i<18;i++){const l=(t*(.3+sq*.5)+hs(i+20))%1,rr=1.02-.85*l*l,a=hs(i+40)*TAU+l*2.2;add(G.tet,M(sway,RX(t*2+i),RY(t*1.4+i*2)),app(sway,[Math.cos(a)*rr,Math.sin(a)*rr,.12*(hs(i+60)-.5)]),(.014+.026*hs(i+80))*ss(0,.2,l)*(1-l*l)*ss(.6,1.4,x),MET.void,0,.4,0,.8)}
+ };
+ // 아르케 현현: 깨진 원이 삼켜진 뒤 다섯 고리가 온전하게 교차해 펼쳐진다
+ const arke=x=>{
+  if(x<0){const q=ss(.2,1.42,t);voidHalo(4+t,q);if(t>1.2){const k=ss(1.2,1.47,t);holes.forEach(h=>{h.S*=1-.72*k;h.hot*=1-.5*k})}return}
+  hole(.25*back(x/.45)*(1+.02*Math.sin(t*2.2)),.27,.28,2.2*eo(x/.7)+.2,1.15+1.2*Math.exp(-x*4));
+  for(let i=0;i<5;i++){const u=x-.10-i*.09,k=back(u/.65),f=1-cl(k);if(u>0)add(G.cross[i],M(sway,RZ(i*PI/5+f*2.6+t*.14),RX(1.13+.06*Math.sin(t*.5+i)),RZ(t*(i%2?.5:-.5))),z0,k*(.93+.03*Math.sin(t*1.3-i)),MET.plat,.9,.75+1.2*Math.exp(-u*4),0,0,(()=>{ // 감정 색으로 태어나 아르케 색으로 식음
+   const c=EMO[i][1],m=ringEmo?1:1-ss(.45,1.25,u),A=[[1,1,1],[.66,.52,1],[.26,.14,.62]],E=[c.map(v=>.45+.55*v),c,c.map(v=>v*.45)];return A.map((a,n)=>a.map((v,q)=>v+(E[n][q]-v)*m))})())}
+  for(let i=0;i<20;i++){const l=(t*.35+hs(i+20))%1,rr=1.05-.75*l*l,a=hs(i+40)*TAU+l*3;ball(2,app(sway,[Math.cos(a)*rr,Math.sin(a)*rr*.8,.2*(hs(i+60)-.5)]),.022,PAL[0][1],PAL[0][1],PAL[0][0],.8*ss(0,.2,l)*(1-l*l)*ss(.5,1.2,x))}
+ };
+ const fusionHalo=(x,still=false)=>{if(x<=0)return;let grow=.24*back(x/.45);
+   const born=i=>cl((x-.30-i*.17)/.85);for(let i=0;i<5;i++)if(!still)grow+=.012*back((born(i)-.9)*8);else grow+=.012;
+   core(grow*(1+.018*Math.sin(t*2.4)));if(!still)emos(()=>0,born)
+ };
+ // 아나비오시 현현: 구체 흡수 → 코어 색 전환 → 틀 붕괴
+ const awaken=x=>{
+  const inn=i=>cl((t-.12-i*.13)/.62);
+  if(x<0){fusionHalo(4+t,true);let S=.30,p={L:[...FU.L],R:[...FU.R],X:FU.X};
+   EMO.forEach(([,c],i)=>{const u=t-(.12+i*.13+.60);if(u>0){S+=.012;const k=Math.exp(-u*7);S+=.03*k;p.L=p.L.map((v,q)=>v+(c[q]-v)*k*.9);p.R=p.R.map((v,q)=>v+(c[q]-v)*k*.9)}});
+   balls=[];const q=ss(1.2,1.47,t);core(S*(1-.62*q),p,1-.55*q);emos(inn,()=>1);return}
+  const beat=Math.pow(Math.max(0,Math.sin(t*3.4)),10)+.6*Math.pow(Math.max(0,Math.sin(t*3.4-.75)),10),sp=.16*(5.5+x),b=eo(x/.7),hit=Math.exp(-x*2),drift=.018*Math.sin(t*1.1);
+  core(.36*back(x/.45)*(1+.05*beat),AN,1+.25*beat,ss(0,.35,x));
+  // 문양을 따른 바깥 구조: 검붉은 조각과 잿빛 조각이 번갈아 붙은 깨진 원, 치우친 작은 원 두 개
+  const base=M(sway,RZ(.10*Math.sin(t*.35)+x*.05));
+  G.seg.forEach((g,i)=>{const u=eo((x-.05-i*.10)/.75),f=1-u,a=[.7,2.2,3.9,5.6][i],o=.035+.012*Math.sin(t*1.1+i*2)+f*.6;if(u>0)add(g,M(base,RZ(f*(i%2?1.6:-1.6)+[.05,-.04,.02,-.07][i]),RX(f*1.4+[.12,-.10,.06,-.15][i])),app(base,[Math.cos(a)*o,Math.sin(a)*o,.05*(i%2?1:-1)]),1,i%2?MET.ash:MET.blood,.55+.5*beat,.35+hit+.35*beat,ss(.8,1,f))});
+  G.segI.forEach((g,i)=>{const u=eo((x-.25-i*.10)/.7);if(u>0)add(g,M(base,RZ(-t*.12+(1-u)*2),RY(.12*(i-1))),z0,.2+.8*u,i%2?MET.blood:MET.ash,.4+.4*beat,.25+.3*beat)});
+  {const u=eo((x-.45)/.7);if(u>0){add(G.thin,M(base,RX((1-u)*1.5)),app(base,[0,0,-.06]),u,MET.blood,.5,.35);add(G.eye,base,app(base,[.66,.66,.06]),u,MET.ash,.6,.45);add(G.eye2,base,app(base,[-.70,-.52,.06]),u,MET.blood,.6,.4)}}
+  // 갈라진 틈을 잇는 봉합 조각
+  [1.62,1.70,2.84,2.94,4.99,5.09,5.19].forEach((a,i)=>{const u=eo((x-.6-i*.06)/.4);if(u>0)add(G.bars[4],M(base,RZ(a+(hs(i)-.5)*.35)),app(base,[Math.cos(a)*(.75+.03*(i%2)),Math.sin(a)*(.75+.03*(i%2)),.09]),.50*u,MET.ash,.7,.35)});
+  for(let i=0;i<16;i++){const l=(t*.16+hs(i+20))%1,a=hs(i+40)*TAU+l*.9,rr=.45+.62*l;add(G.tet,M(sway,RX(t*1.5+i),RY(t+i*2)),app(sway,[Math.cos(a)*rr,Math.sin(a)*rr+.12*l,.15*(hs(i+60)-.5)]),(.014+.024*hs(i+80))*ss(0,.2,l)*(1-l)*ss(.1,.6,x),MET.blood,0,.4,0,.7)}
+ };
+ if(kind===0)voidHalo(X);
+ if(kind===1)fusionHalo(X);
+ if(kind===3)awaken(X);
+ if(kind===4)arke(X);
+ if(kind===2&&X<=0){ // 작은 공허와 흡융이 서로 돌며 다가와 부딪친다
+  const k=cl((t-.15)/1.35),d=.60*(1-k**5)+.05*ss(.5,1.1,t)*(1-k**5),a=k*k*1.1;gd=1-ss(.05,.7,t);gs=.44+.06*k;
+  go=[-Math.cos(a)*d,-Math.sin(a)*d*.55,.25*Math.sin(a*2)];pal=0;voidHalo(3+t);
+  go=go.map(v=>-v);pal=1;fusionHalo(3+t);
+ }
+ if(kind===2&&X>0){
+  const x=X;
+  core(.31*back(x/.5)*(1+.012*Math.sin(t*2)),{L:[1,.70,.16],R:[1,.60,.09],X:[1,.95,.72]},1.05);
+  balls[balls.length-1].lum=.72;ball(2,[0,0,-.3],.40*back(x/.5)*(1+.03*Math.sin(t*2)),[1,.62,.12],[1,.62,.12],[1,.80,.36],.55);
+  // 공허의 깨진 원 세 겹이 빈틈없이 채워지며 한 평면에 정렬됨
+  [['in',G.ring1,MET.gold,.30],['mid',G.ring2,MET.white,-.20],['out',G.ring3,MET.silver,.12]].forEach(([k,full,met,sp],n)=>{const d=.12*n;
+   G['a_'+k].forEach((g,i)=>{const u=eo((x-.05-d-i*.05)/.9),f=1-u,o=1-ss(.95+d,1.35+d,x);if(o>0&&u>0)add(g,M(sway,RZ(t*sp+f*(i%2?2.4:-2.4)),RX(f*(1.3-i*.5)),RY(f*.8)),z0,(.5+.5*u)*.995,met,.45,.36)});
+   add(full,M(sway,RZ(t*sp)),z0,1,met,.45,.36+.6*Math.exp(-Math.abs(x-1.2-d)*7),1-ss(.75+d,1.3+d,x))});
+  // 흡융의 다섯 감정이 가운데 고리 위에 같은 간격으로 맺힘
+  EMO.forEach(([,c],i)=>{const e=ss(.9+i*.09,1.5+i*.09,x),a=PI/2+i*TAU/5+t*.35,X=c.map(v=>.5+.5*v),at=(b,R=.725)=>app(sway,[Math.cos(b)*R,Math.sin(b)*R,.10]);if(e<=0)return;const C=at(a);
+   if(e<1)for(let j=0;j<14;j++){const an=hs(j+i*9)*TAU+e*4,R=.28*(1-e*e)*(.5+hs(j+i*5+40));ball(2,[C[0]+Math.cos(an)*R,C[1]+Math.sin(an)*R,C[2]],.024,c,c,X,.8*e*(1-e)*4)}
+   for(let j=8;j>0;j--)ball(2,at(a-j*.045),.045*(1-j/10),c,c,c,.4*(1-j/9)*e);ball(1,C,.078*back(e),c,c,X,e,0,i*3.1)});
+ }
+ return o}
+
+function draw(){
+ if(!gl)return;
+ const dpr=Math.min(devicePixelRatio||1,1.6),w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);
+ if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+ gl.viewport(0,0,w,h);const x=t-1.5,on=x>=0;
+ const unit=Math.min(w/2.15,h/2.25),sh=on?.05*Math.exp(-x*6):0,off=[sh*Math.sin(t*95),.1+sh*Math.cos(t*78)];
+ const core=on?.27*back(x/.5)*(1+.025*Math.sin(t*2.2)):0,flash=on?.95*Math.exp(-x*17):0;
+ const dark=ss(1.12,1.25,t)*(on?Math.exp(-x*9):1),charge=on?0:ss(0,1.15,t);
+ const K=kind===4?0:kind===3?(on?3:1):kind,fy=.44;
+ const use=p=>{gl.useProgram(p);p.u('T',t);p.u('kind',K);p.u('core',core);p.u('flash',flash);p.u('dark',dark);p.u('charge',charge);p.u('res',w,h);p.u('off',...off);p.u('unit',unit);
+  ['cH','cB','cO'].forEach((n,i)=>p.u(n,...PAL[K][i]));return p};
+ gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.bindVertexArray(P.none);use(P.bg);gl.drawArrays(gl.TRIANGLES,0,3);
+ const L=parts();gl.enable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);
+ const put=(p,a)=>{const pl=a.own||PAL[a.pal??K];p.u('cH',...pl[0]);p.u('cB',...pl[1]);p.u('cO',...pl[2]);p.m('R',a.R);p.u('Q',...a.Q);p.u('S',a.S)};
+ let q=use(P.mesh);for(const a of L){put(q,a);q.u('met',...a.met);q.u('em',a.em);q.u('dis',a.dis);q.u('cry',a.cry);gl.bindVertexArray(a.g.m[0]);gl.drawArrays(gl.TRIANGLES,0,a.g.m[1])}
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(P.none);
+ if(holes.length){q=use(P.hole);for(const b of holes){const pl=PAL[b.pal??K];q.u('cH',...pl[0]);q.u('cB',...pl[1]);q.u('cO',...pl[2]);q.u('Q',...b.Q);q.u('S',b.S);q.u('ext',2.5);q.m('B',b.B);q.u('spin',t*3.2);q.u('outr',b.outr);q.u('hot',b.hot);q.u('amp',b.amp);gl.drawArrays(gl.TRIANGLES,0,6)}}
+ gl.depthMask(false);gl.blendFunc(gl.ONE,gl.ONE);
+ q=use(P.glow);q.u('wid',.10);for(const a of L){put(q,a);q.u('inten',a.gl*(1-a.dis)*Math.min(1,.35+a.S));gl.bindVertexArray(a.g.e[0]);gl.drawArrays(gl.TRIANGLES,0,a.g.e[1])}
+ gl.bindVertexArray(P.none);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);q=use(P.ball);balls.sort((a,b)=>a.Q[2]-b.Q[2]);
+ for(const b of balls){q.u('Q',...b.Q);q.u('S',b.S);q.u('ext',b.ext);q.u('cL',...b.L);q.u('cR',...b.R);q.u('cX',...b.X);q.u('an',b.an);q.u('mode',b.mode);q.u('amp',b.amp);q.u('seed',b.seed);q.u('lum',b.lum||0);gl.drawArrays(gl.TRIANGLES,0,6)}
+ gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(true);gl.disable(gl.DEPTH_TEST);
+ use(P.pt);gl.drawArrays(gl.POINTS,0,620);
+ if($('fig').checked){gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);const p=use(P.fg);p.u('fy',fy);p.u('wind',on?.45+1.6*Math.exp(-x*1.6):.12+.4*charge);gl.drawArrays(gl.TRIANGLES,0,3)}
+}
+function ui(){$('time').value=t;$('read').textContent=`${t.toFixed(2)}초 · ${Math.round(t*24)}프레임`;
+ const i=STEPS.findIndex(s=>t<s[2]);const k=i<0?4:i;if(k!==cur){cur=k;[...$('segs').children].forEach((e,j)=>e.classList.toggle('on',j===k))}
+ $('play').textContent=play?'멈춤':'재생'}
+function show(){draw();ui()}
+function tick(now){if(!play)return;const d=Math.min(.05,(now-last)/1000);last=now;t+=d*(slow?.25:1);if(t>=DUR)t=0;show();requestAnimationFrame(tick)}
+function go(v){if(v===play)return;play=v;if(play){last=performance.now();requestAnimationFrame(tick)}ui()}
+$('play').onclick=()=>go(!play);
+$('slow').onclick=e=>{slow=!slow;e.currentTarget.setAttribute('aria-pressed',slow)};
+$('time').oninput=e=>{go(false);t=+e.target.value;show()};
+$('segs').onclick=e=>{const b=e.target.closest('button');if(b){t=STEPS[b.dataset.i][1];show()}};
+$('kinds').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=+b.id[1];[...$('kinds').children].forEach(x=>x.setAttribute('aria-pressed',x===b));$('rc').hidden=kind!==4;if(play)t=0;show()};
+$('fig').onchange=show;
+for(const i of[0,1])$('r'+i).onclick=()=>{ringEmo=!!i;[0,1].forEach(j=>$('r'+j).setAttribute('aria-pressed',i===j));show()};
+const ro=new ResizeObserver(()=>draw());ro.observe(cv);
+const fromHash=()=>{const k={void:0,arche:4,fusion:1,anabiosis:3,resonance:2}[location.hash.slice(1)];if(k!=null)$('k'+k).click()};addEventListener('hashchange',fromHash);fromHash();
+show();if(play){last=performance.now();requestAnimationFrame(tick)}
+}
+</script>
+</body>
+</html>

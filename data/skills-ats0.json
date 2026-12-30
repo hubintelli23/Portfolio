@@ -1,6 +1,6 @@
 {
   "title": "스킬 이펙트 아웃라인",
-  "desc": "무기 9종의 E 스킬과 궁극기 18개를 타격 순서, 속성, 궤적, 색으로 정리한 이펙트 설계입니다.",
+  "desc": "무기 9종의 E 스킬과 궁극기 18개, 등 뒤에 뜨는 헤일로 5종을 순서와 색으로 정리한 이펙트 설계입니다.",
   "weapons": [
     {
       "id": "sentia",
@@ -1363,6 +1363,258 @@
             "휘두르는 시간": "0.18초",
             "사라지는 시간": "0.7초"
           }
+        }
+      ]
+    },
+    {
+      "id": "halo",
+      "name": "헤일로",
+      "color": "#e8b84a",
+      "desc": "권능이 열릴 때 등 뒤에 뜨는 구조물. 이든의 공허는 깨지고 비어 있으며, 네시스의 흡융은 삼켜서 쌓고, 공명은 둘을 합쳐 완성합니다.",
+      "skills": [
+        {
+          "id": "haloVoid",
+          "key": "이든",
+          "name": "공허",
+          "summary": "중심에 블랙홀이 열리고, 군데군데 끊긴 원형 고리 세 겹이 둘레를 돈다.",
+          "timeline": [
+            {
+              "time": "0초",
+              "text": "빛과 조각이 등 뒤 한 점으로 모임"
+            },
+            {
+              "time": "1.5초",
+              "text": "공간에 금이 가며 블랙홀이 열림"
+            },
+            {
+              "time": "1.6초부터",
+              "text": "깨진 고리가 안쪽부터 차례로 자리 잡음"
+            },
+            {
+              "time": "유지",
+              "text": "고리는 겹마다 반대로 돌고, 부스러기가 블랙홀로 떨어짐"
+            }
+          ],
+          "colors": [
+            {
+              "name": "블랙홀",
+              "hex": "#0a0712"
+            },
+            {
+              "name": "고리",
+              "hex": "#3a2a5c"
+            },
+            {
+              "name": "빛",
+              "hex": "#9a4dff"
+            },
+            {
+              "name": "원반",
+              "hex": "#f0e2ff"
+            }
+          ],
+          "image": "images/skills/ats0/haloVoid.webp",
+          "live": "effects/ats0-halo.html#void"
+        },
+        {
+          "id": "haloArche",
+          "key": "이든",
+          "name": "아르케 현현",
+          "summary": "깨진 고리를 블랙홀이 모두 삼키고, 크기가 다른 온전한 고리 다섯 개가 엇갈려 펼쳐진다.",
+          "timeline": [
+            {
+              "time": "0.2초부터",
+              "text": "깨진 고리가 블랙홀로 말려 들어감"
+            },
+            {
+              "time": "1.2초",
+              "text": "한 점으로 줄어들며 정적"
+            },
+            {
+              "time": "1.6초부터",
+              "text": "고리 다섯 개가 다섯 감정의 색으로 태어남"
+            },
+            {
+              "time": "약 1초 뒤",
+              "text": "자리를 잡으며 아르케의 은백색으로 바뀜"
+            }
+          ],
+          "colors": [
+            {
+              "name": "고리",
+              "hex": "#f4f2fb"
+            },
+            {
+              "name": "은빛",
+              "hex": "#b9b2d6"
+            },
+            {
+              "name": "빛",
+              "hex": "#8f6bff"
+            },
+            {
+              "name": "블랙홀",
+              "hex": "#0a0712"
+            }
+          ],
+          "image": "images/skills/ats0/haloArche.webp",
+          "live": "effects/ats0-halo.html#arche"
+        },
+        {
+          "id": "haloFusion",
+          "key": "네시스",
+          "name": "흡융",
+          "summary": "어두운 중심에 별이 박힌 에너지 코어 둘레를 다섯 감정의 구체가 돈다.",
+          "timeline": [
+            {
+              "time": "1.5초",
+              "text": "모여든 기운이 에너지 코어로 켜짐"
+            },
+            {
+              "time": "1.8초부터",
+              "text": "궤도 위 다섯 곳에 감정의 기운이 감겨 듦"
+            },
+            {
+              "time": "이어서",
+              "text": "분노, 두려움, 슬픔, 기쁨, 교만 순서로 구체가 맺힘"
+            },
+            {
+              "time": "유지",
+              "text": "코어가 소용돌이치고 구체가 앞뒤로 돎"
+            }
+          ],
+          "colors": [
+            {
+              "name": "코어",
+              "hex": "#2f62e8"
+            },
+            {
+              "name": "띠",
+              "hex": "#8fb8ff"
+            },
+            {
+              "name": "분노",
+              "hex": "#c21a14"
+            },
+            {
+              "name": "두려움",
+              "hex": "#5a1fa8"
+            },
+            {
+              "name": "슬픔",
+              "hex": "#64acd7"
+            },
+            {
+              "name": "기쁨",
+              "hex": "#d2a333"
+            },
+            {
+              "name": "교만",
+              "hex": "#67c945"
+            }
+          ],
+          "image": "images/skills/ats0/haloFusion.webp",
+          "live": "effects/ats0-halo.html#fusion"
+        },
+        {
+          "id": "haloAnabiosis",
+          "key": "네시스",
+          "name": "아나비오시 현현",
+          "summary": "다섯 구체가 코어로 빨려 들고, 코어가 검붉게 바뀌며 어긋난 원이 둘레에 이어 붙는다.",
+          "timeline": [
+            {
+              "time": "0.1초부터",
+              "text": "구체가 하나씩 흡수되고, 그때마다 코어가 그 감정의 색으로 번쩍임"
+            },
+            {
+              "time": "1.2초",
+              "text": "코어가 움츠러들며 빛을 잃음"
+            },
+            {
+              "time": "1.5초",
+              "text": "검붉은 코어가 터져 나옴"
+            },
+            {
+              "time": "1.6초부터",
+              "text": "검붉은 조각과 잿빛 조각이 어긋난 원을 이루고 봉합 조각이 틈을 이음"
+            },
+            {
+              "time": "유지",
+              "text": "코어가 심장처럼 두 번씩 뜀"
+            }
+          ],
+          "colors": [
+            {
+              "name": "코어",
+              "hex": "#d90f33"
+            },
+            {
+              "name": "그늘",
+              "hex": "#3a0612"
+            },
+            {
+              "name": "자홍",
+              "hex": "#8a0a4c"
+            },
+            {
+              "name": "잿빛",
+              "hex": "#8f8084"
+            },
+            {
+              "name": "백색",
+              "hex": "#d8ccce"
+            }
+          ],
+          "image": "images/skills/ats0/haloAnabiosis.webp",
+          "live": "effects/ats0-halo.html#anabiosis"
+        },
+        {
+          "id": "haloResonance",
+          "key": "이든 · 네시스",
+          "name": "공명",
+          "summary": "공허와 흡융의 헤일로가 합쳐져, 깨진 고리가 온전한 원으로 이어지고 코어 전체가 금색으로 빛난다.",
+          "timeline": [
+            {
+              "time": "0초",
+              "text": "작은 공허와 흡융이 서로를 돌며 다가옴"
+            },
+            {
+              "time": "1.5초",
+              "text": "부딪친 흰빛 속에서 금색 코어가 켜짐"
+            },
+            {
+              "time": "2.5초부터",
+              "text": "고리 세 겹의 끊긴 곳이 안쪽부터 메워짐"
+            },
+            {
+              "time": "이어서",
+              "text": "다섯 감정이 가운데 고리 위에 같은 간격으로 맺힘"
+            }
+          ],
+          "colors": [
+            {
+              "name": "코어",
+              "hex": "#ffb329"
+            },
+            {
+              "name": "안쪽 고리",
+              "hex": "#e0c79a"
+            },
+            {
+              "name": "가운데 고리",
+              "hex": "#f7f5fa"
+            },
+            {
+              "name": "바깥 고리",
+              "hex": "#c4c8d2"
+            },
+            {
+              "name": "그림자",
+              "hex": "#cbb8ff"
+            }
+          ],
+          "image": "images/skills/ats0/haloResonance.webp",
+          "live": "effects/ats0-halo.html#resonance"
         }
       ]
     }

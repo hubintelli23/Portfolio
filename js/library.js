@@ -1,4 +1,4 @@
-/* Portfolio library.js v1.26.3 (2026-12-29) : 변경 없음 (버전 맞춤)
+/* Portfolio library.js v1.27 (2026-12-30) : 변경 없음 (버전 맞춤)
    v1.26.1 (2026-12-29) : 변경 없음 (버전 맞춤)
    v1.26 (2026-12-29) : 변경 없음 (버전 맞춤)
    v1.25 (2026-12-03) : 작업 목록 접기·펼치기 (이 브라우저에 기억)
@@ -211,7 +211,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function loadProjectNames() {
         try {
-            const res = await fetch('data/links.json?v=1.26.3');
+            const res = await fetch('data/links.json?v=1.27');
             const links = await res.json();
             const seen = new Set();
             const options = '<option value="">프로젝트 없음</option>' + links

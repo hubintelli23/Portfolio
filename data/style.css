@@ -1,4 +1,4 @@
-/* Portfolio style.css v1.26.3 (2026-12-29) : 변경 없음 (버전 맞춤)
+/* Portfolio style.css v1.27 (2026-12-30) : 스킬 이펙트 아웃라인의 「움직이는 이펙트 보기」 링크
    v1.26.1 (2026-12-29) : 아웃라인 안내 문구 스타일 제거
    v1.26 (2026-12-29) : 세계관 상세 창의 스킬 이펙트 아웃라인
    v1.25 (2026-12-03) : 라이브러리 작업 목록 접기·펼치기
@@ -1000,6 +1000,7 @@ body.viewer-open { overflow: hidden; }
     font-size: 0.9rem;
 }
 .so-summary { margin: 0.3rem 0 0; }
+.so-live { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 600; font-size: 0.95rem; text-decoration: underline; text-underline-offset: 4px; }
 .so-timeline { margin: 1rem 0 0; padding: 0; list-style: none; font-size: 0.95rem; }
 .so-timeline li { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 0.75rem; padding: 0.4rem 0; border-top: 1px solid var(--rule); }
 .so-timeline b { font-weight: 500; color: var(--muted); }
